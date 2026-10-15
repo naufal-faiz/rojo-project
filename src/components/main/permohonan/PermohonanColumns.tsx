@@ -1,0 +1,78 @@
+"use client";
+import React from "react";
+import Badge from "@/components/ui/badge/Badge";
+import ActionButton from "@/components/main/common/ActionButton";
+import { CloseLineIcon, Manage, Zip } from "@/icons";
+import { Permohonan, formatSesi, statusJadwal } from "@/lib/mock/store";
+
+/** Definisi kolom tabel permohonan. */
+type KolomPermohonan = { header: string; cell: (p: Permohonan) => React.ReactNode };
+
+interface PermohonanColumnsProps {
+  /** Jumlah peserta yang terdaftar pada satu permohonan */
+  jumlahPeserta: (id: string) => number;
+  /** Membuka modal kelola */
+  onKelola: (p: Permohonan) => void;
+  /** Aksi unduh ZIP */
+  onUnduh: (p: Permohonan) => void;
+  /** Aksi batalkan permohonan */
+  onBatal: (p: Permohonan) => void;
+}
+
+/** Kolom tabel permohonan, termasuk kolom aksi. */
+export const permohonanColumns = ({
+  jumlahPeserta,
+  onKelola,
+  onUnduh,
+  onBatal,
+}: PermohonanColumnsProps): KolomPermohonan[] => [
+  {
+    header: "Pelatihan",
+    cell: (p) => (
+      <div>
+        <div className="text-sm font-medium text-gray-800 dark:text-white/90">{p.training}</div>
+        <div className="text-xs text-gray-500">{p.kelas}</div>
+      </div>
+    ),
+  },
+  {
+    header: "Sesi",
+    cell: (p) => (
+      <span className="text-sm text-gray-700 dark:text-gray-300">{formatSesi(p.sesi)}</span>
+    ),
+  },
+  {
+    header: "No. permohonan",
+    cell: (p) => <span className="text-sm text-gray-700 dark:text-gray-300">{p.no || "-"}</span>,
+  },
+  { header: "Peserta", cell: (p) => <span className="text-sm">{jumlahPeserta(p.id)}</span> },
+  {
+    header: "Status",
+    cell: (p) => {
+      const s = statusJadwal(p);
+      return (
+        <Badge size="sm" color={s.c}>
+          {s.t}
+        </Badge>
+      );
+    },
+  },
+  {
+    header: "Aksi",
+    cell: (p) => (
+      <div className="flex flex-wrap gap-2">
+        <ActionButton icon={<Manage />} onClick={() => onKelola(p)}>
+          Kelola
+        </ActionButton>
+        <ActionButton tone="info" icon={<Zip />} onClick={() => onUnduh(p)}>
+          Unduh
+        </ActionButton>
+        {p.status !== "DIBATALKAN" && (
+          <ActionButton tone="error" icon={<CloseLineIcon />} onClick={() => onBatal(p)}>
+            Batalkan
+          </ActionButton>
+        )}
+      </div>
+    ),
+  },
+];

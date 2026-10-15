@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Buat } from "@/components/main/permohonan/PermohonanView";
+import { Buat } from "@/components/main/permohonan/BuatPermohonanModal";
 import { Modal } from "@/components/ui/modal";
 import Button from "@/components/ui/button/Button";
 import PageHeader from "@/components/main/common/PageHeader";

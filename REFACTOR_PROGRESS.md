@@ -489,3 +489,55 @@ akhir. Hasil pengujian sesi sebelumnya tidak dianggap sebagai pengujian baseline
 - Commit Fase 3: `refactor(common): tambah pembantu bersama untuk view`.
 - Berikutnya: Fase 4 (pecah `PermohonanView.tsx` ±568 → ±12 file, lalu `PendaftaranView.tsx`
   ±472 → ±10 file). Fase 4–7 belum dikerjakan.
+
+## Fase 4a — `PermohonanView.tsx` (2026-10-15)
+
+- Sebelum: 194 baris fisik / 568 setelah diformat Prettier → Sesudah: **14 file**, terbesar
+  `BuatPermohonanFields.tsx` 95 baris (tanpa baris kosong dan komentar); semua file ≤ 95 baris.
+- File baru (semua di `src/components/main/permohonan/`):
+  - `permohonanDefaults.ts` (26) — `kosong`, tipe `SetField`, opsi `SERTIFIKASI`, `PENYELENGGARA`
+  - `usePermohonanForm.ts` (84) — state form, `set`, `ubahTraining`, `tambahSesi`, `hapusSesi`, `simpan`
+  - `BuatPermohonanFields.tsx` (95) — 8 field utama (pelatihan, kelas, nomor, jenis, tipe, sertifikasi,
+    penyelenggara, lokasi)
+  - `SesiModeFields.tsx` (47) — radio satu hari/rentang + opsi lewati akhir pekan
+  - `SesiTanggalFields.tsx` (75) — kalender, tombol tambah sesi, ringkasan, badge sesi
+  - `BuatPermohonanModal.tsx` (42) — cangkang modal; komponen tetap bernama `Buat`
+  - `useKelolaPermohonan.ts` (59) — peserta, antrean, pilih, unggah, konfirmasi
+  - `KelolaModal.tsx` (48) — cangkang modal; komponen tetap bernama `Kelola`
+  - `KelolaPesertaTable.tsx` (83) — daftar peserta + hasil + sertifikat + keluarkan
+  - `KelolaPilihPeserta.tsx` (61) — centang dari antrean + tambahkan terpilih
+  - `KelolaConfirms.tsx` (42) — dua ConfirmDialog
+  - `PermohonanColumns.tsx` (69) — kolom DataTable + kolom aksi
+  - `usePermohonanView.ts` (43) — pencarian, modal aktif, `jumlahPeserta`, `unduh`, `konfirmasiBatal`
+  - `PermohonanView.tsx` (64) — perakit: PageHeader + DataTable + modal terbuka
+- 2 file melewati target 100 baris → dipecah lagi menurut tanggung jawab sesuai aturan §6:
+  opsi `SERTIFIKASI`/`PENYELENGGARA` dipindah dari field ke `permohonanDefaults.ts` (§3: konstanta),
+  dan radio mode sesi dipisah ke `SesiModeFields.tsx`. Tidak ada pengecualian batas ukuran yang
+  dipakai; seluruh file ≤ 100 baris.
+- Deviasi dari daftar nama fase 4: `SesiModeFields.tsx` adalah file tambahan hasil pemecahan
+  tanggung jawab di atas (rencana hanya menyebut `SesiTanggalFields.tsx`).
+- `AntreanView.tsx` ikut berubah 1 baris: impor `Buat` dipindah ke
+  `@/components/main/permohonan/BuatPermohonanModal` (nama ekspor `Buat` tidak diubah).
+- Nama variabel, teks UI, pesan toast, dan urutan aksi tidak diubah. Yang berubah hanya bentuk:
+  closure di dalam komponen menjadi hook bernama, dan `useState` yang tadinya di komponen
+  dipindah ke hook dengan nilai kembalian bernama.
+- Baris > 100 karakter pada file baru: 2 baris, keduanya string `className` tunggal
+  (103 dan 119 karakter, masih di bawah batas keras 120). Tidak ada baris > 120 karakter.
+- Verifikasi ekivalensi (skrip sementara, sudah dihapus):
+  1. **HTML render identik.** Modul lama diambil dari `git HEAD`, lalu `Buat`, halaman, dan modal
+     kelola (dibuka lewat parameter `?kelola=p0`) di-render dengan `react-dom/server` di dalam
+     `StoreProvider` untuk lama dan baru. Hasil identik setelah menormalkan id internal React
+     (`useId`): halaman tanpa modal, halaman + modal kelola, dan modal buat. Satu `aria-controls`
+     tanpa id pasangan pada `SearchSelect` ada pada **kedua** versi (bawaan, bukan regresi).
+  2. **Logika hook diuji** dengan simulasi render React (state palsu + re-render): 24 pemeriksaan
+     lulus — `tambahSesi` (tanpa tanggal, satu hari, rentang lewati akhir pekan, duplikat, rentang
+     terbalik), `hapusSesi`, `simpan` (tanpa data dan sukses, `onClose`/`onSaved`), `toggle`,
+     `tambahkan`, `ubahHasil`, `konfirmasiKeluar`, `konfirmasiGanti`, pencarian, `jumlahPeserta`,
+     pesan unduh, dan `konfirmasiBatal`.
+- Gerbang: lint ✔ (tanpa warning) · tsc ✔ · build ✔ (11 halaman; HTML `/pendaftaran` dan `/antrean`
+  tetap memuat seed) · `git diff --check` ✔ · tanpa `<svg>` baru · tanpa impor relatif lintas fitur.
+  `check:size` masih dijadwalkan fase 7.
+- Uji `npm run start`: `/auth/signin` 200; `/`, `/permohonan`, `/antrean` 307 ke `/auth/signin`.
+  Klik-klik langsung di browser tetap belum dijalankan (batas verifikasi sama seperti fase 0/1a).
+- Commit Fase 4a: `refactor(permohonan): pecah PermohonanView menjadi 14 file`.
+- Berikutnya: Fase 4b (`PendaftaranView.tsx` ±472 → ±10 file). Fase 5–7 belum dikerjakan.
