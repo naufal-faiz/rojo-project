@@ -680,3 +680,33 @@ akhir. Hasil pengujian sesi sebelumnya tidak dianggap sebagai pengujian baseline
 - Commit: `refactor(training): pecah MasterTraining menjadi 5 file`.
 - Berikutnya: Fase 5d (`pendaftaran/AntreanView.tsx` → `antrean/` dan `master/DashboardView.tsx`
   → `dashboard/`).
+
+## Fase 5d — `AntreanView.tsx` → `antrean/` dan `DashboardView.tsx` → `dashboard/` (2026-10-15)
+
+- D2 diterapkan dan folder `master/` kini kosong lalu dihapus. Halaman `app/(dashboard)/antrean/page.tsx`
+  dan `app/(dashboard)/page.tsx` hanya berganti path impor.
+- **Antrean.** Sebelum: 71 baris fisik / 160 setelah diformat → Sesudah: **4 file**, terbesar
+  `AntreanView.tsx` 85 baris (tanpa baris kosong dan komentar).
+  - `useAntrean.ts` (57) — tab, pencarian, `count`, `kirim`, `gantiTab`, `unduh`, `router`
+  - `AntreanColumns.tsx` (56) — kolom tabel; kolom Catatan hanya pada tab dikembalikan
+  - `AntreanKembalikanModal.tsx` (49) — modal pengembalian + catatan
+  - `AntreanView.tsx` (85) — perakit: header, tombol tab, tabel, modal buat, modal kembalikan
+- **Dashboard.** `master/DashboardView.tsx` (26 baris) dipindah apa adanya ke `dashboard/` dan
+  diformat Prettier; satu `className` 121 karakter dipecah menjadi konstanta array-join sehingga
+  seluruh baris ≤ 100 karakter. Nama ekspor `DashboardView` tidak berubah.
+- Nama variabel, teks UI, pesan toast, dan urutan aksi dipertahankan. Impor `DokumenChips` pada
+  antrean kini memakai alias `@/components/main/pendaftaran/DokumenChips` (bukan relatif) karena
+  pindah folder. `type Tab` kini diekspor dari `useAntrean.ts`.
+- Penanganan baris panjang: kelas tombol tab dibangun dari tiga konstanta + konkatenasi (nilai string
+  identik) karena template literal tidak boleh dipecah; kelas `textarea` 250 karakter dipecah
+  menjadi konstanta array-join. Tidak ada baris > 120 karakter di seluruh file fase ini.
+- Verifikasi (17 pemeriksaan, lulus): render HTML modul lama (`git HEAD`; tab dan `target` diisi pada
+  salinan uji agar kolom catatan/modal terbuka) vs baru — halaman antrean tab SIAP (termasuk modal
+  tertutup), tabel tab DIKEMBALIKAN (kolom Catatan, aksi tanpa tombol Kembalikan), modal kembalikan,
+  dan dashboard → identik; logika `useAntrean`: `count` per tab, filter per tab, reset halaman saat
+  ganti tab, catatan wajib, `update` dengan status DIKEMBALIKAN dan catatan terpangkas, serta pesan
+  unduh ZIP.
+- Gerbang: lint ✔ (tanpa warning) · tsc ✔ · build ✔ (11 halaman; HTML `/antrean` dan `/` memuat seed)
+  · `git diff --check` ✔ · `master/` tidak lagi ada.
+- Commit: `refactor(antrean): pecah AntreanView; pindah DashboardView ke dashboard/`.
+- Fase 5 selesai. Berikutnya: Fase 6 (layout dan template, D4).
