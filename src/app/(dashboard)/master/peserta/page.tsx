@@ -1,5 +1,5 @@
-import MasterPeserta from "@/components/main/master/MasterPeserta";
+import PesertaView from "@/components/main/peserta/PesertaView";
 
 export default function Page() {
-  return <MasterPeserta />;
+  return <PesertaView />;
 }

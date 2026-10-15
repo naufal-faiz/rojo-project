@@ -591,3 +591,36 @@ akhir. Hasil pengujian sesi sebelumnya tidak dianggap sebagai pengujian baseline
 - Berikutnya: Fase 5 (pindahkan `master/MasterPeserta`, `master/RiwayatView`, `master/MasterTraining`,
   `pendaftaran/AntreanView`, `master/DashboardView` ke folder fitur masing-masing dan pecah sesuai
   tabel fase 5). Fase 5–7 belum dikerjakan.
+
+## Fase 5a — `MasterPeserta.tsx` → `peserta/` (2026-10-15)
+
+- D2 diterapkan sesuai rekomendasi: `master/MasterPeserta.tsx` pindah ke folder fitur `peserta/`.
+  Halaman `app/(dashboard)/master/peserta/page.tsx` hanya berganti path impor (menunjuk `PesertaView`).
+- Sebelum: 112 baris fisik / 320 setelah diformat Prettier → Sesudah: **7 file**, terbesar
+  `PesertaDetailFields.tsx` 76 baris (tanpa baris kosong dan komentar).
+- File baru (semua di `src/components/main/peserta/`):
+  - `usePesertaDetail.ts` (72) — `baru`, field form, daftar perusahaan, riwayat, `simpan`
+  - `PesertaDetailModal.tsx` (76) — cangkang modal; komponen tetap bernama `Detail`
+  - `PesertaDetailFields.tsx` (76) — identitas peserta dan helper field `T`
+  - `PesertaLokasiFields.tsx` (48) — blok depot/cabang + alamatnya
+  - `usePesertaView.ts` (52) — master unik per NIK, pencarian, `coba`, konfirmasi hapus
+  - `PesertaColumns.tsx` (52) — kolom tabel + aksi
+  - `PesertaView.tsx` (69) — perakit: PageHeader, tabel, modal detail, konfirmasi hapus
+- Nama variabel, teks UI, pesan toast, dan urutan aksi tidak diubah. Nama ekspor default berubah
+  dari `MasterPeserta` menjadi `PesertaView` mengikuti rencana fase 5; satu-satunya pengimpor
+  (`page.tsx`) diperbarui pada commit yang sama.
+- Deviasi: `PesertaLokasiFields.tsx` adalah file tambahan hasil pemecahan tanggung jawab
+  (`PesertaDetailFields` semula 106 baris, melewati target 100). Satu `className` 156 karakter
+  dipecah menjadi konstanta array-join; satu pesan 118 karakter dipecah dengan penyambungan string.
+- Sisa baris > 100 karakter: 1 baris, string `className` tunggal 119 karakter (batas keras 120).
+- Verifikasi (26 pemeriksaan, lulus): render HTML modul lama (`git HEAD`, dengan `Detail` dibuka
+  sebagai ekspor pada salinan uji) vs baru untuk halaman dan modal detail pada 4 kondisi (tambah,
+  Budi, Hendra, Andi) → identik; logika `usePesertaView` (master unik per NIK, `jumlahPelatihan`,
+  blokir hapus saat peserta ada di permohonan, `konfirmasiHapus` + filter per NIK) dan
+  `usePesertaDetail` (validasi NIK tidak valid/ganda/data belum lengkap, `pilihPerusahaan`,
+  `add` dengan `masterOnly` dan `alamatUsaha` terpangkas, `update` hanya mengubah field yang
+  ditentukan).
+- Gerbang: lint ✔ (tanpa warning) · tsc ✔ · build ✔ (11 halaman; HTML `/master/peserta` memuat seed)
+  · `git diff --check` ✔ · smoke `npm run start` ✔.
+- Commit: `refactor(peserta): pecah MasterPeserta menjadi 7 file`.
+- Berikutnya: Fase 5b (`master/RiwayatView.tsx` → `riwayat-kegiatan/`).
