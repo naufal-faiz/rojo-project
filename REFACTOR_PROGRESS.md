@@ -178,6 +178,11 @@ akhir. Hasil pengujian sesi sebelumnya tidak dianggap sebagai pengujian baseline
 - Aturan 10.4 mengharuskan bertanya jika gerbang sudah merah sebelum perubahan.
   Pengguna menyetujui perbaikan yang diperlukan pada 2026-10-14.
   Selesaikan checklist manual fase 0 sebelum memulai fase penghapusan/pemecahan.
+- Deviasi disetujui 2026-10-15 (fase 1c): `StatusTemanK3Cell.tsx` dan `statusTemanK3.ts`
+  (kode mati, hanya melayani `pelaksanaanAction`) ikut diarsipkan ke `docs/legacy-data-layer/`,
+  padahal `REFACTOR_PLAN.md` fase 4 menyebutnya "tetap". Diambil agar seluruh lapisan data lama
+  keluar dari `src` tanpa meninggalkan impor yang rusak. Bila fase 4 masih memerlukannya,
+  ambil kembali dari `docs/legacy-data-layer/` atau tag `pre-refactor`.
 
 ## Perbaikan prasyarat — Sidebar (2026-10-14)
 
@@ -350,3 +355,45 @@ akhir. Hasil pengujian sesi sebelumnya tidak dianggap sebagai pengujian baseline
 - Fase 1a selesai untuk lingkup penghapusan demo. Berikutnya fase 1c (arsip lapisan data lama);
   fase 2–7 belum dikerjakan, refactor keseluruhan belum selesai.
 - Commit penghapusan Fase 1a: `7eb69c8` (`chore: hapus kode mati demo template`).
+
+## Fase 1c — Lapisan data Prisma lama (arsip, 2026-10-15)
+
+- Arahan pemilik (2026-10-15): memindahkan `pelaksanaanAction` sekaligus pasangan kode matinya
+  (`StatusTemanK3Cell.tsx`, `statusTemanK3.ts`), karena `pelaksanaanAction` satu-satunya yang masih
+  diimpor dari dalam `src`. Deviasi dari `REFACTOR_PLAN.md` fase 4 (`StatusTemanK3Cell` "tetap")
+  disetujui pemilik dan dicatat di bagian Asumsi.
+- Analisis keterjangkauan AST TypeScript dijalankan ulang sebelum pemindahan
+  (akar: 11 `app/**/page|layout` + `src/middleware.ts`; `src/app/layout.tsx` tidak dihitung akar
+  oleh skrip sementara, jadi 63 terjangkau + 1). Hasil: 95 file TS/TSX non-`.d.ts` di `src`,
+  32 kandidat tidak terjangkau = 10 target fase ini + `common/StatusBadge.tsx` (keputusan fase 4)
+  + 17 file `src/lib/generated/prisma/**` + `src/lib/prisma.ts` + 2 file `src/lib/supabase/**`
+  + `src/app/layout.tsx` (artefak skrip, sebenarnya akar). 0 impor lokal tak terselesaikan.
+  Kesepuluh file target dipastikan tidak terjangkau.
+- Tag `archive/pre-cleanup` (`f1fa716`) sudah menunjuk commit yang memuat semua file target,
+  sehingga tidak dibuat tag baru. `prisma/` tidak disentuh.
+- Sebelum: 10 file / 1.590 baris fisik (1.435 nonkosong) di `src` →
+  Sesudah: 0 file di `src`, 10 file arsip identik di `docs/legacy-data-layer/`
+  (`git diff --cached --stat` = 0 insertion, 0 deletion → murni rename, isi tidak diubah).
+- Pindah ke `docs/legacy-data-layer/`:
+  - `action/pelaksanaanAction.ts` (235), `action/perusahaanAction.ts` (406),
+    `action/pesertaAction.ts` (109), `action/trainingAction.ts` (170)
+  - `get/getPelaksanaan.ts` (134), `get/getPerusahaan.ts` (185),
+    `get/getPeserta.ts` (123), `get/getTraining.ts` (124)
+  - `components/StatusTemanK3Cell.tsx` (80), `components/statusTemanK3.ts` (24)
+- File baru: `docs/legacy-data-layer/README.md` (keterangan arsip, skema lama, sumber lengkap di
+  tag `pre-refactor` / branch `build` dan `new`). Bukan barrel, bukan kode runtime.
+- `src/lib/data/` sekarang hanya menyisakan `action/authAction.ts` (dipakai `SignInForm` dan
+  `UserDropdown`); folder `get/` kosong hilang sendiri karena Git tidak melacak folder kosong.
+- Perubahan pendukung wajib: `tsconfig.json` menambah `"docs/**"` pada `exclude` (1 baris).
+  Tanpa ini `tsc` memeriksa file arsip dan gagal, karena `exclude` sebelumnya menyebut path `src/`
+  yang kini tidak ada lagi. Daftar `exclude` lama sengaja tidak dirapikan (di luar lingkup tugas).
+- Gerbang: lint ✔ (tanpa warning) · tsc ✔ · build ✔ (11 halaman statis) · `git diff --check` ✔ ·
+  `check:size` belum tersedia (fase 7).
+- Uji setelah build lewat `npm run start`: `/auth/signin` 200; `/`, `/pendaftaran`, `/antrean`,
+  `/permohonan`, `/master/peserta`, `/master/training`, `/master/riwayat-kegiatan` memberi 307 ke
+  `/auth/signin` sesuai middleware (tanpa sesi) — proxy tetap aktif. Uji interaktif penuh
+  (upload, modal, toast) tidak diulang pada perubahan ini karena tidak ada kode runtime aktif
+  yang berubah; smoke ini bukan klaim seluruh checklist manual.
+- Temuan (tidak diperbaiki): tidak ada. Temuan bawaan fase 0 tetap berlaku.
+- Commit penghapusan Fase 1c: `chore: arsipkan lapisan data lama ke docs/legacy-data-layer`.
+- Berikutnya: Fase 2 (`refactor(mock): pecah store`). Fase 2–7 belum dikerjakan.

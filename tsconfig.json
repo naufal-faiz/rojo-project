@@ -32,6 +32,7 @@
   ],
   "exclude": [
     "node_modules",
+    "docs/**",
     "src/components/form/CheckboxComponents.tsx",
     "src/components/form/DefaultInputs.tsx",
     "src/components/form/DropZone.tsx",
