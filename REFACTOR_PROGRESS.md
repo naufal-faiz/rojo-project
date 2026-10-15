@@ -651,3 +651,32 @@ akhir. Hasil pengujian sesi sebelumnya tidak dianggap sebagai pengujian baseline
   `/master/riwayat-kegiatan` memuat seed) · smoke `npm run start` ✔.
 - Commit: `refactor(riwayat-kegiatan): pecah RiwayatView menjadi 5 file`.
 - Berikutnya: Fase 5c (`master/MasterTraining.tsx` → `training/`).
+
+## Fase 5c — `MasterTraining.tsx` → `training/` (2026-10-15)
+
+- D2 diterapkan: `master/MasterTraining.tsx` pindah ke folder fitur `training/`; halaman
+  `app/(dashboard)/master/training/page.tsx` hanya berganti path impor (menunjuk `TrainingView`).
+- Sebelum: 76 baris fisik / 200 setelah diformat Prettier → Sesudah: **5 file**, terbesar
+  `useTrainingView.ts` **101 baris** (di atas target 100, di bawah batas keras 120 — dicatat sebagai
+  penyimpangan kecil; memecahnya lagi hanya demi satu baris tidak sepadan).
+- File baru (semua di `src/components/main/training/`):
+  - `useTrainingView.ts` (101) — pencarian, form, `kelasDari`, `dipakai`, `buka`, `tambahK`,
+    `hapusK`, `simpan`, `coba`, `konfirmasiHapus`, `tutupForm`
+  - `KelasFields.tsx` (49) — daftar kelas dan penambahan cepat (termasuk Enter)
+  - `TrainingFormModal.tsx` (50) — cangkang modal tambah/edit
+  - `TrainingColumns.tsx` (53) — kolom tabel + aksi
+  - `TrainingView.tsx` (81) — perakit: header, tabel, form, konfirmasi hapus
+- Nama variabel, teks UI, pesan toast, dan urutan aksi dipertahankan. Nama ekspor default berubah
+  dari `MasterTraining` menjadi `TrainingView` mengikuti rencana fase 5; pengimpor tunggal
+  (`page.tsx`) diperbarui pada commit yang sama.
+- Verifikasi (29 pemeriksaan, lulus): render HTML modul lama (`git HEAD` dengan `edit`/`nama`/`ks`
+  diisi pada salinan uji agar modal terbuka) vs baru — halaman, form tambah, dan form edit → identik;
+  logika `useTrainingView`: `kelasDari`, penolakan hapus kelas yang dipakai permohonan, hapus kelas
+  bebas, tambah kelas (duplikat case-insensitive ditolak), `simpan` pada edit (id kelas lama
+  dipertahankan) dan pada tambah (pelatihan baru di urutan pertama, nama terpangkas), validasi nama
+  wajib, `coba` yang memblokir pelatihan terpakai, serta `konfirmasiHapus` untuk pelatihan + kelasnya.
+- Gerbang: lint ✔ (tanpa warning) · tsc ✔ · build ✔ (11 halaman; HTML `/master/training` memuat seed)
+  · `git diff --check` ✔.
+- Commit: `refactor(training): pecah MasterTraining menjadi 5 file`.
+- Berikutnya: Fase 5d (`pendaftaran/AntreanView.tsx` → `antrean/` dan `master/DashboardView.tsx`
+  → `dashboard/`).

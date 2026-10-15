@@ -1,5 +1,5 @@
-import MasterTraining from "@/components/main/master/MasterTraining";
+import TrainingView from "@/components/main/training/TrainingView";
 
 export default function Page() {
-  return <MasterTraining />;
+  return <TrainingView />;
 }
