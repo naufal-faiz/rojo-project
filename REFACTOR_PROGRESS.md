@@ -710,3 +710,40 @@ akhir. Hasil pengujian sesi sebelumnya tidak dianggap sebagai pengujian baseline
   · `git diff --check` ✔ · `master/` tidak lagi ada.
 - Commit: `refactor(antrean): pecah AntreanView; pindah DashboardView ke dashboard/`.
 - Fase 5 selesai. Berikutnya: Fase 6 (layout dan template, D4).
+
+## Fase 6a — Layout dan template: DataTable, DatePickerInput, AppHeader, UserDropdown, Alert (2026-10-15)
+
+- D4 diterapkan (template ikut dirapikan, prioritas terakhir). Empat file terbesar dipecah dan satu
+  file dikecilkan; seluruh SVG inline yang lama dipindah apa adanya ke `src/icons/`.
+- Hasil per file (baris nonkosong sebelum → sesudah):
+  - `common/DataTable.tsx` 153 → `DataTable.tsx` 87, `DataTableBody.tsx` 73,
+    `DataTablePagination.tsx` 30, `dataTableTypes.ts` 35
+  - `common/DatePickerInput.tsx` 192 → `DatePickerInput.tsx` 74, `DatePickerCalendar.tsx` 78,
+    `DatePickerHeader.tsx` 71, `DatePickerDays.tsx` 58, `useDatePicker.ts` 76, `dateUtils.ts` 39
+  - `layout/AppHeader.tsx` 165 → `AppHeader.tsx` 58, `HeaderSidebarToggle.tsx` 27,
+    `HeaderSearch.tsx` 56, `HeaderActions.tsx` 32
+  - `Dropdown/UserDropdown.tsx` 161 → `UserDropdown.tsx` 40, `UserDropdownMenu.tsx` 52,
+    `userMenuItems.ts` 17
+  - `ui/alert/Alert.tsx` 137 → 74 (tanpa dipecah; hanya ikon yang dikeluarkan)
+- Ikon inline dipindah apa adanya ke berkas baru di `src/icons/` (dikecualikan dari batas ukuran):
+  `headerIcons.tsx` (4 ikon header), `userMenuIcons.tsx` (5 ikon menu pengguna, diekstrak dengan
+  skrip agar path SVG tidak berubah satu karakter pun), `alertIcons.tsx` (4 ikon Alert).
+  Tidak ada `<svg>` inline baru di `src/components/main`.
+- Deviasi dari daftar fase 6: `HeaderActions.tsx`, `DatePickerHeader.tsx`, `DatePickerDays.tsx`,
+  `DataTableBody.tsx`, dan tiga berkas ikon adalah hasil pemecahan lanjutan karena file hasil
+  pemecahan pertama masih melewati batas keras 120 baris (`DataTable` 123, `DatePickerCalendar` 166).
+- Baris panjang: kelas yang tidak bisa dipisah Prettier dikeluarkan menjadi konstanta array-join
+  (nilai string identik) atau konkatenasi untuk kelas yang memuat keadaan (`tab`, `isOpen`, `disabled`).
+  Seluruh file fase ini tanpa baris > 120 karakter selain berkas ikon (dikecualikan).
+- Verifikasi (semuanya lulus, skrip sementara sudah dihapus):
+  - `DataTable`: 4 kondisi (data, kosong, memuat, berpaginasi) → HTML identik dengan file lama.
+  - `DatePickerInput`: 4 kondisi (kosong, terisi + class, disabled, kalender terbuka) → identik.
+    Portal dirender di tempat pada harness karena renderer server tidak mendukung portal.
+  - `AppHeader`: header dengan menu aplikasi tertutup → identik (termasuk 4 ikon hasil pemindahan).
+  - `UserDropdown`: tertutup dan terbuka (`useState` dipaksa `true` pada salinan uji) → identik
+    (termasuk isi menu, ikon, dan form keluar).
+  - `Alert`: 4 varian + varian dengan tautan → identik (termasuk 4 ikon hasil pemindahan).
+- Gerbang: lint ✔ (tanpa warning) · tsc ✔ · build ✔ (11 halaman). Commit ini belum menyentuh
+  file lain yang masih punya baris panjang; itu dikerjakan di fase 6b.
+- Commit: `refactor(template): pecah DataTable, DatePickerInput, AppHeader, UserDropdown, Alert`.
+- Berikutnya: Fase 6b (rapikan `NotificationDropdown`, `SidebarNavItem`, dan baris panjang sisa).

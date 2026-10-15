@@ -1,48 +1,29 @@
 "use client";
 import React, { useState, useTransition } from "react";
 import Input from "@/components/form/input/InputField";
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableCell,
-} from "@/components/ui/table";
-import Pagination from "@/components/main/tables/Pagination";
+import { Table, TableHeader, TableRow, TableCell } from "@/components/ui/table";
+import DataTableBody from "./DataTableBody";
+import DataTablePagination from "./DataTablePagination";
+import { DataTableProps } from "./dataTableTypes";
 
-interface Column<T> {
-  /** Label kolom */
-  header: string;
-  /** Key dari data atau fungsi render kustom */
-  accessor?: keyof T;
-  cell?: (row: T) => React.ReactNode;
-  className?: string;
-}
+/** Kelas kotak tabel. */
+const KELAS_TABEL = [
+  "compact-data-table overflow-hidden rounded-xl border border-gray-200 bg-white",
+  "dark:border-white/[0.05] dark:bg-white/[0.03]",
+].join(" ");
 
-interface DataTableProps<T> {
-  /** Data array yang akan ditampilkan */
-  data: T[];
-  /** Definisi kolom */
-  columns: Column<T>[];
-  /** Total halaman untuk paginasi */
-  totalPages: number;
-  /** Halaman saat ini */
-  currentPage: number;
-  /** Total item */
-  totalItems: number;
-  /** Callback saat halaman berubah */
-  onPageChange: (page: number) => void;
-  /** Callback saat query pencarian berubah */
-  onSearch: (query: string) => void;
-  /** Nilai search awal */
-  searchValue?: string;
-  /** Placeholder search */
-  searchPlaceholder?: string;
-  /** Teks ketika data kosong */
-  emptyText?: string;
-  /** Loading state */
-  isLoading?: boolean;
-}
+/** Kelas toolbar pencarian. */
+const KELAS_TOOLBAR = [
+  "flex items-center justify-between gap-4 p-4 lg:gap-3 lg:p-3.5",
+  "border-b border-gray-100 dark:border-white/[0.05]",
+].join(" ");
+
+/** Kelas kolom header; spasi di akhir menyambung kelas tambahan dari kolom. */
+const KELAS_HEADER =
+  [
+    "px-4 py-2 lg:px-3.5 lg:py-1.5 text-left text-xs font-semibold text-gray-500",
+    "uppercase tracking-wider dark:text-gray-400",
+  ].join(" ") + " ";
 
 function DataTable<T extends { id: string }>({
   data,
@@ -69,9 +50,8 @@ function DataTable<T extends { id: string }>({
   };
 
   return (
-    <div className="compact-data-table overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]">
-      {/* Toolbar pencarian */}
-      <div className="flex items-center justify-between gap-4 p-4 lg:gap-3 lg:p-3.5 border-b border-gray-100 dark:border-white/[0.05]">
+    <div className={KELAS_TABEL}>
+      <div className={KELAS_TOOLBAR}>
         <div className="w-full max-w-sm">
           <Input
             placeholder={searchPlaceholder}
@@ -83,77 +63,30 @@ function DataTable<T extends { id: string }>({
           {totalItems} data
         </p>
       </div>
-
-      {/* Tabel */}
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow className="border-b border-gray-100 dark:border-white/[0.05]">
               {columns.map((col, i) => (
-                <TableCell
-                  key={i}
-                  isHeader
-                  className={`px-4 py-2 lg:px-3.5 lg:py-1.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider dark:text-gray-400 ${col.className ?? ""}`}
-                >
+                <TableCell key={i} isHeader className={KELAS_HEADER + (col.className ?? "")}>
                   {col.header}
                 </TableCell>
               ))}
             </TableRow>
           </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell
-                  className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400"
-                >
-                  <div className="flex justify-center">
-                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-brand-500" />
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : data.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400"
-                >
-                  {emptyText}
-                </TableCell>
-              </TableRow>
-            ) : (
-              data.map((row) => (
-                <TableRow
-                  key={row.id}
-                  className="border-b border-gray-100 last:border-0 hover:bg-gray-50/60 dark:border-white/[0.05] dark:hover:bg-white/[0.03] transition-colors"
-                >
-                  {columns.map((col, i) => (
-                    <TableCell
-                      key={i}
-                      className={`px-4 py-3 lg:px-3.5 lg:py-2.5 text-sm text-gray-700 dark:text-gray-300 ${col.className ?? ""}`}
-                    >
-                      {col.cell
-                        ? col.cell(row)
-                        : col.accessor
-                        ? String(row[col.accessor] ?? "-")
-                        : "-"}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            )}
-          </TableBody>
+          <DataTableBody
+            data={data}
+            columns={columns}
+            isLoading={isLoading}
+            emptyText={emptyText}
+          />
         </Table>
       </div>
-
-      {/* Paginasi */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-end px-4 py-3 lg:px-3.5 lg:py-2.5 border-t border-gray-100 dark:border-white/[0.05]">
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={onPageChange}
-          />
-        </div>
-      )}
+      <DataTablePagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+      />
     </div>
   );
 }
