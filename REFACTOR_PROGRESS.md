@@ -624,3 +624,30 @@ akhir. Hasil pengujian sesi sebelumnya tidak dianggap sebagai pengujian baseline
   · `git diff --check` ✔ · smoke `npm run start` ✔.
 - Commit: `refactor(peserta): pecah MasterPeserta menjadi 7 file`.
 - Berikutnya: Fase 5b (`master/RiwayatView.tsx` → `riwayat-kegiatan/`).
+
+## Fase 5b — `RiwayatView.tsx` → `riwayat-kegiatan/` (2026-10-15)
+
+- D2 diterapkan: `master/RiwayatView.tsx` pindah ke folder fitur `riwayat-kegiatan/`; halaman
+  `app/(dashboard)/master/riwayat-kegiatan/page.tsx` hanya berganti path impor.
+- Sebelum: 77 baris fisik / 218 setelah diformat Prettier → Sesudah: **5 file**, terbesar
+  `RiwayatPesertaTable.tsx` 90 baris (tanpa baris kosong dan komentar).
+- File baru (semua di `src/components/main/riwayat-kegiatan/`):
+  - `useRiwayat.ts` (50) — pencarian, detail aktif, `unggah`, `konfirmasiGanti`, ringkasan peserta
+  - `RiwayatColumns.tsx` (70) — kolom tabel + aksi
+  - `RiwayatDetailModal.tsx` (30) — cangkang modal detail
+  - `RiwayatPesertaTable.tsx` (90) — judul kolom peserta + daftar hasil/sertifikat
+  - `RiwayatView.tsx` (67) — perakit: header, tabel, detail, konfirmasi ganti
+- Nama ekspor default `RiwayatView` **tidak berubah**; hanya path impor di `page.tsx` yang berubah.
+  Nama variabel, teks UI, pesan toast, dan urutan aksi dipertahankan.
+- Satu `className` 130 karakter dipecah menjadi konstanta array-join. Sisa baris > 100 karakter:
+  2 string `className` (115 dan 105) dan 1 string `description` (105), semuanya di bawah batas 120.
+- Verifikasi (18 pemeriksaan, lulus): render HTML modul lama (`git HEAD`, `aktif` dipaksa `"p0"`
+  pada salinan uji) vs baru — halaman tanpa modal dan modal detail `p0` (kolom peserta, badge
+  hasil, nomor/masa berlaku sertifikat, tombol upload/ganti) → identik; logika `useRiwayat`:
+  filter riwayat (hanya Selesai/Dibatalkan), `jumlahPeserta`/`jumlahLulus`/`jumlahScan` (3/2/1),
+  pencarian, penolakan file, sertifikat baru langsung tersimpan, pengganti menunggu konfirmasi,
+  dan `konfirmasiGanti`.
+- Gerbang: lint ✔ (tanpa warning) · tsc ✔ · build ✔ (11 halaman; HTML
+  `/master/riwayat-kegiatan` memuat seed) · smoke `npm run start` ✔.
+- Commit: `refactor(riwayat-kegiatan): pecah RiwayatView menjadi 5 file`.
+- Berikutnya: Fase 5c (`master/MasterTraining.tsx` → `training/`).

@@ -1,4 +1,4 @@
-import RiwayatView from "@/components/main/master/RiwayatView";
+import RiwayatView from "@/components/main/riwayat-kegiatan/RiwayatView";
 
 export default function Page() {
   return <RiwayatView />;
