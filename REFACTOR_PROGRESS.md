@@ -541,3 +541,53 @@ akhir. Hasil pengujian sesi sebelumnya tidak dianggap sebagai pengujian baseline
   Klik-klik langsung di browser tetap belum dijalankan (batas verifikasi sama seperti fase 0/1a).
 - Commit Fase 4a: `refactor(permohonan): pecah PermohonanView menjadi 14 file`.
 - Berikutnya: Fase 4b (`PendaftaranView.tsx` ±472 → ±10 file). Fase 5–7 belum dikerjakan.
+
+## Fase 4b — `PendaftaranView.tsx` (2026-10-15)
+
+- Sebelum: 191 baris fisik / 463 setelah diformat Prettier → Sesudah: **11 file**,
+  terbesar `usePendaftaranForm.ts` 99 baris (tanpa baris kosong dan komentar).
+- File baru/rewrite (semua di `src/components/main/pendaftaran/`):
+  - `pendaftaranStatus.ts` (23) — `statusUi`, `kosong`
+  - `pendaftaranMaster.ts` (18) — `daftarMaster`, `daftarPerusahaan`, `alamatPusat`, `alamatDepot`
+  - `usePendaftaranForm.ts` (99) — state form, perusahaan, depot, simpan/final
+  - `usePendaftaranDokumen.ts` (40) — `pending`, `ganti`, `pilihFile`, `batalkanGanti`, `lepasFileLama`
+  - `usePendaftaranView.ts` (48) — pencarian, form, `tandai`, konfirmasi lengkap/hapus
+  - `PendaftaranDataDiriFields.tsx` (87) — pencarian master, NIK, HP, tempat/tanggal lahir
+  - `PendaftaranPerusahaanFields.tsx` (85) — perusahaan, alamat, blok depot/cabang
+  - `PendaftaranDokumenFields.tsx` (75) — daftar 5 dokumen
+  - `PendaftaranFormModal.tsx` (95) — cangkang modal; komponen tetap bernama `Form`
+  - `PendaftaranColumns.tsx` (64) — kolom tabel + badge status + aksi
+  - `PendaftaranView.tsx` (76) — perakit: PageHeader, tabel, form, dua konfirmasi
+- Nama variabel, teks UI, pesan toast, dan urutan aksi tidak diubah. `statusUi` tidak lagi
+  diekspor dari `PendaftaranView` (tidak ada pengimpor lain) dan pindah ke `pendaftaranStatus.ts`.
+- Deviasi dari daftar nama fase 4b (dengan alasan, sesuai aturan §6):
+  - `pendaftaranMaster.ts` dan `usePendaftaranDokumen.ts` adalah file tambahan. Tanpa keduanya
+    `usePendaftaranForm.ts` tetap 121–140 baris (melewati batas keras 120), jadi dipisah menurut
+    tanggung jawab: derivasi perusahaan/master sebagai fungsi murni dan state dokumen sebagai hook.
+  - 3 `className` > 120 karakter dipecah menjadi konstanta array-join (nilai string identik);
+    2 pesan panjang dipecah dengan penyambungan string (nilai pesan identik); 5 opsi/dokumen tetap.
+- Sisa baris > 100 karakter pada file baru: 2 baris, keduanya string `className` tunggal
+  (117 dan 101 karakter, di bawah batas keras 120). Tidak ada baris > 120 karakter.
+- Verifikasi ekivalensi (skrip sementara, sudah dihapus), 37 pemeriksaan lulus:
+  1. **HTML render identik** — modul lama dari `git HEAD` (fungsi `Form` yang privat dibuka
+     sementana sebagai ekspor pada salinan uji) vs baru: halaman pendaftaran, dan modal form pada
+     4 kondisi (peserta baru, edit Budi dengan depot, edit Dedi tanpa dokumen, edit Siti dengan
+     5 dokumen lengkap). Identik setelah menormalkan id internal React.
+  2. **Logika hook** — `tandai` (kurang/lengkap), `konfirmasiLengkap`, `konfirmasiHapus`,
+     `saran` dari master, `nikDup` (16 digit dan bukan), `pilihPerusahaan`, `ubahDepot`,
+     `toggleDepot`, `pilih` dari master (termasuk menghapus PAKTA dan mematikan saran),
+     validasi `simpan` (NIK dan data diri), `pilihFile` (format/ukuran/dokumen baru/pengganti),
+     `batalkanGanti`, konfirmasi ganti sebelum `final`, `add` vs `update`, dan pembersihan
+     `alamatUsaha`/`depot` saat menyimpan.
+- Kesalahan yang diperbaiki: pola Prettier yang terlalu luas sempat memformat `AntreanView.tsx`
+  dan `DokumenChips.tsx` (di luar lingkup). Keduanya dikembalikan dengan `git checkout`; tidak ada
+  file di luar cakupan yang tersisa di commit ini.
+- Gerbang: lint ✔ (tanpa warning) · tsc ✔ · build ✔ (11 halaman; HTML `/pendaftaran` tetap memuat
+  seed) · `git diff --check` ✔ · tanpa `<svg>` baru · tanpa impor relatif lintas fitur.
+  `check:size` masih dijadwalkan fase 7.
+- Uji `npm run start`: `/auth/signin` 200; `/`, `/pendaftaran`, `/antrean`, `/permohonan` 307 ke
+  `/auth/signin`. Klik langsung di browser belum dijalankan (batas verifikasi sama seperti fase lain).
+- Commit Fase 4b: `refactor(pendaftaran): pecah PendaftaranView menjadi 11 file`.
+- Berikutnya: Fase 5 (pindahkan `master/MasterPeserta`, `master/RiwayatView`, `master/MasterTraining`,
+  `pendaftaran/AntreanView`, `master/DashboardView` ke folder fitur masing-masing dan pecah sesuai
+  tabel fase 5). Fase 5–7 belum dikerjakan.
