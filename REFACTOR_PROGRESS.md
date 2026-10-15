@@ -397,3 +397,52 @@ akhir. Hasil pengujian sesi sebelumnya tidak dianggap sebagai pengujian baseline
 - Temuan (tidak diperbaiki): tidak ada. Temuan bawaan fase 0 tetap berlaku.
 - Commit penghapusan Fase 1c: `chore: arsipkan lapisan data lama ke docs/legacy-data-layer`.
 - Berikutnya: Fase 2 (`refactor(mock): pecah store`). Fase 2–7 belum dikerjakan.
+
+## Fase 2 — `lib/mock/store.tsx` (2026-10-15)
+
+- Sebelum: 116 baris fisik / 357 baris setelah diformat Prettier printWidth 100
+  → Sesudah: 11 file, terbesar `seed/pendaftaranSeed.ts` 134 baris fisik (130 nonkosong,
+  data murni, batas 150); seluruh file kode ≤ 81 baris.
+- File baru:
+  - `src/lib/mock/types.ts` (53) — Jenis, Dok, Status, Hasil, Pendaftaran, Permohonan, Training, KelasItem
+  - `src/lib/mock/constants.ts` (36) — JENIS, HASIL, BULAN
+  - `src/lib/mock/pendaftaranHelpers.ts` (13) — label(), kurang()
+  - `src/lib/mock/sesi.ts` (35) — formatSesi(), statusJadwal()
+  - `src/lib/mock/seed/pendaftaranSeed.ts` (134), `seed/permohonanSeed.ts` (32),
+    `seed/trainingSeed.ts` (15) — data murni
+  - `src/lib/mock/StoreContext.tsx` (81) — type Store, Ctx, StoreProvider
+  - `src/lib/mock/useStore.ts` (5) — useStore()
+  - `src/lib/mock/storeActions.ts` (56) — transisi state sebagai fungsi murni (updater)
+  - `src/lib/mock/store.ts` (10) — barrel `export *`, pengganti `store.tsx` yang dihapus
+- `src/lib/mock/store.tsx` dihapus, tetapi **path impor `@/lib/mock/store` tetap sama** sehingga
+  ke-9 pengimpor (`app/(dashboard)/layout.tsx`, `DashboardView`, `MasterPeserta`, `MasterTraining`,
+  `RiwayatView`, `AntreanView`, `DokumenChips`, `PendaftaranView`, `PermohonanView`) tidak berubah.
+  Barrel masih memakai `"use client"` seperti file lama dan dihapus pada fase 7.
+- Nama variabel/fungsi tidak diganti. Satu-satunya perubahan bentuk: closure aksi di dalam
+  `StoreProvider` diangkat menjadi fungsi murni bernama di `storeActions.ts`
+  (`lepasDariPermohonan`, `tambahPendaftaran`, `ubahPendaftaran`, `hapusPendaftaran`,
+  `tambahPermohonan`, `pilihPeserta`, `keluarkanPeserta`, `batalkanPermohonan`,
+  `lepasPesertaPermohonan`) lalu dipanggil dengan pola yang sama (`setX(a(...))`).
+- Ekivalensi perilaku diverifikasi dengan skrip sementara (memuat modul lama dari `git show HEAD`
+  dan modul baru, lalu membandingkan): data seed (rows, permohonan, training, kelasList),
+  JENIS, HASIL, `label`, `kurang`, `formatSesi` (6 kasus termasuk lintas bulan dan duplikat),
+  `statusJadwal` (6 kasus termasuk ditunda/dibatalkan/sesi kosong), serta hasil urutan aksi
+  add/update/remove/addP/pilihPeserta/keluarkan/batalkan — semua identik. Skrip sudah dihapus.
+- Gerbang: lint ✔ (tanpa warning) · tsc ✔ · build ✔ (11 halaman statis, HTML `/pendaftaran`
+  dan `/antrean` memuat data seed) · `git diff --check` ✔ · tanpa baris > 100 karakter di file
+  baru · tanpa `<svg>` baru dan tanpa impor relatif lintas fitur di file yang disentuh.
+  `check:size` masih dijadwalkan fase 7.
+- Uji `npm run start`: `/auth/signin` 200, `/` dan `/permohonan` 307 ke `/auth/signin` (tanpa sesi).
+  Prerender statis yang memuat data seed menjadi bukti modul mock baru jalan. Uji interaktif penuh
+  (klik, modal, toast) tidak diulang; diklaim hanya sebatas bukti ekivalensi di atas.
+- Penyimpangan kecil dari daftar fase 2, tanpa perubahan perilaku:
+  - `PAGE_LIMIT` belum dibuat di `constants.ts`; baru akan ditambahkan pada fase 3 bersama
+    penggantian `const LIMIT = 12` di 5 view.
+  - `formatSesi`/`statusJadwal` diletakkan di `lib/mock/sesi.ts`, tidak digabung ke
+    `lib/session-dates.ts` yang sudah ada (fungsinya berbeda: generator rentang tanggal,
+    dipakai `PermohonanView`) agar tidak menyentuh file di luar tugas.
+- Temuan (tidak diperbaiki): `<svg>` inline pada `UserDropdown.tsx` dan `NotificationDropdown.tsx`
+  (7 kemunculan) tetap ada sesuai rencana fase 6/D4.
+- Commit Fase 2: `refactor(mock): pecah store.tsx menjadi 11 file`.
+- Berikutnya: Fase 3 (pembantu bersama: `labelClass`, `toOptions`, `PAGE_LIMIT`, `cekFile`,
+  `usePagedSearch`). Fase 3–7 belum dikerjakan.
