@@ -18,11 +18,11 @@ import DokumenChips from "@/components/main/pendaftaran/DokumenChips";
 import { CloseLineIcon, FileEdit, FileUpload, Manage, PlusIcon, Zip } from "@/icons";
 import { useToast } from "@/lib/context/ToastContext";
 import { useStore, Permohonan, Pendaftaran, Dok, HASIL, Hasil, formatSesi, statusJadwal, label } from "@/lib/mock/store";
+import { labelClass } from "@/components/main/common/formStyles";
+import { toOptions } from "@/components/main/common/options";
+import { cekFile } from "@/lib/files/cekFile";
 
-const lbl = "mb-1 text-xs";
-const opt = (a: string[]) => a.map((x) => ({ value: x, label: x }));
 const kosong: Permohonan = { id: "", no: "", training: "", kelas: "", jenis: "PUBLIK", tipe: "OFFLINE", lokasi: "", penyelenggara: "WINA_KARYA_MULIA", sertifikasi: "KEMNAKER", sesi: [], status: "AKTIF", catatan: "" };
-export const cekFile = (f: File) => !/^(image\/(png|jpeg)|application\/pdf)$/.test(f.type) ? "Gunakan png, jpg, jpeg, atau pdf." : f.size > 3 * 1024 * 1024 ? "Maksimal 3 MB per file." : null;
 
 export function Buat({ onClose, onSaved }: { onClose: () => void; onSaved?: (id: string) => void }) {
   const { addP, training, kelasList } = useStore();
@@ -52,16 +52,16 @@ export function Buat({ onClose, onSaved }: { onClose: () => void; onSaved?: (id:
     <Modal isOpen onClose={onClose} className="max-w-[760px] p-5">
       <h3 className="mb-3 pr-10 text-base font-semibold text-gray-800 dark:text-white/90">Buat permohonan</h3>
       <div className="grid grid-cols-3 gap-x-3 gap-y-2.5">
-        <div><Label className={lbl}>Pelatihan *</Label><SearchSelect options={opt(training.map((t) => t.nama))} value={f.training} placeholder="Cari pelatihan" onChange={(v) => setF((s) => ({ ...s, training: v, kelas: "" }))} /></div>
-        <div><Label className={lbl}>Kelas *</Label><Select key={f.training} options={opt(kelasList.filter((k) => training.find((t) => t.id === k.trainingId)?.nama === f.training).map((k) => k.nama))} placeholder="Pilih" onChange={(v) => set("kelas", v)} /></div>
-        <div><Label className={lbl}>No. permohonan</Label><Input value={f.no} onChange={(e) => set("no", e.target.value)} placeholder="Kosongkan jika tidak ada" /></div>
-        <div><Label className={lbl}>Jenis kegiatan</Label><Select options={opt(["Publik", "Inhouse"])} defaultValue={f.jenis} onChange={(v) => set("jenis", v)} /></div>
-        <div><Label className={lbl}>Tipe</Label><Select options={opt(["Offline", "Blended"])} defaultValue={f.tipe} onChange={(v) => set("tipe", v)} /></div>
-        <div><Label className={lbl}>Sertifikasi</Label><Select options={[{ value: "KEMNAKER", label: "Kemnaker" }, { value: "BNSP", label: "BNSP" }, { value: "LAIN_LAIN", label: "Lain-lain" }]} defaultValue={f.sertifikasi} onChange={(v) => set("sertifikasi", v)} /></div>
-        <div><Label className={lbl}>Penyelenggara</Label><Select options={[{ value: "WINA_KARYA_MULIA", label: "PT Wina Karya Mulia" }, { value: "DELTA_INDONESIA", label: "Delta Indonesia" }, { value: "LIMA_PRIMA_SOLUSINDO", label: "Lima Prima Solusindo" }]} defaultValue={f.penyelenggara} onChange={(v) => set("penyelenggara", v)} /></div>
-        <div className="col-span-2"><Label className={lbl}>Lokasi</Label><Input value={f.lokasi} onChange={(e) => set("lokasi", e.target.value)} /></div>
+        <div><Label className={labelClass}>Pelatihan *</Label><SearchSelect options={toOptions(training.map((t) => t.nama))} value={f.training} placeholder="Cari pelatihan" onChange={(v) => setF((s) => ({ ...s, training: v, kelas: "" }))} /></div>
+        <div><Label className={labelClass}>Kelas *</Label><Select key={f.training} options={toOptions(kelasList.filter((k) => training.find((t) => t.id === k.trainingId)?.nama === f.training).map((k) => k.nama))} placeholder="Pilih" onChange={(v) => set("kelas", v)} /></div>
+        <div><Label className={labelClass}>No. permohonan</Label><Input value={f.no} onChange={(e) => set("no", e.target.value)} placeholder="Kosongkan jika tidak ada" /></div>
+        <div><Label className={labelClass}>Jenis kegiatan</Label><Select options={toOptions(["Publik", "Inhouse"])} defaultValue={f.jenis} onChange={(v) => set("jenis", v)} /></div>
+        <div><Label className={labelClass}>Tipe</Label><Select options={toOptions(["Offline", "Blended"])} defaultValue={f.tipe} onChange={(v) => set("tipe", v)} /></div>
+        <div><Label className={labelClass}>Sertifikasi</Label><Select options={[{ value: "KEMNAKER", label: "Kemnaker" }, { value: "BNSP", label: "BNSP" }, { value: "LAIN_LAIN", label: "Lain-lain" }]} defaultValue={f.sertifikasi} onChange={(v) => set("sertifikasi", v)} /></div>
+        <div><Label className={labelClass}>Penyelenggara</Label><Select options={[{ value: "WINA_KARYA_MULIA", label: "PT Wina Karya Mulia" }, { value: "DELTA_INDONESIA", label: "Delta Indonesia" }, { value: "LIMA_PRIMA_SOLUSINDO", label: "Lima Prima Solusindo" }]} defaultValue={f.penyelenggara} onChange={(v) => set("penyelenggara", v)} /></div>
+        <div className="col-span-2"><Label className={labelClass}>Lokasi</Label><Input value={f.lokasi} onChange={(e) => set("lokasi", e.target.value)} /></div>
         <div className="col-span-3">
-          <Label className={lbl}>Tanggal sesi * <span className="text-gray-500">({f.sesi.length} sesi)</span></Label>
+          <Label className={labelClass}>Tanggal sesi * <span className="text-gray-500">({f.sesi.length} sesi)</span></Label>
           <div className="mb-2 flex flex-wrap items-center gap-4 text-sm text-gray-700 dark:text-gray-300">
             <label className="flex items-center gap-1.5"><input type="radio" name="mode-sesi" checked={mode === "single"} onChange={() => setMode("single")} className="accent-brand-500" />Satu hari</label>
             <label className="flex items-center gap-1.5"><input type="radio" name="mode-sesi" checked={mode === "range"} onChange={() => setMode("range")} className="accent-brand-500" />Rentang tanggal</label>

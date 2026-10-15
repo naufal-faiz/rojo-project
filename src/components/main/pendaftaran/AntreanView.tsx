@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Buat } from "@/components/main/permohonan/PermohonanView";
 import { Modal } from "@/components/ui/modal";
@@ -11,8 +11,8 @@ import DokumenChips from "./DokumenChips";
 import { PlusIcon, Undo, Zip } from "@/icons";
 import { useToast } from "@/lib/context/ToastContext";
 import { useStore, Pendaftaran, label } from "@/lib/mock/store";
+import { usePagedSearch } from "@/hooks/usePagedSearch";
 
-const LIMIT = 12;
 type Tab = "SIAP" | "DIKEMBALIKAN";
 
 export default function AntreanView() {
@@ -21,13 +21,10 @@ export default function AntreanView() {
   const router = useRouter();
   const [buat, setBuat] = useState(false);
   const [tab, setTab] = useState<Tab>("SIAP");
-  const [q, setQ] = useState("");
-  const [page, setPage] = useState(1);
   const [target, setTarget] = useState<Pendaftaran | null>(null);
   const [catatan, setCatatan] = useState("");
   const count = (s: Tab) => rows.filter((r) => r.status === s).length;
-  const filtered = useMemo(() => rows.filter((r) => r.status === tab && `${r.nama} ${r.nik} ${label(r)}`.toLowerCase().includes(q.toLowerCase())), [rows, tab, q]);
-  const data = filtered.slice((page - 1) * LIMIT, page * LIMIT);
+  const { data, filtered, page, setPage, totalPages, onSearch } = usePagedSearch(rows, (r, q) => r.status === tab && `${r.nama} ${r.nik} ${label(r)}`.toLowerCase().includes(q.toLowerCase()));
   const kirim = () => {
     if (!catatan.trim()) return notify("error", "Catatan wajib diisi", "Tulis alasan pengembalian untuk Anggi.");
     update(target!.id, { status: "DIKEMBALIKAN", catatan: catatan.trim() });
@@ -44,8 +41,8 @@ export default function AntreanView() {
         ))}
       </div>
       <DataTable<Pendaftaran>
-        data={data} totalItems={filtered.length} totalPages={Math.max(1, Math.ceil(filtered.length / LIMIT))} currentPage={page}
-        onPageChange={setPage} onSearch={(v) => { setQ(v); setPage(1); }} searchPlaceholder="Cari nama, NIK, perusahaan..."
+        data={data} totalItems={filtered.length} totalPages={totalPages} currentPage={page}
+        onPageChange={setPage} onSearch={onSearch} searchPlaceholder="Cari nama, NIK, perusahaan..."
         emptyText={tab === "SIAP" ? "Antrean kosong." : "Tidak ada pendaftaran yang dikembalikan."}
         columns={[
           { header: "Peserta", cell: (r) => <div><div className="text-sm font-medium text-gray-800 dark:text-white/90">{r.nama}</div><div className="text-xs text-gray-500">{r.nik}</div></div> },

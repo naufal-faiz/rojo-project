@@ -19,6 +19,9 @@ export const HASIL: { value: Hasil; label: string }[] = [
   { value: "CANCEL", label: "Cancel" },
 ];
 
+/** Jumlah baris per halaman pada tabel. */
+export const PAGE_LIMIT = 12;
+
 /** Nama bulan untuk format tanggal sesi. */
 export const BULAN = [
   "Januari",

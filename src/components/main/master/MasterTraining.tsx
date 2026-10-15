@@ -12,19 +12,17 @@ import ActionButton from "@/components/main/common/ActionButton";
 import { Edit, PlusIcon, TrashBinIcon } from "@/icons";
 import { useToast } from "@/lib/context/ToastContext";
 import { useStore, Training } from "@/lib/mock/store";
-
-const LIMIT = 12;
+import { usePagedSearch } from "@/hooks/usePagedSearch";
 
 export default function MasterTraining() {
   const { training, kelasList, permohonan, setTraining, setKelasList } = useStore();
   const { notify } = useToast();
-  const [q, setQ] = useState(""); const [page, setPage] = useState(1);
   const [edit, setEdit] = useState<Training | "baru" | null>(null);
   const [nama, setNama] = useState(""); const [ks, setKs] = useState<string[]>([]); const [kBaru, setKBaru] = useState("");
   const [hapus, setHapus] = useState<Training | null>(null);
   const kelasDari = (t: Training) => kelasList.filter((k) => k.trainingId === t.id);
   const dipakai = (t: string, k: string) => permohonan.some((p) => p.training === t && p.kelas === k);
-  const filtered = training.filter((t) => `${t.nama} ${kelasDari(t).map((k) => k.nama).join(" ")}`.toLowerCase().includes(q.toLowerCase()));
+  const { data, filtered, page, setPage, totalPages, onSearch } = usePagedSearch(training, (t, q) => `${t.nama} ${kelasDari(t).map((k) => k.nama).join(" ")}`.toLowerCase().includes(q.toLowerCase()));
   const buka = (t: Training | "baru") => { setNama(t === "baru" ? "" : t.nama); setKs(t === "baru" ? [] : kelasDari(t).map((k) => k.nama)); setKBaru(""); setEdit(t); };
   const tambahK = () => {
     const v = kBaru.trim(); if (!v) return;
@@ -47,8 +45,8 @@ export default function MasterTraining() {
   return (
     <>
       <PageHeader title="Pelatihan" description="Jenis pelatihan beserta kelasnya. Anggi dan Aurel bisa menambah" primaryAction={{ label: "Tambah pelatihan", onClick: () => buka("baru"), icon: <PlusIcon className="size-4" /> }} />
-      <DataTable<Training> data={filtered.slice((page - 1) * LIMIT, page * LIMIT)} totalItems={filtered.length} totalPages={Math.max(1, Math.ceil(filtered.length / LIMIT))} currentPage={page}
-        onPageChange={setPage} onSearch={(x) => { setQ(x); setPage(1); }} searchPlaceholder="Cari pelatihan atau kelas..."
+      <DataTable<Training> data={data} totalItems={filtered.length} totalPages={totalPages} currentPage={page}
+        onPageChange={setPage} onSearch={onSearch} searchPlaceholder="Cari pelatihan atau kelas..."
         columns={[
           { header: "Pelatihan", cell: (t) => <span className="text-sm font-medium text-gray-800 dark:text-white/90">{t.nama}</span> },
           { header: "Kelas", cell: (t) => <div className="flex flex-wrap gap-1">{kelasDari(t).length ? kelasDari(t).map((k) => <Badge key={k.id} size="sm" color="light">{k.nama}</Badge>) : <span className="text-xs text-gray-400">Belum ada kelas</span>}</div> },

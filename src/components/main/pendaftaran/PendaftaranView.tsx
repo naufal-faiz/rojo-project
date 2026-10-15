@@ -11,13 +11,13 @@ import PageHeader from "@/components/main/common/PageHeader";
 import DataTable from "@/components/main/common/DataTable";
 import ConfirmDialog from "@/components/main/common/ConfirmDialog";
 import ActionButton from "@/components/main/common/ActionButton";
+import { labelClass } from "@/components/main/common/formStyles";
 import DokumenChips from "./DokumenChips";
 import { CheckLineIcon, Edit, PlusIcon, TrashBinIcon } from "@/icons";
 import { useToast } from "@/lib/context/ToastContext";
 import { useStore, JENIS, Jenis, Dok, Pendaftaran, Status, label, kurang } from "@/lib/mock/store";
+import { usePagedSearch } from "@/hooks/usePagedSearch";
 
-const LIMIT = 12;
-const lbl = "mb-1 text-xs";
 export const statusUi: Record<Status, { c: "warning" | "success" | "error" | "info"; t: string }> = {
   DRAFT: { c: "warning", t: "Belum lengkap" },
   SIAP: { c: "success", t: "Siap" },
@@ -84,7 +84,7 @@ function Form({ initial, onClose }: { initial: Pendaftaran | null; onClose: () =
       <div className="grid grid-cols-1 gap-x-5 gap-y-2.5 lg:grid-cols-[1fr_300px]">
         <div className="grid grid-cols-2 content-start gap-x-3 gap-y-2.5">
           <div className="relative col-span-2">
-            <Label className={lbl}>Nama peserta *</Label>
+            <Label className={labelClass}>Nama peserta *</Label>
             <Input value={f.nama} onChange={(e) => set("nama", e.target.value)} placeholder="Ketik nama atau NIK untuk mencari di master" />
             {saran.length > 0 && (
               <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900">
@@ -100,22 +100,22 @@ function Form({ initial, onClose }: { initial: Pendaftaran | null; onClose: () =
             )}
             {ulang && !initial && <p className="mt-1 text-xs text-warning-600">Data dan dokumen diambil dari master. Crosscheck ulang kelayakannya; pakta integritas wajib diupload baru.</p>}
           </div>
-          <div><Label className={lbl}>NIK *</Label><Input value={f.nik} onChange={(e) => set("nik", e.target.value.replace(/\D/g, "").slice(0, 16))} error={nikDup} hint={nikDup ? "NIK sudah ada di master, pilih dari saran nama." : undefined} /></div>
-          <div><Label className={lbl}>No. HP</Label><Input value={f.hp} onChange={(e) => set("hp", e.target.value)} /></div>
-          <div><Label className={lbl}>Tempat lahir *</Label><Input value={f.tempatLahir} onChange={(e) => set("tempatLahir", e.target.value)} /></div>
-          <div><Label className={lbl}>Tanggal lahir *</Label><DatePickerInput value={f.tglLahir} onChange={(v) => set("tglLahir", v)} /></div>
+          <div><Label className={labelClass}>NIK *</Label><Input value={f.nik} onChange={(e) => set("nik", e.target.value.replace(/\D/g, "").slice(0, 16))} error={nikDup} hint={nikDup ? "NIK sudah ada di master, pilih dari saran nama." : undefined} /></div>
+          <div><Label className={labelClass}>No. HP</Label><Input value={f.hp} onChange={(e) => set("hp", e.target.value)} /></div>
+          <div><Label className={labelClass}>Tempat lahir *</Label><Input value={f.tempatLahir} onChange={(e) => set("tempatLahir", e.target.value)} /></div>
+          <div><Label className={labelClass}>Tanggal lahir *</Label><DatePickerInput value={f.tglLahir} onChange={(v) => set("tglLahir", v)} /></div>
           <div>
-              <Label className={lbl}>Nama perusahaan</Label>
+              <Label className={labelClass}>Nama perusahaan</Label>
               <SearchSelect options={perusahaan.map((r) => ({ value: label(r), label: label(r), description: r.alamatUsaha || "Alamat belum tercatat" }))} value={f.perusahaan ? label(f) : ""} onChange={pilihPerusahaan} placeholder="Cari perusahaan / cabang" allowCustom />
           </div>
-          <div><Label className={lbl}>Alamat peserta</Label><Input value={f.alamat} onChange={(e) => set("alamat", e.target.value)} placeholder="Alamat tempat tinggal peserta" /></div>
+          <div><Label className={labelClass}>Alamat peserta</Label><Input value={f.alamat} onChange={(e) => set("alamat", e.target.value)} placeholder="Alamat tempat tinggal peserta" /></div>
           <div className="col-span-2 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-gray-100 pt-2.5 dark:border-white/5">
             <p className="col-span-2 text-xs font-medium text-gray-500 dark:text-gray-400">Lokasi perusahaan tempat peserta bekerja</p>
             <label className="col-span-2 flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
               <input type="checkbox" className="h-4 w-4 accent-brand-500" checked={isDepot} onChange={(e) => { setIsDepot(e.target.checked); setF((s) => ({ ...s, depot: "", alamatUsaha: e.target.checked ? "" : perusahaan.find((r) => r.perusahaan === s.perusahaan && !r.depot)?.alamatUsaha ?? "" })); }} />Dari depot / cabang
             </label>
-            {isDepot && <div><Label className={lbl}>Nama depot / cabang</Label><Input value={f.depot} onChange={(e) => setF((s) => ({ ...s, depot: e.target.value, alamatUsaha: perusahaan.find((r) => r.perusahaan === s.perusahaan && r.depot.toLowerCase() === e.target.value.toLowerCase())?.alamatUsaha ?? "" }))} placeholder="Contoh: Banjar" /></div>}
-            <div className={isDepot ? "" : "col-span-2"}><Label className={lbl}>{isDepot ? "Alamat depot / cabang (opsional)" : "Alamat perusahaan (opsional)"}</Label><Input value={f.alamatUsaha ?? ""} onChange={(e) => set("alamatUsaha", e.target.value)} placeholder="Boleh dikosongkan" /></div>
+            {isDepot && <div><Label className={labelClass}>Nama depot / cabang</Label><Input value={f.depot} onChange={(e) => setF((s) => ({ ...s, depot: e.target.value, alamatUsaha: perusahaan.find((r) => r.perusahaan === s.perusahaan && r.depot.toLowerCase() === e.target.value.toLowerCase())?.alamatUsaha ?? "" }))} placeholder="Contoh: Banjar" /></div>}
+            <div className={isDepot ? "" : "col-span-2"}><Label className={labelClass}>{isDepot ? "Alamat depot / cabang (opsional)" : "Alamat perusahaan (opsional)"}</Label><Input value={f.alamatUsaha ?? ""} onChange={(e) => set("alamatUsaha", e.target.value)} placeholder="Boleh dikosongkan" /></div>
           </div>
         </div>
         <div className="rounded-xl border border-gray-200 p-3 dark:border-white/10">
@@ -152,13 +152,10 @@ export default function PendaftaranView() {
   const { rows: semua, update, remove } = useStore();
   const rows = semua.filter((r) => !r.masterOnly && r.status !== "DIPAKAI");
   const { notify } = useToast();
-  const [q, setQ] = useState("");
-  const [page, setPage] = useState(1);
   const [edit, setEdit] = useState<Pendaftaran | "baru" | null>(null);
   const [lengkapId, setLengkapId] = useState<string | null>(null);
   const [hapusId, setHapusId] = useState<string | null>(null);
-  const filtered = useMemo(() => rows.filter((r) => `${r.nama} ${r.nik} ${label(r)}`.toLowerCase().includes(q.toLowerCase())), [rows, q]);
-  const data = filtered.slice((page - 1) * LIMIT, page * LIMIT);
+  const { data, filtered, page, setPage, totalPages, onSearch } = usePagedSearch(rows, (r, q) => `${r.nama} ${r.nik} ${label(r)}`.toLowerCase().includes(q.toLowerCase()));
   const tandai = (r: Pendaftaran) => {
     const k = kurang(r);
     if (k.length) notify("error", "Belum bisa ditandai lengkap", `Kurang: ${k.join(", ")}.`);
@@ -168,8 +165,8 @@ export default function PendaftaranView() {
     <>
       <PageHeader title="Pendaftaran" description="Data dan dokumen peserta sebelum masuk permohonan" primaryAction={{ label: "Daftarkan peserta", onClick: () => setEdit("baru"), icon: <PlusIcon className="size-4" /> }} />
       <DataTable<Pendaftaran>
-        data={data} totalItems={filtered.length} totalPages={Math.max(1, Math.ceil(filtered.length / LIMIT))} currentPage={page}
-        onPageChange={setPage} onSearch={(v) => { setQ(v); setPage(1); }} searchPlaceholder="Cari nama, NIK, perusahaan..."
+        data={data} totalItems={filtered.length} totalPages={totalPages} currentPage={page}
+        onPageChange={setPage} onSearch={onSearch} searchPlaceholder="Cari nama, NIK, perusahaan..."
         columns={[
           { header: "Peserta", cell: (r) => <div><div className="text-sm font-medium text-gray-800 dark:text-white/90">{r.nama}</div><div className="text-xs text-gray-500">{r.nik}</div></div> },
           { header: "Perusahaan", cell: (r) => <span className="text-sm text-gray-700 dark:text-gray-300">{label(r)}</span> },

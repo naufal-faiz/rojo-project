@@ -10,7 +10,7 @@ import ConfirmDialog from "@/components/main/common/ConfirmDialog";
 import ActionButton, { actionButtonClass } from "@/components/main/common/ActionButton";
 import DokumenChips from "@/components/main/pendaftaran/DokumenChips";
 import { EyeIcon, FileEdit, FileUpload } from "@/icons";
-import { cekFile } from "@/components/main/permohonan/PermohonanView";
+import { cekFile } from "@/lib/files/cekFile";
 import { useToast } from "@/lib/context/ToastContext";
 import { useStore, Permohonan, Pendaftaran, Dok, HASIL, formatSesi, statusJadwal, label } from "@/lib/mock/store";
 

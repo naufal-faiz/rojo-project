@@ -446,3 +446,46 @@ akhir. Hasil pengujian sesi sebelumnya tidak dianggap sebagai pengujian baseline
 - Commit Fase 2: `refactor(mock): pecah store.tsx menjadi 11 file`.
 - Berikutnya: Fase 3 (pembantu bersama: `labelClass`, `toOptions`, `PAGE_LIMIT`, `cekFile`,
   `usePagedSearch`). Fase 3–7 belum dikerjakan.
+
+## Fase 3 — Pembantu bersama (2026-10-15)
+
+- Sebelum: pengulangan di 6 view (`const lbl` ×3, `const opt` ×1, `const LIMIT = 12` ×4,
+  `export const cekFile` di `PermohonanView`, pola `q`+`page`+filter+potong halaman ×4)
+  → Sesudah: 4 file pembantu baru + `PAGE_LIMIT` di `constants.ts`; 0 duplikat tersisa.
+- File baru (semua ≤ 19 baris nonkosong, tanpa baris > 100 karakter):
+  - `src/lib/mock/constants.ts` (+3 baris) — tambah `PAGE_LIMIT = 12`
+  - `src/components/main/common/formStyles.ts` — `labelClass` (menggantikan `const lbl`)
+  - `src/components/main/common/options.ts` — `toOptions` (menggantikan `const opt`)
+  - `src/lib/files/cekFile.ts` — `cekFile` sebagai fungsi biasa (hindari rantai ternary);
+    pesan galat, regex, dan batas 3 MB sama persis
+  - `src/hooks/usePagedSearch.ts` — `q`, `page`, `onSearch`, `filtered`, `data`, `totalPages`
+- Penggantian di view (perubahan minimal, logika tidak diubah):
+  - `labelClass`: 22 pemakaian di `MasterPeserta` (5), `PendaftaranView` (8), `PermohonanView` (9)
+  - `toOptions`: 4 pemakaian di `PermohonanView`
+  - `PAGE_LIMIT` + `usePagedSearch`: `MasterPeserta`, `MasterTraining`, `AntreanView`,
+    `PendaftaranView`
+  - `cekFile`: `PermohonanView` tidak lagi mengekspornya; `RiwayatView` mengimpor dari
+    `@/lib/files/cekFile`
+- Deviasi dari rencana: `usePagedSearch` dipakai **4** view, bukan 5. `PermohonanView` dan
+  `RiwayatView` hanya memiliki pencarian tanpa paging (`totalPages={1}`, tanpa `slice`); memakai
+  hook di sana akan memotong data ke 12 baris dan **mengubah perilaku**, jadi keduanya dibiarkan
+  memakai `useState` seperti semula.
+- Catatan gaya: file view sengaja **belum diformat Prettier** pada fase ini karena akan dipecah dan
+  diformat pada fase 4/5. Jumlah baris > 100 karakter pada file yang disentuh tidak bertambah
+  (menurun): MasterPeserta 35→34, MasterTraining 23→22, PendaftaranView 53→51, AntreanView 16→14,
+  PermohonanView 63→62, RiwayatView 25→25.
+- Ekivalensi diuji terprogram: `usePagedSearch` dibandingkan dengan pola lama untuk 0/1/11/12/13/25
+  baris (filtered, potong halaman, `totalPages`) dan reset halaman saat pencarian → identik.
+  Skrip sementara sudah dihapus.
+- Gerbang: lint ✔ (tanpa warning) · tsc ✔ · build ✔ (11 halaman statis; HTML `/pendaftaran` dan
+  `/antrean` tetap memuat data seed) · `git diff --check` ✔ · tanpa impor relatif lintas fitur.
+  `check:size` masih dijadwalkan fase 7.
+- Uji `npm run start`: `/auth/signin` 200; `/`, `/pendaftaran`, `/antrean` 307 ke `/auth/signin`
+  (tanpa sesi). Uji interaktif penuh belum diulang.
+- Temuan (tidak diperbaiki, konteks untuk fase 4): prerender HTML `/permohonan` tidak memuat isi
+  tabel karena `PermohonanView` memakai `useSearchParams`. Diperiksa juga pada baseline tanpa
+  fase 3 (build ulang setelah `git stash`) dan hasilnya sama, jadi ini perilaku bawaan, bukan
+  regresi fase ini.
+- Commit Fase 3: `refactor(common): tambah pembantu bersama untuk view`.
+- Berikutnya: Fase 4 (pecah `PermohonanView.tsx` ±568 → ±12 file, lalu `PendaftaranView.tsx`
+  ±472 → ±10 file). Fase 4–7 belum dikerjakan.
