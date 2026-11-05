@@ -2,8 +2,9 @@
 import { useState } from "react";
 import { usePagedSearch } from "@/hooks/usePagedSearch";
 import { useToast } from "@/lib/context/ToastContext";
-import { useStore, Pendaftaran, label, kurang } from "@/lib/mock/store";
-
+import type { Pendaftaran } from "@/lib/mock/types";
+import { label, kurang } from "@/lib/mock/pendaftaranHelpers";
+import { useStore } from "@/lib/mock/useStore";
 /** State halaman pendaftaran: pencarian, form, dan konfirmasi. */
 export function usePendaftaranView() {
   const { rows: semua, update, remove } = useStore();

@@ -5,7 +5,7 @@ import Badge from "@/components/ui/badge/Badge";
 import Label from "@/components/form/Label";
 import DatePickerInput from "@/components/main/common/DatePickerInput";
 import { labelClass } from "@/components/main/common/formStyles";
-import { formatSesi } from "@/lib/mock/store";
+import { formatSesi } from "@/lib/mock/sesi";
 import SesiModeFields from "./SesiModeFields";
 
 interface SesiTanggalFieldsProps {

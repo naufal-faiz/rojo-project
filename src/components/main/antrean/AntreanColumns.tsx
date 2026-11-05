@@ -3,7 +3,8 @@ import React from "react";
 import ActionButton from "@/components/main/common/ActionButton";
 import DokumenChips from "@/components/main/pendaftaran/DokumenChips";
 import { Undo, Zip } from "@/icons";
-import { Pendaftaran, label } from "@/lib/mock/store";
+import type { Pendaftaran } from "@/lib/mock/types";
+import { label } from "@/lib/mock/pendaftaranHelpers";
 import { Tab } from "./useAntrean";
 
 /** Definisi kolom tabel antrean. */

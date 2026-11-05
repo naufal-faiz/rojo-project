@@ -6,7 +6,7 @@ import AppSidebar from "@/layout/AppSidebar";
 import Backdrop from "@/layout/Backdrop";
 import React from "react";
 import { ToastProvider } from "@/lib/context/ToastContext";
-import { StoreProvider } from "@/lib/mock/store";
+import { StoreProvider } from "@/lib/mock/StoreContext";
 
 // Kelas konten utama
 const mainContentClass = [

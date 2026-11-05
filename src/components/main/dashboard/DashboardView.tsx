@@ -2,8 +2,8 @@
 import React from "react";
 import Link from "next/link";
 import PageHeader from "@/components/main/common/PageHeader";
-import { useStore, statusJadwal } from "@/lib/mock/store";
-
+import { statusJadwal } from "@/lib/mock/sesi";
+import { useStore } from "@/lib/mock/useStore";
 /** Kelas kartu ringkasan dashboard. */
 const KELAS_KARTU = [
   "rounded-xl border border-gray-200 p-4 hover:bg-gray-50",

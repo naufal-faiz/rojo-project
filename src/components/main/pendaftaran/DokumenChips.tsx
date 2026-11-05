@@ -3,7 +3,8 @@ import React, { useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
-import { JENIS, Jenis, Dok } from "@/lib/mock/store";
+import type { Jenis, Dok } from "@/lib/mock/types";
+import { JENIS } from "@/lib/mock/constants";
 
 const kecil: Record<Jenis, string> = {
   KTP: "KTP",

@@ -1,5 +1,4 @@
-import type { Pendaftaran, Status } from "@/lib/mock/store";
-
+import type { Pendaftaran, Status } from "@/lib/mock/types";
 /** Label dan warna badge untuk setiap status pendaftaran. */
 export const statusUi: Record<Status, { c: "warning" | "success" | "error" | "info"; t: string }> =
   {

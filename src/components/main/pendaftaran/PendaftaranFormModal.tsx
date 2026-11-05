@@ -7,8 +7,7 @@ import PendaftaranDataDiriFields from "./PendaftaranDataDiriFields";
 import PendaftaranPerusahaanFields from "./PendaftaranPerusahaanFields";
 import PendaftaranDokumenFields from "./PendaftaranDokumenFields";
 import { usePendaftaranForm } from "./usePendaftaranForm";
-import { Pendaftaran } from "@/lib/mock/store";
-
+import type { Pendaftaran } from "@/lib/mock/types";
 interface FormProps {
   /** Pendaftaran yang diedit; null berarti peserta baru */
   initial: Pendaftaran | null;

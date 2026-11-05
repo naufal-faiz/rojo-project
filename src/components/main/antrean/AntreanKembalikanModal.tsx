@@ -2,8 +2,7 @@
 import React from "react";
 import { Modal } from "@/components/ui/modal";
 import Button from "@/components/ui/button/Button";
-import { Pendaftaran } from "@/lib/mock/store";
-
+import type { Pendaftaran } from "@/lib/mock/types";
 /** Kelas kotak catatan pengembalian. */
 const KELAS_CATATAN = [
   "w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm",

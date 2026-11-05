@@ -3,7 +3,7 @@ import React from "react";
 import Badge from "@/components/ui/badge/Badge";
 import ActionButton from "@/components/main/common/ActionButton";
 import { Edit, TrashBinIcon } from "@/icons";
-import { Training, KelasItem } from "@/lib/mock/store";
+import type { Training, KelasItem } from "@/lib/mock/types";
 
 /** Definisi kolom tabel pelatihan. */
 type KolomTraining = { header: string; cell: (t: Training) => React.ReactNode };

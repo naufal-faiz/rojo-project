@@ -6,7 +6,7 @@ import Select from "@/components/form/Select";
 import SearchSelect from "@/components/form/SearchSelect";
 import { labelClass } from "@/components/main/common/formStyles";
 import { toOptions } from "@/components/main/common/options";
-import { Permohonan, Training, KelasItem } from "@/lib/mock/store";
+import type { Permohonan, Training, KelasItem } from "@/lib/mock/types";
 import { PENYELENGGARA, SERTIFIKASI, SetField } from "./permohonanDefaults";
 
 interface BuatPermohonanFieldsProps {

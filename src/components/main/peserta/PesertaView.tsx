@@ -4,7 +4,7 @@ import ConfirmDialog from "@/components/main/common/ConfirmDialog";
 import DataTable from "@/components/main/common/DataTable";
 import PageHeader from "@/components/main/common/PageHeader";
 import { PlusIcon } from "@/icons";
-import { Pendaftaran } from "@/lib/mock/store";
+import type { Pendaftaran } from "@/lib/mock/types";
 import Detail from "./PesertaDetailModal";
 import { pesertaColumns } from "./PesertaColumns";
 import { usePesertaView } from "./usePesertaView";

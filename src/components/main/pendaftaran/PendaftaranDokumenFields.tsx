@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
-import { JENIS, Jenis, Dok } from "@/lib/mock/store";
-
+import type { Jenis, Dok } from "@/lib/mock/types";
+import { JENIS } from "@/lib/mock/constants";
 /** Kelas judul kolom dokumen. */
 const KELAS_INFO = [
   "mb-2 rounded-lg border border-blue-light-200 bg-blue-light-50 px-2 py-1.5",

@@ -4,8 +4,9 @@ import Select from "@/components/form/Select";
 import ActionButton, { actionButtonClass } from "@/components/main/common/ActionButton";
 import DokumenChips from "@/components/main/pendaftaran/DokumenChips";
 import { CloseLineIcon, FileEdit, FileUpload } from "@/icons";
-import { Pendaftaran, HASIL, label } from "@/lib/mock/store";
-
+import type { Pendaftaran } from "@/lib/mock/types";
+import { HASIL } from "@/lib/mock/constants";
+import { label } from "@/lib/mock/pendaftaranHelpers";
 interface KelolaPesertaTableProps {
   /** Peserta yang sudah terdaftar pada permohonan */
   peserta: Pendaftaran[];

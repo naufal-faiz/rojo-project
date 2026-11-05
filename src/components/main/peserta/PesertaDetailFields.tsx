@@ -5,7 +5,8 @@ import Label from "@/components/form/Label";
 import SearchSelect from "@/components/form/SearchSelect";
 import DatePickerInput from "@/components/main/common/DatePickerInput";
 import { labelClass } from "@/components/main/common/formStyles";
-import { Pendaftaran, label } from "@/lib/mock/store";
+import type { Pendaftaran } from "@/lib/mock/types";
+import { label } from "@/lib/mock/pendaftaranHelpers";
 import PesertaLokasiFields from "./PesertaLokasiFields";
 
 interface PesertaDetailFieldsProps {

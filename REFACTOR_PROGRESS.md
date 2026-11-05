@@ -776,3 +776,49 @@ akhir. Hasil pengujian sesi sebelumnya tidak dianggap sebagai pengujian baseline
   perubahan mekanis tetap harus diverifikasi lewat render, bukan hanya tsc/lint.
 - Commit: `chore(format): rapikan baris panjang sisa template`.
 - Berikutnya: Fase 7 (ESLint, `check:size`, aturan ke `AGENTS.md`, hapus barrel store).
+
+## Fase 7 — Kunci agar tidak kembali berantakan (2026-11-05)
+
+- **Aturan ESLint** (`eslint.config.mjs`): `max-lines` 120 (abaikan baris kosong/komentar),
+  `max-len` 120 (string, template literal, dan URL dikecualikan), `max-lines-per-function` 90 (warn),
+  dan `max-statements-per-line` 1 — semuanya untuk `src/**/*.{ts,tsx}` dengan pengecualian
+  `src/lib/mock/seed/**`, `src/icons/**`, dan `src/lib/generated/**` (kode hasil generate Prisma).
+  Lint bersih tanpa warning setelah dua fungsi diekstrak (lihat di bawah).
+- **`scripts/check-size.sh` + `npm run check:size`**: gagal bila ada file > 120 baris (non-kosong)
+  atau baris > 120 karakter. Pengecualian: data seed, ikon, dan kode hasil generate Prisma
+  (disetujui pemilik 2026-11-05 karena berkas generate bisa ribuan baris). Skrip melewati berkas
+  yang sudah dihapus tetapi masih tercatat di index. Hasil: **bersih untuk seluruh `src/`**.
+- **Dua file yang masih > 120 baris** setelah format dipecah:
+  - `SearchSelect.tsx` 126 → `SearchSelect.tsx` + `SearchSelectList.tsx` (daftar opsi, tipe
+    `SearchOption`). Perilaku combobox (fokus, keyboard, aria, teks kosong) tidak berubah.
+  - `NotificationDropdown.tsx` 132 → 2 SVG inline (lonceng & silang) dipindah apa adanya ke
+    `src/icons/notificationIcons.tsx`; file turun ke ±85 baris.
+- **Dua fungsi > 90 baris** diekstrak agar lint tanpa warning: `patchPerusahaan` (ke
+  `pendaftaranMaster.ts`) untuk `usePendaftaranForm`, dan `susunTraining`/`susunKelas` (fungsi murni
+  di file yang sama) untuk `useTrainingView`.
+- **Barrel `src/lib/mock/store.ts` dihapus.** 46 berkas diperbarui agar mengimpor modul langsung
+  (`@/lib/mock/types`, `constants`, `pendaftaranHelpers`, `sesi`, `useStore`, `StoreContext`,
+  `storeActions`), tipe memakai `import type`. Tidak ada lagi impor ke barrel.
+- **`AGENTS.md`**: bagian "Cara kerja agent" kini menyebut `npm run check:size`, batas ukuran
+  (≤ 100 baris, batas keras 120; satu fungsi ≤ 90 baris), dan kewajiban Prettier print-width 100.
+  Isi `AGENT_REFACTOR_RULES.md` ditempel sebagai bagian "Aturan Refactor" (disalin apa adanya).
+- Keputusan pemilik yang dicatat: (1) `check:size` mengecualikan `src/lib/generated/`;
+  (2) file hasil pecahan pada rentang 101–117 baris **tidak perlu** dipecah lagi selama di bawah
+  batas keras 120.
+- Verifikasi (15 pemeriksaan lulus, skrip sementara dihapus):
+  - render HTML `SearchSelect` (tertutup, terbuka, terbuka tanpa hasil + allowCustom) lama vs baru;
+  - render `NotificationDropdown` (tertutup dan terbuka) lama vs baru;
+  - logika `useTrainingView.simpan` (tambah dan edit) serta `usePendaftaranForm.pilihPerusahaan`
+    (depot, kantor pusat, perusahaan baru) lama vs baru → hasil identik.
+  - Barrel dihapus: `npx tsc --noEmit` bersih dan build tetap menghasilkan 11 halaman dengan data
+    seed pada tiap halaman (perubahan hanya jalur impor, modul yang dieksekusi sama).
+- Gerbang akhir fase 7: `npm run lint` ✔ (tanpa warning) · `npx tsc --noEmit` ✔ · `npm run build` ✔
+  (11 halaman) · `npm run check:size` ✔ · tanpa `<svg>` inline baru di `src/components/main`
+  (ikon lama sudah dipindah ke `src/icons`).
+- Batas verifikasi yang tetap berlaku (tidak berubah sejak fase 0): uji klik langsung di browser,
+  paging > 12 baris, durasi toast, dan pembukaan PDF belum dijalankan dalam sesi refactor ini.
+  Prerender `/permohonan` kosong karena `useSearchParams` (perilaku bawaan, sudah dicatat).
+- Temuan (tidak diperbaiki, di luar lingkup refactor): dua pendaftaran dengan NIK sama masih bisa
+  dibuat dari master (bawaan fase 0); peringatan deprecasi middleware pada build.
+- **Refactor v2 dinyatakan selesai** untuk lingkup rencana: fase 0–7 rampung, `check:size` bersih
+  untuk seluruh `src/`.

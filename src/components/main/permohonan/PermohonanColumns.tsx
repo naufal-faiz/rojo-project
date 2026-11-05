@@ -3,7 +3,8 @@ import React from "react";
 import Badge from "@/components/ui/badge/Badge";
 import ActionButton from "@/components/main/common/ActionButton";
 import { CloseLineIcon, Manage, Zip } from "@/icons";
-import { Permohonan, formatSesi, statusJadwal } from "@/lib/mock/store";
+import type { Permohonan } from "@/lib/mock/types";
+import { formatSesi, statusJadwal } from "@/lib/mock/sesi";
 
 /** Definisi kolom tabel permohonan. */
 type KolomPermohonan = { header: string; cell: (p: Permohonan) => React.ReactNode };

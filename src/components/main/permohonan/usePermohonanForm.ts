@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { sessionDates } from "@/lib/session-dates";
 import { useToast } from "@/lib/context/ToastContext";
-import { useStore, Permohonan } from "@/lib/mock/store";
+import type { Permohonan } from "@/lib/mock/types";
+import { useStore } from "@/lib/mock/useStore";
 import { kosong } from "./permohonanDefaults";
 
 /**

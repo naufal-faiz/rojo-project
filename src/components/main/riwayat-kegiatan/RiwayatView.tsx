@@ -3,7 +3,7 @@ import React from "react";
 import ConfirmDialog from "@/components/main/common/ConfirmDialog";
 import DataTable from "@/components/main/common/DataTable";
 import PageHeader from "@/components/main/common/PageHeader";
-import { Permohonan } from "@/lib/mock/store";
+import type { Permohonan } from "@/lib/mock/types";
 import RiwayatDetailModal from "./RiwayatDetailModal";
 import { riwayatColumns } from "./RiwayatColumns";
 import { useRiwayat } from "./useRiwayat";

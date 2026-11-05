@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { useToast } from "@/lib/context/ToastContext";
-import { useStore, Permohonan, Pendaftaran, Dok, Hasil } from "@/lib/mock/store";
+import type { Permohonan, Pendaftaran, Dok, Hasil } from "@/lib/mock/types";
+import { useStore } from "@/lib/mock/useStore";
 import { cekFile } from "@/lib/files/cekFile";
 
 /** State modal kelola permohonan: daftar peserta, antrean, dan aksi peserta. */

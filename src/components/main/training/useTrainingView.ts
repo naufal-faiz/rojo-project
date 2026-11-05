@@ -2,7 +2,22 @@
 import { useState } from "react";
 import { usePagedSearch } from "@/hooks/usePagedSearch";
 import { useToast } from "@/lib/context/ToastContext";
-import { useStore, Training } from "@/lib/mock/store";
+import type { Training, KelasItem } from "@/lib/mock/types";
+import { useStore } from "@/lib/mock/useStore";
+/** Daftar pelatihan setelah disimpan: baru di urutan atas, atau nama diperbarui. */
+const susunTraining = (r: Training[], id: string, nama: string, baru: boolean): Training[] =>
+  baru ? [{ id, nama }, ...r] : r.map((x) => (x.id === id ? { ...x, nama } : x));
+
+/** Daftar kelas setelah disimpan; id kelas lama dipertahankan. */
+const susunKelas = (r: KelasItem[], id: string, ks: string[]): KelasItem[] => {
+  const lama = r.filter((k) => k.trainingId === id);
+  return [
+    ...r.filter((k) => k.trainingId !== id),
+    ...ks.map(
+      (n) => lama.find((k) => k.nama === n) ?? { id: crypto.randomUUID(), trainingId: id, nama: n },
+    ),
+  ];
+};
 
 /** State halaman pelatihan: pencarian, form tambah/edit, kelas, dan hapus. */
 export function useTrainingView() {
@@ -48,21 +63,8 @@ export function useTrainingView() {
     if (!nama.trim()) return notify("error", "Data belum lengkap", "Nama pelatihan wajib diisi.");
     const id = edit === "baru" || !edit ? crypto.randomUUID() : edit.id;
     const baru = edit === "baru";
-    setTraining((r) =>
-      baru
-        ? [{ id, nama: nama.trim() }, ...r]
-        : r.map((x) => (x.id === id ? { ...x, nama: nama.trim() } : x)),
-    );
-    setKelasList((r) => {
-      const lama = r.filter((k) => k.trainingId === id);
-      return [
-        ...r.filter((k) => k.trainingId !== id),
-        ...ks.map(
-          (n) =>
-            lama.find((k) => k.nama === n) ?? { id: crypto.randomUUID(), trainingId: id, nama: n },
-        ),
-      ];
-    });
+    setTraining((r) => susunTraining(r, id, nama.trim(), baru));
+    setKelasList((r) => susunKelas(r, id, ks));
     notify("success", "Berhasil", baru ? "Pelatihan ditambahkan." : "Pelatihan diperbarui.");
     setEdit(null);
   };

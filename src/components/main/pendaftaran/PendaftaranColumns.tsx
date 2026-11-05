@@ -4,7 +4,8 @@ import Badge from "@/components/ui/badge/Badge";
 import ActionButton from "@/components/main/common/ActionButton";
 import DokumenChips from "./DokumenChips";
 import { CheckLineIcon, Edit, TrashBinIcon } from "@/icons";
-import { Pendaftaran, label } from "@/lib/mock/store";
+import type { Pendaftaran } from "@/lib/mock/types";
+import { label } from "@/lib/mock/pendaftaranHelpers";
 import { statusUi } from "./pendaftaranStatus";
 
 /** Definisi kolom tabel pendaftaran. */

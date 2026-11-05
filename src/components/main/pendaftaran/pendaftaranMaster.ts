@@ -1,5 +1,5 @@
-import { Pendaftaran, label } from "@/lib/mock/store";
-
+import type { Pendaftaran } from "@/lib/mock/types";
+import { label } from "@/lib/mock/pendaftaranHelpers";
 /** Daftar peserta unik dari master; satu baris per NIK. */
 export const daftarMaster = (rows: Pendaftaran[]) => {
   const m = new Map<string, Pendaftaran>();
@@ -24,3 +24,17 @@ export const alamatPusat = (perusahaan: Pendaftaran[], nama: string) =>
 export const alamatDepot = (perusahaan: Pendaftaran[], nama: string, depot: string) =>
   perusahaan.find((r) => r.perusahaan === nama && r.depot.toLowerCase() === depot.toLowerCase())
     ?.alamatUsaha ?? "";
+
+/**
+ * Nilai field perusahaan/depot untuk satu label pilihan.
+ * `isDepot` menandai apakah pilihan itu depot / cabang.
+ */
+export const patchPerusahaan = (perusahaan: Pendaftaran[], value: string) => {
+  const match = perusahaan.find((r) => label(r) === value);
+  const patch: Partial<Pendaftaran> = {
+    perusahaan: match?.perusahaan ?? value,
+    depot: match?.depot ?? "",
+    alamatUsaha: match?.alamatUsaha ?? "",
+  };
+  return { patch, isDepot: !!match?.depot };
+};

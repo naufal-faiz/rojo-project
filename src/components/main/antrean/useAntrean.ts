@@ -3,8 +3,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePagedSearch } from "@/hooks/usePagedSearch";
 import { useToast } from "@/lib/context/ToastContext";
-import { useStore, Pendaftaran, label } from "@/lib/mock/store";
-
+import type { Pendaftaran } from "@/lib/mock/types";
+import { label } from "@/lib/mock/pendaftaranHelpers";
+import { useStore } from "@/lib/mock/useStore";
 export type Tab = "SIAP" | "DIKEMBALIKAN";
 
 /** State halaman antrean: tab, pencarian, buat permohonan, dan pengembalian. */

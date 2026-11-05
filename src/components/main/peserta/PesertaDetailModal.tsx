@@ -5,8 +5,10 @@ import Button from "@/components/ui/button/Button";
 import Badge from "@/components/ui/badge/Badge";
 import PesertaDetailFields from "./PesertaDetailFields";
 import { usePesertaDetail } from "./usePesertaDetail";
-import { Pendaftaran, HASIL, formatSesi, label } from "@/lib/mock/store";
-
+import type { Pendaftaran } from "@/lib/mock/types";
+import { HASIL } from "@/lib/mock/constants";
+import { label } from "@/lib/mock/pendaftaranHelpers";
+import { formatSesi } from "@/lib/mock/sesi";
 /** Kelas daftar riwayat pelatihan pada modal detail. */
 const KELAS_RIWAYAT = [
   "max-h-[340px] divide-y divide-gray-100 overflow-y-auto rounded-xl",

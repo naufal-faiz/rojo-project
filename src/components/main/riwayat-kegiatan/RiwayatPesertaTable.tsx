@@ -6,8 +6,9 @@ import DatePickerInput from "@/components/main/common/DatePickerInput";
 import { actionButtonClass } from "@/components/main/common/ActionButton";
 import DokumenChips from "@/components/main/pendaftaran/DokumenChips";
 import { FileEdit, FileUpload } from "@/icons";
-import { Pendaftaran, HASIL, label } from "@/lib/mock/store";
-
+import type { Pendaftaran } from "@/lib/mock/types";
+import { HASIL } from "@/lib/mock/constants";
+import { label } from "@/lib/mock/pendaftaranHelpers";
 /** Kelas daftar peserta pada modal detail riwayat. */
 const KELAS_DAFTAR = [
   "max-h-[380px] divide-y divide-gray-100 overflow-y-auto rounded-xl",

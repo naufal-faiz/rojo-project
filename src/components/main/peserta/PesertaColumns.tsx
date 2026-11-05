@@ -2,7 +2,8 @@
 import React from "react";
 import ActionButton from "@/components/main/common/ActionButton";
 import { EyeIcon, TrashBinIcon } from "@/icons";
-import { Pendaftaran, label } from "@/lib/mock/store";
+import type { Pendaftaran } from "@/lib/mock/types";
+import { label } from "@/lib/mock/pendaftaranHelpers";
 
 /** Definisi kolom tabel peserta. */
 type KolomPeserta = { header: string; cell: (m: Pendaftaran) => React.ReactNode };

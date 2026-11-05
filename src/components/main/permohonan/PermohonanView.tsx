@@ -4,7 +4,7 @@ import ConfirmDialog from "@/components/main/common/ConfirmDialog";
 import DataTable from "@/components/main/common/DataTable";
 import PageHeader from "@/components/main/common/PageHeader";
 import { PlusIcon } from "@/icons";
-import { Permohonan } from "@/lib/mock/store";
+import type { Permohonan } from "@/lib/mock/types";
 import { Buat } from "./BuatPermohonanModal";
 import Kelola from "./KelolaModal";
 import { permohonanColumns } from "./PermohonanColumns";

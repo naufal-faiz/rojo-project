@@ -1,8 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useToast } from "@/lib/context/ToastContext";
-import { Jenis, Dok, Pendaftaran } from "@/lib/mock/store";
-
+import type { Jenis, Dok, Pendaftaran } from "@/lib/mock/types";
 /**
  * State dokumen form pendaftaran: file pengganti yang menunggu konfirmasi
  * dan pelepasan object URL file lama.

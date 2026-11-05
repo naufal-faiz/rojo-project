@@ -4,7 +4,7 @@ import ConfirmDialog from "@/components/main/common/ConfirmDialog";
 import DataTable from "@/components/main/common/DataTable";
 import PageHeader from "@/components/main/common/PageHeader";
 import { PlusIcon } from "@/icons";
-import { Training } from "@/lib/mock/store";
+import type { Training } from "@/lib/mock/types";
 import TrainingFormModal from "./TrainingFormModal";
 import { trainingColumns } from "./TrainingColumns";
 import { useTrainingView } from "./useTrainingView";

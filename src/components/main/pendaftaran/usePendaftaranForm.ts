@@ -1,9 +1,16 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useToast } from "@/lib/context/ToastContext";
-import { useStore, Pendaftaran, label } from "@/lib/mock/store";
+import type { Pendaftaran } from "@/lib/mock/types";
+import { useStore } from "@/lib/mock/useStore";
 import { kosong } from "./pendaftaranStatus";
-import { daftarMaster, daftarPerusahaan, alamatDepot, alamatPusat } from "./pendaftaranMaster";
+import {
+  daftarMaster,
+  daftarPerusahaan,
+  alamatDepot,
+  alamatPusat,
+  patchPerusahaan,
+} from "./pendaftaranMaster";
 import { usePendaftaranDokumen } from "./usePendaftaranDokumen";
 
 /**
@@ -24,14 +31,9 @@ export function usePendaftaranForm(initial: Pendaftaran | null, onClose: () => v
   const master = useMemo(() => daftarMaster(rows), [rows]);
   const perusahaan = useMemo(() => daftarPerusahaan(rows), [rows]);
   const pilihPerusahaan = (value: string) => {
-    const match = perusahaan.find((r) => label(r) === value);
-    setF((s) => ({
-      ...s,
-      perusahaan: match?.perusahaan ?? value,
-      depot: match?.depot ?? "",
-      alamatUsaha: match?.alamatUsaha ?? "",
-    }));
-    setIsDepot(!!match?.depot);
+    const hasil = patchPerusahaan(perusahaan, value);
+    setF((s) => ({ ...s, ...hasil.patch }));
+    setIsDepot(hasil.isDepot);
   };
   const q = f.nama.toLowerCase();
   const saran =

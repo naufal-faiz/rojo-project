@@ -1,5 +1,4 @@
-import type { Permohonan } from "@/lib/mock/store";
-
+import type { Permohonan } from "@/lib/mock/types";
 /** Nilai awal form permohonan baru. */
 export const kosong: Permohonan = {
   id: "",

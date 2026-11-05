@@ -2,8 +2,9 @@
 import { useState } from "react";
 import { cekFile } from "@/lib/files/cekFile";
 import { useToast } from "@/lib/context/ToastContext";
-import { useStore, Pendaftaran, Dok, statusJadwal } from "@/lib/mock/store";
-
+import type { Pendaftaran, Dok } from "@/lib/mock/types";
+import { statusJadwal } from "@/lib/mock/sesi";
+import { useStore } from "@/lib/mock/useStore";
 /** State halaman riwayat kegiatan: pencarian, detail terbuka, dan ganti sertifikat. */
 export function useRiwayat() {
   const { permohonan, rows, update } = useStore();

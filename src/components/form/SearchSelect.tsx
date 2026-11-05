@@ -1,24 +1,13 @@
 "use client";
 import { useId, useState } from "react";
+import SearchSelectList, { SearchOption } from "./SearchSelectList";
 
-type Option = { value: string; label: string; description?: string };
-
-// Kelas input, daftar, dan item opsi pencarian
+// Kelas input pencarian
 const searchInputClass = [
   "h-9 w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm leading-5",
   "text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300",
   "focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700",
   "dark:bg-gray-900 dark:text-white/90",
-].join(" ");
-
-const searchListClass = [
-  "absolute z-30 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-gray-200",
-  "bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-900",
-].join(" ");
-
-const searchOptionClass = [
-  "w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-gray-50",
-  "dark:text-white/90 dark:hover:bg-white/5",
 ].join(" ");
 
 export default function SearchSelect({
@@ -28,7 +17,7 @@ export default function SearchSelect({
   placeholder,
   allowCustom = false,
 }: {
-  options: Option[];
+  options: SearchOption[];
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
@@ -41,7 +30,7 @@ export default function SearchSelect({
   const filtered = options.filter((o) =>
     `${o.label} ${o.description ?? ""}`.toLowerCase().includes(query.toLowerCase()),
   );
-  const choose = (option: Option) => {
+  const choose = (option: SearchOption) => {
     onChange(option.value);
     setOpen(false);
     setQuery("");
@@ -96,35 +85,14 @@ export default function SearchSelect({
         className={searchInputClass}
       />
       {open && (
-        <ul id={id} role="listbox" className={searchListClass}>
-          {filtered.map((o, i) => (
-            <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={o.value === value}>
-              <button
-                type="button"
-                tabIndex={-1}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => choose(o)}
-                className={
-                  searchOptionClass + " " + (active === i ? "bg-gray-100 dark:bg-gray-800" : "")
-                }
-              >
-                <span className="block">{o.label}</span>
-                {o.description && (
-                  <span className="block text-xs text-gray-500 dark:text-gray-400">
-                    {o.description}
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
-          {!filtered.length && (
-            <li className="px-3 py-2 text-xs text-gray-500">
-              {allowCustom
-                ? "Perusahaan baru akan disimpan bersama peserta."
-                : "Pelatihan tidak ditemukan."}
-            </li>
-          )}
-        </ul>
+        <SearchSelectList
+          id={id}
+          options={filtered}
+          value={value}
+          active={active}
+          onChoose={choose}
+          allowCustom={allowCustom}
+        />
       )}
     </div>
   );

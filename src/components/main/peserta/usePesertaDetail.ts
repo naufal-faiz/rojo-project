@@ -1,8 +1,9 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useToast } from "@/lib/context/ToastContext";
-import { useStore, Pendaftaran, label } from "@/lib/mock/store";
-
+import type { Pendaftaran } from "@/lib/mock/types";
+import { label } from "@/lib/mock/pendaftaranHelpers";
+import { useStore } from "@/lib/mock/useStore";
 /** Nilai awal detail peserta baru. */
 const baru: Pendaftaran = {
   id: "",

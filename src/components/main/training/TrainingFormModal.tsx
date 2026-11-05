@@ -5,8 +5,7 @@ import Button from "@/components/ui/button/Button";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import KelasFields from "./KelasFields";
-import { Training } from "@/lib/mock/store";
-
+import type { Training } from "@/lib/mock/types";
 interface TrainingFormModalProps {
   /** Pelatihan yang diedit; "baru" berarti menambah */
   edit: Training | "baru";

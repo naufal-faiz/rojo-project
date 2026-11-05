@@ -2,8 +2,8 @@
 import React from "react";
 import { Modal } from "@/components/ui/modal";
 import RiwayatPesertaTable from "./RiwayatPesertaTable";
-import { Permohonan, Pendaftaran, formatSesi } from "@/lib/mock/store";
-
+import type { Permohonan, Pendaftaran } from "@/lib/mock/types";
+import { formatSesi } from "@/lib/mock/sesi";
 interface RiwayatDetailModalProps {
   /** Permohonan yang dibuka */
   p: Permohonan;

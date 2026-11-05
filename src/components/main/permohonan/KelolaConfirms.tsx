@@ -1,8 +1,7 @@
 "use client";
 import React from "react";
 import ConfirmDialog from "@/components/main/common/ConfirmDialog";
-import { Pendaftaran, Dok } from "@/lib/mock/store";
-
+import type { Pendaftaran, Dok } from "@/lib/mock/types";
 interface KelolaConfirmsProps {
   /** Peserta yang sedang dikonfirmasi untuk dikeluarkan */
   out: Pendaftaran | null;

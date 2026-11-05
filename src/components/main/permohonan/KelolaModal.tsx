@@ -1,7 +1,8 @@
 "use client";
 import React from "react";
 import { Modal } from "@/components/ui/modal";
-import { Permohonan, formatSesi } from "@/lib/mock/store";
+import type { Permohonan } from "@/lib/mock/types";
+import { formatSesi } from "@/lib/mock/sesi";
 import KelolaPesertaTable from "./KelolaPesertaTable";
 import KelolaPilihPeserta from "./KelolaPilihPeserta";
 import KelolaConfirms from "./KelolaConfirms";

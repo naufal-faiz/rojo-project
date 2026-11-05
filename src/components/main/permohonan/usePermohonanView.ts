@@ -2,8 +2,9 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useToast } from "@/lib/context/ToastContext";
-import { useStore, Permohonan, formatSesi } from "@/lib/mock/store";
-
+import type { Permohonan } from "@/lib/mock/types";
+import { formatSesi } from "@/lib/mock/sesi";
+import { useStore } from "@/lib/mock/useStore";
 /** State halaman permohonan: pencarian, modal buat/kelola, dan pembatalan. */
 export function usePermohonanView() {
   const { permohonan, rows, batalkan } = useStore();

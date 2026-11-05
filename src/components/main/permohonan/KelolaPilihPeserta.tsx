@@ -2,8 +2,8 @@
 import React from "react";
 import Button from "@/components/ui/button/Button";
 import { PlusIcon } from "@/icons";
-import { Pendaftaran, label } from "@/lib/mock/store";
-
+import type { Pendaftaran } from "@/lib/mock/types";
+import { label } from "@/lib/mock/pendaftaranHelpers";
 interface KelolaPilihPesertaProps {
   /** Peserta berstatus SIAP (antrean) */
   antrean: Pendaftaran[];

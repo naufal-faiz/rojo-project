@@ -4,7 +4,7 @@ import DataTable from "@/components/main/common/DataTable";
 import PageHeader from "@/components/main/common/PageHeader";
 import { Buat } from "@/components/main/permohonan/BuatPermohonanModal";
 import { PlusIcon } from "@/icons";
-import { Pendaftaran } from "@/lib/mock/store";
+import type { Pendaftaran } from "@/lib/mock/types";
 import AntreanKembalikanModal from "./AntreanKembalikanModal";
 import { antreanColumns } from "./AntreanColumns";
 import { useAntrean, Tab } from "./useAntrean";

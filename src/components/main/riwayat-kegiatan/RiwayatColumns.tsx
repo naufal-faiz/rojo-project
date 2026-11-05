@@ -3,7 +3,8 @@ import React from "react";
 import Badge from "@/components/ui/badge/Badge";
 import ActionButton from "@/components/main/common/ActionButton";
 import { EyeIcon } from "@/icons";
-import { Permohonan, formatSesi, statusJadwal } from "@/lib/mock/store";
+import type { Permohonan } from "@/lib/mock/types";
+import { formatSesi, statusJadwal } from "@/lib/mock/sesi";
 
 /** Definisi kolom tabel riwayat kegiatan. */
 type KolomRiwayat = { header: string; cell: (x: Permohonan) => React.ReactNode };
