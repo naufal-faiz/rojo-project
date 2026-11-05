@@ -1,5 +1,10 @@
 import type React from "react";
 
+// Kelas kotak centang
+const checkboxClass =
+  "w-5 h-5 appearance-none cursor-pointer dark:border-gray-700 border border-gray-300 " +
+  "checked:border-transparent rounded-md checked:bg-brand-500 disabled:opacity-60 \n          ";
+
 interface CheckboxProps {
   label?: string;
   checked: boolean;
@@ -27,8 +32,7 @@ const Checkbox: React.FC<CheckboxProps> = ({
         <input
           id={id}
           type="checkbox"
-          className={`w-5 h-5 appearance-none cursor-pointer dark:border-gray-700 border border-gray-300 checked:border-transparent rounded-md checked:bg-brand-500 disabled:opacity-60 
-          ${className}`}
+          className={checkboxClass + className}
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
           disabled={disabled}
@@ -71,9 +75,7 @@ const Checkbox: React.FC<CheckboxProps> = ({
         )}
       </div>
       {label && (
-        <span className="text-sm font-medium text-gray-800 dark:text-gray-200">
-          {label}
-        </span>
+        <span className="text-sm font-medium text-gray-800 dark:text-gray-200">{label}</span>
       )}
     </label>
   );

@@ -747,3 +747,32 @@ akhir. Hasil pengujian sesi sebelumnya tidak dianggap sebagai pengujian baseline
   file lain yang masih punya baris panjang; itu dikerjakan di fase 6b.
 - Commit: `refactor(template): pecah DataTable, DatePickerInput, AppHeader, UserDropdown, Alert`.
 - Berikutnya: Fase 6b (rapikan `NotificationDropdown`, `SidebarNavItem`, dan baris panjang sisa).
+
+## Fase 6b — Rapikan baris panjang sisa (2026-10-15)
+
+- Prettier `--print-width 100` dijalankan pada seluruh file tulisan tangan di `src/`
+  (`src/lib/generated/**` dikecualikan karena kode hasil generate Prisma). Sisa 38 baris
+  > 120 karakter di 17 file template dipecah menjadi konstanta array-join / konkatenasi
+  (nilai string identik), termasuk `NotificationDropdown`, `SidebarNavItem`, `ActionButton`,
+  `InputField`, `SearchSelect`, `Select`, `Checkbox`, `Pagination`, `modal`, `NotificationItem`,
+  `AppSidebar`, `SidebarLogo`, `Dropdown/index`, `ThemeToggler`, `ToastContext`, `Button`,
+  dan `app/(dashboard)/layout.tsx`.
+- Hasil: **0 file > 120 baris** dan **0 baris > 120 karakter** untuk seluruh `src/`
+  (kecuali `src/lib/mock/seed/**`, `src/icons/**`, `src/lib/generated/**`).
+- Verifikasi:
+  - **HTML prerender 10/10 halaman identik** sebelum vs sesudah (nama chunk `<script>`
+    dinormalkan karena memang berubah). Dibuktikan dengan dua build terpisah
+    (`git stash` → build "sebelum" → `stash pop` → build "sesudah").
+  - **16 pemeriksaan komponen** yang tidak ikut ter-render di halaman: `Select` (2 kondisi),
+    `Checkbox` (3), `SearchSelect` (2), `Modal` (4), `Pagination` (2), `Dropdown` terbuka,
+    `NotificationItem`, dan `ToastProvider` → HTML identik.
+  - tsc ✔ · lint ✔ (tanpa warning) · build ✔ (11 halaman).
+- **Regresi yang ditemukan dan dibatalkan:** pekerjaan perapian ini sempat mengubah nilai
+  `tone` tombol aksi di `PendaftaranColumns`, `PermohonanColumns`, `PesertaColumns`,
+  `RiwayatColumns`, `TrainingColumns` (mis. `info` → `warning`, dan penambahan `tone` pada
+  tombol yang semula tanpa tone), serta **mengganti `src/icons/eye.svg`** dengan ikon lain.
+  Ketahuan dari perbandingan HTML. Kelima file kolom dan `eye.svg` dikembalikan ke HEAD
+  (`git checkout HEAD --`), lalu build dibandingkan ulang sampai 10/10 identik. Pelajaran:
+  perubahan mekanis tetap harus diverifikasi lewat render, bukan hanya tsc/lint.
+- Commit: `chore(format): rapikan baris panjang sisa template`.
+- Berikutnya: Fase 7 (ESLint, `check:size`, aturan ke `AGENTS.md`, hapus barrel store).

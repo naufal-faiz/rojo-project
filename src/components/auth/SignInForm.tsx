@@ -15,7 +15,7 @@ export default function SignInForm() {
     async (prevState: { success?: boolean; error?: string } | null, formData: FormData) => {
       return await signInAction(formData);
     },
-    null
+    null,
   );
 
   return (
@@ -27,8 +27,7 @@ export default function SignInForm() {
               Masuk
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Silahkan masukkan email dan password untuk masuk ke dashboard
-              admin.
+              Silahkan masukkan email dan password untuk masuk ke dashboard admin.
             </p>
           </div>
           <div>
@@ -36,9 +35,7 @@ export default function SignInForm() {
             <form action={action}>
               <div className="space-y-6">
                 {state && state.success === false && (
-                  <div className="p-3 text-sm text-red-500 bg-red-50 rounded-lg">
-                    {state.error}
-                  </div>
+                  <div className="p-3 text-sm text-red-500 bg-red-50 rounded-lg">{state.error}</div>
                 )}
                 <div>
                   <Label>

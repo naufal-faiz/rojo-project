@@ -17,6 +17,9 @@ interface SidebarNavigationDataProps {
   isActive: (path: string) => boolean;
 }
 
+// Kelas item submenu dropdown
+const dropdownItemBase = "menu-dropdown-item";
+
 const SidebarNavigationData: React.FC<SidebarNavigationDataProps> = ({
   nav,
   index,
@@ -90,7 +93,11 @@ const SidebarNavigationData: React.FC<SidebarNavigationDataProps> = ({
                 <li key={subItem.name}>
                   <Link
                     href={subItem.path}
-                    className={`menu-dropdown-item ${active ? "menu-dropdown-item-active" : "menu-dropdown-item-inactive"}`}
+                    className={
+                      dropdownItemBase +
+                      " " +
+                      (active ? "menu-dropdown-item-active" : "menu-dropdown-item-inactive")
+                    }
                   >
                     {subItem.name}
                   </Link>

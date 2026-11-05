@@ -1,6 +1,6 @@
-import React from 'react';
-import Button from '@/components/ui/button/Button';
-import Link from 'next/link';
+import React from "react";
+import Button from "@/components/ui/button/Button";
+import Link from "next/link";
 
 interface PageHeaderProps {
   title: string;
@@ -17,13 +17,9 @@ const PageHeader: React.FC<PageHeaderProps> = ({ title, description, primaryActi
   return (
     <div className="flex flex-col gap-4 mb-4 md:flex-row md:items-center md:justify-between">
       <div>
-        <h1 className="text-xl font-semibold text-gray-800 dark:text-white/90">
-          {title}
-        </h1>
+        <h1 className="text-xl font-semibold text-gray-800 dark:text-white/90">{title}</h1>
         {description && (
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            {description}
-          </p>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{description}</p>
         )}
       </div>
       {primaryAction && (

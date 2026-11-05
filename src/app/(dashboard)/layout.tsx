@@ -8,37 +8,40 @@ import React from "react";
 import { ToastProvider } from "@/lib/context/ToastContext";
 import { StoreProvider } from "@/lib/mock/store";
 
-export default function AdminLayout({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
-    const { isExpanded, isHovered, isMobileOpen } = useSidebar();
+// Kelas konten utama
+const mainContentClass = [
+  "flex-1 min-h-screen flex flex-col bg-gray-50 dark:bg-gray-950",
+  "transition-all duration-300 ease-in-out",
+].join(" ");
 
-    // Dynamic class for main content margin based on sidebar state
-    const mainContentMargin = isMobileOpen
-        ? "ml-0"
-        : isExpanded || isHovered
-            ? "lg:ml-[256px]"
-            : "lg:ml-[72px]";
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const { isExpanded, isHovered, isMobileOpen } = useSidebar();
 
-    return (
-        <ToastProvider><StoreProvider>
+  // Dynamic class for main content margin based on sidebar state
+  const mainContentMargin = isMobileOpen
+    ? "ml-0"
+    : isExpanded || isHovered
+      ? "lg:ml-[256px]"
+      : "lg:ml-[72px]";
+
+  return (
+    <ToastProvider>
+      <StoreProvider>
         <div className="min-h-screen xl:flex bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
-            {/* Sidebar and Backdrop */}
-            <AppSidebar />
-            <Backdrop />
-            {/* Main Content Area */}
-            <div
-                className={`flex-1 min-h-screen flex flex-col bg-gray-50 dark:bg-gray-950 transition-all duration-300 ease-in-out ${mainContentMargin}`}>
-                {/* Header */}
-                <AppHeader />
-                {/* Page Content */}
-                <main className="flex-1 p-4 mx-auto w-full max-w-(--breakpoint-2xl) md:p-5">
-                    {children}
-                </main>
-            </div>
+          {/* Sidebar and Backdrop */}
+          <AppSidebar />
+          <Backdrop />
+          {/* Main Content Area */}
+          <div className={mainContentClass + " " + mainContentMargin}>
+            {/* Header */}
+            <AppHeader />
+            {/* Page Content */}
+            <main className="flex-1 p-4 mx-auto w-full max-w-(--breakpoint-2xl) md:p-5">
+              {children}
+            </main>
+          </div>
         </div>
-        </StoreProvider></ToastProvider>
-    );
+      </StoreProvider>
+    </ToastProvider>
+  );
 }

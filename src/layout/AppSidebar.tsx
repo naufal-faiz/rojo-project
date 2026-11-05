@@ -12,6 +12,14 @@ import { useSidebarSubmenu } from "../components/main/Sidebar/useSidebarSubmenu"
 import SidebarNavList from "../components/main/Sidebar/SidebarNavList";
 import SidebarLogo from "../components/main/Sidebar/SidebarLogo";
 
+// Kelas dasar sidebar
+const sidebarBaseClass =
+  [
+    "fixed mt-16 flex flex-col lg:mt-0 top-0 px-3 left-0 bg-white dark:bg-gray-900",
+    "dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out",
+    "z-50 border-r border-gray-200",
+  ].join(" ") + " ";
+
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const { openSubmenu, subMenuHeight, registerSubMenuRef, handleSubmenuToggle, isActive } =
@@ -21,10 +29,14 @@ const AppSidebar: React.FC = () => {
 
   return (
     <aside
-      className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-3 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 
-        ${isFullView ? "w-[256px]" : "w-[72px]"}
-        ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
-        lg:translate-x-0`}
+      className={
+        sidebarBaseClass +
+        "\n        " +
+        (isFullView ? "w-[256px]" : "w-[72px]") +
+        "\n        " +
+        (isMobileOpen ? "translate-x-0" : "-translate-x-full") +
+        "\n        lg:translate-x-0"
+      }
       onMouseEnter={() => !isExpanded && setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >

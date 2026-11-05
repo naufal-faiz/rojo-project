@@ -54,18 +54,18 @@ import MoreDotIcon from "./more-dot.svg";
 import BellIcon from "./bell.svg";
 import IconMoon from "./icon-moon.svg";
 import IconSun from "./icon-sun.svg";
-import Certificate from "./certificate.svg"
-import Application from "./application.svg"
-import SafetyVest from "./safety-vest.svg"
-import SafetyHelmet from "./safety-helmet.svg"
-import Undo from "./undo.svg"
-import FileEdit from "./file-edit.svg"
-import FileUpload from "./file-upload.svg"
-import Manage from "./manage.svg"
-import FileCheck from "./file-check.svg"
-import Zip from "./zip.svg"
-import Edit from "./edit.svg"
-import Calendar from "./calendar.svg"
+import Certificate from "./certificate.svg";
+import Application from "./application.svg";
+import SafetyVest from "./safety-vest.svg";
+import SafetyHelmet from "./safety-helmet.svg";
+import Undo from "./undo.svg";
+import FileEdit from "./file-edit.svg";
+import FileUpload from "./file-upload.svg";
+import Manage from "./manage.svg";
+import FileCheck from "./file-check.svg";
+import Zip from "./zip.svg";
+import Edit from "./edit.svg";
+import Calendar from "./calendar.svg";
 
 export {
   DownloadIcon,
@@ -135,5 +135,5 @@ export {
   FileCheck,
   Zip,
   Edit,
-  Calendar
+  Calendar,
 };
