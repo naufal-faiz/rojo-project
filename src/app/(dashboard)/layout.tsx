@@ -6,6 +6,7 @@ import AppSidebar from "@/layout/AppSidebar";
 import Backdrop from "@/layout/Backdrop";
 import React from "react";
 import { ToastProvider } from "@/lib/context/ToastContext";
+import { UnduhanProvider } from "@/lib/context/UnduhanContext";
 import { StoreProvider } from "@/lib/mock/StoreContext";
 
 // Kelas konten utama
@@ -26,22 +27,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <ToastProvider>
-      <StoreProvider>
-        <div className="min-h-screen xl:flex bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
-          {/* Sidebar and Backdrop */}
-          <AppSidebar />
-          <Backdrop />
-          {/* Main Content Area */}
-          <div className={mainContentClass + " " + mainContentMargin}>
-            {/* Header */}
-            <AppHeader />
-            {/* Page Content */}
-            <main className="flex-1 p-4 mx-auto w-full max-w-(--breakpoint-2xl) md:p-5">
-              {children}
-            </main>
+      <UnduhanProvider>
+        <StoreProvider>
+          <div className="min-h-screen xl:flex bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
+            {/* Sidebar and Backdrop */}
+            <AppSidebar />
+            <Backdrop />
+            {/* Main Content Area */}
+            <div className={mainContentClass + " " + mainContentMargin}>
+              {/* Header */}
+              <AppHeader />
+              {/* Page Content */}
+              <main className="flex-1 p-4 mx-auto w-full max-w-(--breakpoint-2xl) md:p-5">
+                {children}
+              </main>
+            </div>
           </div>
-        </div>
-      </StoreProvider>
+        </StoreProvider>
+      </UnduhanProvider>
     </ToastProvider>
   );
 }

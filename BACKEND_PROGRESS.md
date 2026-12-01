@@ -172,3 +172,10 @@ Aturan pemakaian:
 ### 2026-12-01 — B5 dimulai
 - Pemilik menyetujui Vercel untuk aplikasi, worker Docker di Railway Free atau Trial untuk
   staging, dan R2 privat untuk ZIP sementara. Worker bisa dipindahkan ke VPS klien.
+
+### 2026-12-01 — Implementasi B5 siap untuk M11
+- Antrean dan Permohonan menyediakan unduhan ZIP dengan progres, pembatalan, dan riwayat.
+  Worker memakai tabel `TugasUnduh` yang sudah ada dan menyimpan hasil sementara ke R2 privat.
+- Lint, tsc, build, dan pemeriksaan ukuran ekuivalen PowerShell lulus. Uji ZIP sintetis, retry,
+  checksum, metadata R2 tiruan, dan klaim job di tabel sementara Supabase development lulus.
+- Uji image Docker serta alur Vercel, Railway, dan R2 menunggu konfigurasi staging M11.

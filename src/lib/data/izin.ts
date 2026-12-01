@@ -6,7 +6,8 @@ type Aksi =
   | "kelola_peserta"
   | "kelola_pendaftaran"
   | "kelola_antrean"
-  | "kelola_permohonan";
+  | "kelola_permohonan"
+  | "kelola_unduhan";
 
 const aksiAdmin: readonly Aksi[] = [
   "akses_dashboard",
@@ -15,6 +16,7 @@ const aksiAdmin: readonly Aksi[] = [
   "kelola_pendaftaran",
   "kelola_antrean",
   "kelola_permohonan",
+  "kelola_unduhan",
 ];
 
 export function bolehMelakukan(user: User | null, aksi: Aksi) {

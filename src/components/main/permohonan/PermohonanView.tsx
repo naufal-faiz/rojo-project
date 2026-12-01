@@ -5,6 +5,7 @@ import ConfirmDialog from "@/components/main/common/ConfirmDialog";
 import DataTable from "@/components/main/common/DataTable";
 import PageHeader from "@/components/main/common/PageHeader";
 import { PlusIcon } from "@/icons";
+import { useUnduhan } from "@/lib/context/UnduhanContext";
 import type { BarisPermohonan, DaftarPermohonan, OpsiPelatihan } from "@/lib/data/bacaPermohonan";
 import type { PesertaPermohonan } from "@/lib/data/bacaPesertaPermohonan";
 import { Buat } from "./BuatPermohonanModal";
@@ -22,6 +23,7 @@ export default function PermohonanView({
   detail: PesertaPermohonan | null;
 }) {
   const p = usePermohonanView(daftar);
+  const { mulai } = useUnduhan();
   const aktif = daftar.aktif;
   return (
     <>
@@ -48,6 +50,7 @@ export default function PermohonanView({
           jumlahPeserta: (id) => daftar.rows.find((r) => r.id === id)?.jumlah ?? 0,
           onKelola: (row) => p.setKelola(row.id),
           onBatal: p.setBatal,
+          onUnduh: (row) => mulai({ tipe: "PERMOHONAN", targetId: row.id }),
         })}
       />
       {p.buat && <Buat opsi={opsi} onClose={() => p.setBuat(false)} onSaved={p.setKelola} />}

@@ -6,6 +6,7 @@ import PageHeader from "@/components/main/common/PageHeader";
 import Form from "@/components/main/pendaftaran/PendaftaranFormModal";
 import { Buat } from "@/components/main/permohonan/BuatPermohonanModal";
 import { PlusIcon } from "@/icons";
+import { useUnduhan } from "@/lib/context/UnduhanContext";
 import type { DaftarPeserta } from "@/lib/data/daftarPeserta";
 import type { OpsiPelatihan } from "@/lib/data/bacaPermohonan";
 import type { Pendaftaran } from "@/lib/mock/types";
@@ -30,6 +31,7 @@ export default function AntreanView({
   opsi: OpsiPelatihan;
 }) {
   const a = useAntrean(tab, daftar.query);
+  const { mulai } = useUnduhan();
   return (
     <>
       <PageHeader
@@ -64,7 +66,12 @@ export default function AntreanView({
         isLoading={a.memuat}
         searchPlaceholder="Cari nama, NIK, perusahaan..."
         emptyText={tab === "SIAP" ? "Antrean kosong." : "Tidak ada pendaftaran yang dikembalikan."}
-        columns={antreanColumns({ tab, onEdit: a.setEdit, onKembalikan: a.setTarget })}
+        columns={antreanColumns({
+          tab,
+          onEdit: a.setEdit,
+          onKembalikan: a.setTarget,
+          onUnduh: (r) => mulai({ tipe: "PESERTA", targetId: r.id }),
+        })}
       />
       {a.buat && (
         <Buat

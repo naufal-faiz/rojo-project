@@ -2,7 +2,7 @@
 import React from "react";
 import ActionButton from "@/components/main/common/ActionButton";
 import DokumenChips from "@/components/main/pendaftaran/DokumenChips";
-import { Edit, Undo } from "@/icons";
+import { Edit, Undo, Zip } from "@/icons";
 import type { Pendaftaran } from "@/lib/mock/types";
 import { label } from "@/lib/mock/pendaftaranHelpers";
 import { Tab } from "./useAntrean";
@@ -17,6 +17,7 @@ interface AntreanColumnsProps {
   onEdit: (r: Pendaftaran) => void;
   /** Meminta konfirmasi pengembalian ke Anggi */
   onKembalikan: (r: Pendaftaran) => void;
+  onUnduh: (r: Pendaftaran) => void;
 }
 
 /** Kolom tabel antrean; kolom catatan hanya muncul pada tab dikembalikan. */
@@ -24,6 +25,7 @@ export const antreanColumns = ({
   tab,
   onEdit,
   onKembalikan,
+  onUnduh,
 }: AntreanColumnsProps): KolomAntrean[] => [
   {
     header: "Peserta",
@@ -53,6 +55,9 @@ export const antreanColumns = ({
       <div className="flex flex-wrap gap-2">
         <ActionButton tone="info" icon={<Edit />} onClick={() => onEdit(r)}>
           Edit
+        </ActionButton>
+        <ActionButton tone="success" icon={<Zip />} onClick={() => onUnduh(r)}>
+          Unduh
         </ActionButton>
         {tab === "SIAP" && (
           <ActionButton tone="warning" icon={<Undo />} onClick={() => onKembalikan(r)}>

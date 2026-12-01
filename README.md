@@ -36,3 +36,24 @@ Catatan: sampai fase B1 selesai, data masih berasal dari `src/lib/mock` (data de
 ## Gerbang sebelum commit
 
 `npm run lint`, `npx tsc --noEmit`, `npm run build`, dan `npm run check:size` harus bersih.
+
+## Worker ZIP
+
+1. Buat bucket R2 privat khusus staging. Biarkan akses publik nonaktif. Tambahkan aturan
+   lifecycle pada prefiks `zip/` untuk menghapus objek setelah dua hari sebagai cadangan.
+2. Buat dua kredensial R2 yang dibatasi ke bucket tersebut. Gunakan **Object Read Only** di
+   Vercel Preview dan **Object Read & Write** di Railway. Nama variabel ada di `.env.example`.
+3. Hubungkan repositori dan branch staging ke service Railway Free atau Trial. Gunakan
+   `RAILWAY_DOCKERFILE_PATH=Dockerfile.worker`. Tambahkan variabel R2, `DATABASE_URL` Supabase
+   staging dan tiga kredensial OAuth Drive staging. Deploy dan cari log `Worker ZIP aktif.`.
+   Worker berjalan di latar belakang tanpa domain publik.
+4. Tambahkan variabel R2 ke environment Preview di Vercel dan deploy ulang branch yang sama.
+   Gunakan data sintetis untuk menguji aksi **Unduh** di Antrean dan Permohonan.
+
+Untuk menjalankan worker yang sama di VPS klien, gunakan environment produksi di file privat
+`worker.env` di luar repositori. Siapkan direktori sementara dengan ruang untuk dokumen dan ZIP.
+
+```sh
+docker build -f Dockerfile.worker -t rojo-worker .
+docker run -d --name rojo-worker --restart unless-stopped --env-file /path/worker.env rojo-worker
+```

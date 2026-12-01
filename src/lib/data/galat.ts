@@ -38,6 +38,11 @@ export const pesanGalat = {
   ANTREAN_SUDAH_ADA:
     "Ada peserta yang sudah memiliki pendaftaran siap lain. Selesaikan antrean itu dulu.",
   PERMOHONAN_GAGAL_DISIMPAN: "Perubahan permohonan belum tersimpan. Coba lagi.",
+  ZIP_TARGET_TIDAK_VALID: "Peserta atau permohonan untuk ZIP tidak tersedia.",
+  ZIP_GAGAL: "ZIP belum dapat disiapkan. Coba lagi.",
+  ZIP_TERPUTUS: "Worker berhenti sebelum ZIP selesai. Coba lagi.",
+  ZIP_TIDAK_SIAP: "ZIP belum siap atau sudah kedaluwarsa. Buat unduhan baru.",
+  ZIP_DOKUMEN_BERUBAH: "Dokumen berubah selama ZIP disiapkan. Buat unduhan baru.",
 } as const;
 
 export type KodeGalat = keyof typeof pesanGalat;
