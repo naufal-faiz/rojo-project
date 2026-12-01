@@ -2,8 +2,10 @@
 
 Aplikasi admin internal untuk mendata peserta pelatihan K3 dan menyiapkan berkas permohonan. Sistem TIDAK terintegrasi dengan temanK3 dan TIDAK mengelola invoice atau resi.
 
+Sumber kebenaran APA yang dibangun: `PRD.md` (v0.2). Status fase dan checklist tugas manual: `BACKEND_PROGRESS.md`. Dokumen ini hanya tentang BAGAIMANA.
+
 ## Stack
-Next.js (App Router) + TypeScript + Tailwind v4 (template TailAdmin) + Prisma + Supabase (Postgres, Auth, Storage). Bahasa UI: Indonesia.
+Next.js (App Router) + TypeScript + Tailwind v4 (template TailAdmin) + Prisma + Supabase (Postgres, Auth) + Google Drive (media). Bahasa UI: Indonesia.
 
 ## Alur domain (jangan diubah tanpa persetujuan)
 1. Pendaftaran: data peserta + 5 dokumen (KTP, ijazah, pas foto, surat kerja, pakta integritas). Peserta dicari dari master (NIK = kunci identitas).
@@ -17,21 +19,27 @@ Next.js (App Router) + TypeScript + Tailwind v4 (template TailAdmin) + Prisma + 
 ## Aturan UI
 - Pakai komponen template yang ada (Modal, ConfirmDialog, Alert, Button, Badge, DataTable). Jangan membuat gaya baru.
 - Semua konfirmasi = modal ConfirmDialog. Hasil aksi = toast Alert di kanan atas, 5 detik (useToast).
+- Proses panjang (unduh ZIP, upload) = toast progres: tidak hilang otomatis, ada bar persentase dan tombol Batal, lalu berubah menjadi hasil dengan tombol aksi (mis. Unduh) saat selesai. Maksimal 3 toast terlihat, timer berhenti saat di-hover, pesan identik tidak ditumpuk.
+- Pesan toast harus spesifik dan berasal dari kode galat server yang dipetakan ke teks Indonesia (bukan "Gagal" saja). Toast boleh memuat aksi: Lihat di antrean, Coba lagi, Urungkan (restore).
+- Sesi habis = modal arahkan login ulang, bukan toast.
 - Input kecil (h-9). Form harus muat satu layar laptop, minim scroll. Tabel padat, banyak baris per halaman.
 - Gambar dibuka di lightbox modal, PDF di tab baru. Tanggal sesi lewat formatSesi().
 - Hindari tampilan generik: tanpa gradien dekoratif, tanpa kartu berlebihan, tanpa animasi masuk.
 - Jangan buat svg inline, cukup gunakan file icons seadanya yang sudah disediakan di icons/index
 
 ## Aturan file dan keamanan
-- Bucket Supabase privat, tanpa policy anon. Akses hanya dari server (service role key tanpa NEXT_PUBLIC_).
-- Simpan path saja di database. Path pakai UUID, tanpa NIK/nama. Batas 3 MB; png, jpg, jpeg, pdf.
-- Mengganti dokumen: file lama TIDAK boleh dihapus sebelum pengguna mengonfirmasi. Hapus objek bucket hanya setelah konfirmasi.
+- Media disimpan di Google Drive (folder privat). RLS Supabase aktif tanpa policy anon. Akses data dan Drive hanya dari server; service role key dan kredensial Google tanpa NEXT_PUBLIC_.
+- Database hanya menyimpan referensi file (id file Drive, checksum, nama, mime, ukuran, status), bukan isinya. Nama folder/file di Drive pakai UUID, tanpa NIK/nama. Batas 3 MB; png, jpg, jpeg, pdf; validasi di browser dan diulang di server.
+- Mengganti dokumen: file baru berstatus pending; file lama TIDAK boleh dihapus sebelum pengguna mengonfirmasi, lalu dipindah ke folder arsip di Drive (bukan dihapus permanen).
+- Pratinjau dokumen lewat route server yang memeriksa sesi; jangan membuat link Drive publik.
 
 ## Cara kerja agent
 - Baca file ini dan prisma/schema.prisma sebelum mengubah apa pun.
 - Kerjakan satu fitur per tugas. Jangan refactor di luar lingkup tugas.
 - Jika alur ambigu, tanya dulu. Jangan menebak aturan bisnis.
 - Jangan ubah skema tanpa menunjukkan diff dan menunggu persetujuan.
+- Jangan meminta, menulis, atau mencetak secret (kunci Supabase, DATABASE_URL, kredensial Google) di chat, log, atau commit. Perbarui `.env.example` saja dan beri tahu pemilik variabel apa yang harus diisi.
+- Kerjakan hanya fase yang berstatus "Sedang dikerjakan" di `BACKEND_PROGRESS.md`. Jangan mulai fase berikutnya sebelum tugas manual (M-nomor) fase sebelumnya dicentang pemilik.
 - Setelah selesai: jalankan `npm run lint`, `npx tsc --noEmit`, dan `npm run check:size`, lalu ringkas apa yang berubah.
 - Batas ukuran: komponen/hook/form/kolom ≤ 100 baris (batas keras 120), baris ≤ 100 karakter
   (batas keras 120), satu fungsi ≤ 90 baris. Jika kepanjangan, pecah ke file lain menurut tanggung
@@ -40,11 +48,33 @@ Next.js (App Router) + TypeScript + Tailwind v4 (template TailAdmin) + Prisma + 
 
 ## Tambahan keputusan
 - Kelas ditambah inline di halaman Pelatihan (tidak ada halaman Kelas terpisah). Di skema tetap model Kelas.
-- Riwayat Kegiatan: daftar permohonan selesai/dibatalkan, dengan hasil peserta, nomor dan masa berlaku sertifikat, serta scan sertifikat (disimpan di bucket Supabase, jenis SERTIFIKAT).
+- Riwayat Kegiatan: daftar permohonan selesai/dibatalkan, dengan hasil peserta, nomor dan masa berlaku sertifikat, serta scan sertifikat (disimpan di Google Drive, jenis SERTIFIKAT).
 - Master peserta bisa ditambah langsung (tanpa pendaftaran). Dokumen tetap diunggah lewat pendaftaran.
+## Backend (fase B0 sampai B7)
+
+Berlaku mulai fase B1. Larangan "jangan hubungkan ke Prisma atau Supabase" di bagian Aturan Refactor
+hanya berlaku selama refactor dan sudah dicabut.
+
+- Semua akses data lewat server (Prisma di server action atau route handler). Jangan query data dari
+  client. `lib/mock` dihapus bertahap per halaman setelah halaman itu terhubung ke database.
+- Pengecekan izin dalam satu fungsi (mis. `bolehMelakukan(user, aksi)`), dipanggil di setiap aksi server.
+- Soft delete: hapus = isi `deletedAt`, semua query baca memakai `deletedAt: null`, hapus diblokir bila
+  ada turunan aktif, cek dan hapus dalam satu transaksi. Restore hanya bila parent aktif.
+- Unduh ZIP memakai job (tabel `TugasUnduh`): klik Unduh langsung membuat job dan merespons cepat, server
+  mengambil file dari Drive dengan concurrency terbatas (4 sampai 6) dan retry, progres dihitung dari
+  byte, frontend polling sekitar 1 detik. Hasil ZIP sementara dibersihkan berkala. Job yang menggantung
+  saat restart ditandai gagal.
+- Kode galat server dipetakan ke pesan Indonesia di satu tempat; komponen UI tidak menulis pesan galat
+  sendiri-sendiri.
+- Perubahan skema hanya lewat `prisma migrate` setelah diff disetujui. Jangan `db push` di database bersama.
+  Partial unique index antrean ditambahkan lewat SQL migration.
+- Gaya UI v2 tetap berlaku untuk semua komponen baru.
+
 ---
 
 # Aturan Refactor (`AGENT_REFACTOR_RULES.md`)
+
+> **Catatan (1 Desember 2026):** bagian ini adalah salinan dari masa refactor. Larangan menghubungkan Prisma/Supabase dan aturan "tidak ada fitur baru" hanya berlaku selama refactor; keduanya digantikan oleh bagian Backend di atas mulai fase B1.
 
 > Disalin apa adanya dari `AGENT_REFACTOR_RULES.md` agar ikut terbaca pada sesi berikutnya.
 > Sumber asli tetap disimpan di file tersebut. Rencana dan urutan fase ada di `REFACTOR_PLAN.md`,

@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rojo Safety Admin
 
-## Getting Started
+Aplikasi admin internal Rojo Safety untuk mendata peserta pelatihan K3 dan menyiapkan berkas permohonan.
+Alurnya: pendaftaran peserta (data dan 5 dokumen), antrean, permohonan, lalu hasil dan sertifikat.
+Tidak terintegrasi dengan temanK3 dan tidak mengelola invoice atau resi.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Next.js (App Router), TypeScript, Tailwind v4 (template TailAdmin), Prisma, Supabase (Postgres dan Auth),
+dan Google Drive untuk media. Bahasa UI: Indonesia.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Dokumen proyek
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `PRD.md`: APA yang dibangun (kebutuhan, fase, dan peta tugas manual).
+- `AGENTS.md`: BAGAIMANA mengerjakannya (aturan kode, UI, file, dan keamanan).
+- `BACKEND_PROGRESS.md`: status fase B0 sampai B7 dan checklist tugas manual.
+- `prisma/schema.prisma`: kontrak data. Jangan diubah tanpa persetujuan.
+- `REFACTOR_PLAN.md` dan `REFACTOR_PROGRESS.md`: riwayat refactor frontend (selesai).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Menjalankan di lokal
 
-## Learn More
+1. `npm install` (menjalankan `prisma generate` otomatis).
+2. Salin `.env.example` menjadi `.env`, lalu isi nilainya sendiri. Jangan commit `.env`.
+3. `npm run dev`, buka http://localhost:3000.
 
-To learn more about Next.js, take a look at the following resources:
+Catatan: sampai fase B1 selesai, data masih berasal dari `src/lib/mock` (data demo).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Skrip
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `npm run lint`: ESLint.
+- `npx tsc --noEmit`: pemeriksaan tipe.
+- `npm run build`: build produksi.
+- `npm run check:size`: gerbang ukuran file (maksimal 120 baris, 120 karakter per baris).
+- `npm run db:migrate`: migrasi database (development). Jangan memakai `db:push` di database bersama.
 
-## Deploy on Vercel
+## Gerbang sebelum commit
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`npm run lint`, `npx tsc --noEmit`, `npm run build`, dan `npm run check:size` harus bersih.
