@@ -13,10 +13,10 @@ Aturan pemakaian:
 
 | Fase | Isi | Status |
 |---|---|---|
-| B0 | Fondasi dokumen dan skema | Sedang dikerjakan |
-| B1 | Auth dan lapisan data (termasuk toast progres) | Belum |
-| B2 | Master Pelatihan dan Kelas, setup Drive | Belum |
-| B3 | Pendaftaran, peserta, dokumen di Drive | Belum |
+| B0 | Fondasi dokumen dan skema | Selesai |
+| B1 | Auth dan lapisan data (termasuk toast progres) | Selesai |
+| B2 | Master Pelatihan dan Kelas, setup Drive | Selesai |
+| B3 | Pendaftaran, peserta, dokumen di Drive | Selesai |
 | B4 | Antrean dan permohonan | Belum |
 | B5 | Unduhan ZIP dan notifier progres | Belum |
 | B6 | Hasil, sertifikat, riwayat, dashboard | Belum |
@@ -25,20 +25,20 @@ Aturan pemakaian:
 ## Checklist tugas manual (hanya pemilik)
 
 **B0**
-- [ ] M1. Setujui PRD v0.2 dan jawab pertanyaan terbuka bertanda wajib (PRD bagian 11)
-- [ ] M2. Setujui diff skema dan migrasi baseline baru (termasuk izin reset database development)
-- [ ] M3. Buat project Supabase development, nonaktifkan signup publik, isi `.env` lokal sendiri
+- [x] M1. PRD v0.2 disetujui. Akun hanya untuk Anggi dan Aurel, dengan satu role.
+- [x] M2. Diff dan baseline baru disetujui. Reset hanya diizinkan untuk database development jika perlu.
+- [x] M3. Pemilik mengonfirmasi project development dibuat, signup publik nonaktif, dan `.env` terisi.
 
 **B1**
-- [ ] M4. Buat akun login Anggi dan Aurel di Supabase Auth, uji login
+- [x] M4. Pemilik mengonfirmasi Anggi dan Aurel berhasil login dan membuka daftar Pelatihan.
 
 **B2**
-- [ ] M5. Setup Google Drive (Cloud project, Drive API, consent screen production, OAuth client, refresh token)
-- [ ] M6. Pastikan kapasitas akun Google, buat folder induk dan arsip, catat ID di `.env`
+- [x] M5. OAuth development **External → Testing** dan pembaruan access token terverifikasi.
+- [x] M6. Folder induk dan arsip development terverifikasi. Kuota tersisa sekitar 382 GB untuk uji sintetis.
 
 **B3**
-- [ ] M7. Uji upload dengan file nyata (mendekati 3 MB, file ditolak, koneksi putus)
-- [ ] M8. Bicarakan kebijakan data pribadi (KTP, ijazah) dengan Rojo Safety, catat hasilnya
+- [x] M7. Pemilik mengonfirmasi uji unggah lulus selain tampilan progres. Tampilan diperbaiki dan diuji di Chrome.
+- [x] M8. KTP dan ijazah disimpan 5 tahun sejak diunggah. Persetujuan melalui pakta integritas fisik.
 
 **B4**
 - [ ] M9. UAT 1 oleh Anggi dan Aurel (pendaftaran sampai permohonan)
@@ -55,13 +55,12 @@ Aturan pemakaian:
 - [ ] M14. Penyedia email produksi (SMTP) untuk Supabase Auth
 - [ ] M15. Kebijakan backup database dan pengelolaan folder Drive
 - [ ] M16. Uji klik langsung: paging lebih dari 12 baris, durasi toast, pembukaan PDF
-- [ ] M17. Go-live dan pelatihan Anggi dan Aurel
+- [ ] M17. Serah terima Drive ke Workspace klien (**Internal**), go-live, dan pelatihan Anggi dan Aurel.
 - [ ] M18. Putuskan nasib fase pembersihan akhir (S5)
 
 ## Keputusan terbuka (salinan ringkas dari PRD bagian 11)
 
-- [ ] Akun Marketing dan atasan, pembedaan role (wajib sebelum B0 selesai)
-- [ ] Kebijakan data pribadi: lama simpan dan persetujuan peserta (wajib sebelum B3)
+- [x] Marketing dan atasan belum perlu akun. Anggi dan Aurel memakai satu role.
 - [ ] Penghapusan permanen otomatis 30 hari di arsip dipakai atau tidak
 - [ ] Spesifikasi VPS dan jadwal staging
 - [ ] Paket penyimpanan Google dan pemilik akun bersama
@@ -72,4 +71,71 @@ Aturan pemakaian:
 ### 2026-12-01 — B0: dokumen disiapkan
 - Ditambahkan: `PRD.md` v0.2, pembaruan `AGENTS.md` (Drive, toast progres, bagian Backend), `README.md`,
   `.env.example`, dan berkas ini.
-- Belum dilakukan: diff skema dan migrasi baseline (menunggu M1 dan M2), tidak ada perubahan kode.
+- Saat pencatatan awal, diff skema dan migrasi baseline belum disiapkan.
+
+### 2026-12-01 — B0: usulan M2 siap ditinjau
+- M1 disetujui pemilik. Anggi dan Aurel memakai satu role.
+- Diff skema dan SQL baseline disiapkan untuk ditinjau di M2.
+- SQL berhasil dijalankan di PostgreSQL sementara (PGlite). RLS dan indeks antrean teruji.
+- Lint, tsc, dan build terhalang instalasi dependensi. Pemeriksaan ukuran ekuivalen di PowerShell lulus.
+
+### 2026-12-01 — B0: baseline disetujui dan dipasang di repo
+- Skema dan baseline yang disetujui menggantikan skema dan tiga migrasi lama.
+- Konfigurasi CLI dipindahkan ke `prisma.config.ts` agar Prisma memuat `DIRECT_URL` dari `.env`.
+- Penerapan ke database menunggu M3. Belum ada migrasi atau reset database.
+
+### 2026-12-01 — B0: koneksi M3 terverifikasi
+- `DIRECT_URL` dan `DATABASE_URL` berhasil login dan konsisten dengan URL project.
+- Target memiliki tiga migrasi lama dan data di 11 tabel aplikasi. Baseline menunggu
+  konfirmasi bahwa target tersebut memang database development yang boleh dikosongkan.
+
+### 2026-12-01 — B0 selesai, B1 dimulai
+- Pemilik mengonfirmasi target development dan mengizinkan penghapusan data lama.
+- Reset dan baseline berhasil. Riwayat Prisma, 10 tabel dengan RLS tanpa policy, dan indeks antrean terverifikasi.
+
+### 2026-12-01 — B1: auth dan fondasi data siap untuk M4
+- Guard dashboard, modal sesi habis, dan peta pesan galat login memakai Supabase Auth.
+- Daftar Pelatihan dan Kelas membaca Prisma. Mutasi Pelatihan dan Kelas masuk B2.
+- Toast mendukung progres, aksi, batas tiga item, deduplikasi hasil, dan jeda saat hover.
+- Helper transaksi soft delete dan restore disiapkan untuk aksi mutasi B2.
+- Lint, tsc, build, dan ukuran ekuivalen PowerShell lulus. Smoke test redirect dan sesi habis lulus.
+- Menunggu pemilik membuat dan menguji akun Anggi dan Aurel (M4).
+
+### 2026-12-01 — B1 selesai, B2 siap untuk M5 dan M6
+- Pemilik mengonfirmasi login Anggi dan Aurel serta akses daftar Pelatihan.
+- CRUD Pelatihan dan Kelas memakai Prisma, termasuk paginasi server, guard hapus, dan Urungkan.
+- Skrip `node scripts/setup-drive.mjs` mendukung `auth`, `folders`, dan `check`.
+- Uji CRUD, guard, restore, dan paginasi lulus dalam transaksi rollback di Supabase development.
+- Uji tiruan pembuatan ulang folder, validasi folder arsip, dan akses publik lulus.
+- Lint, tsc, build, dan pemeriksaan ukuran ekuivalen PowerShell lulus.
+- Koneksi Google Drive nyata menunggu setup OAuth dan folder oleh pemilik (M5 dan M6).
+
+### 2026-12-01 — B2 selesai, B3 menunggu keputusan M8
+- `node scripts/setup-drive.mjs check` lulus untuk token, folder induk, dan arsip development.
+- Kapasitas akun produksi klien ditinjau saat serah terima. Proyeksi PRD 700 GB–1 TB per tahun.
+- Pemilik menetapkan masa simpan 5 tahun dan persetujuan melalui pakta integritas fisik.
+  B3 menunggu konfirmasi tanggal awal masa simpan.
+
+### 2026-12-01 — M8 selesai, B3 dibuka
+- Pemilik mengonfirmasi masa simpan KTP dan ijazah dihitung sejak masing-masing dokumen diunggah.
+- M7 tetap terbuka untuk uji unggah dengan file sintetis.
+
+### 2026-12-01 — B3 siap diuji di M7
+- Master peserta dan pendaftaran memakai Prisma, termasuk pencarian NIK, perusahaan/cabang
+  inline, paginasi server, dan pengecekan kelengkapan serta duplikasi saat masuk antrean.
+- Unggah lima jenis dokumen melalui server dengan validasi, progres, batal/coba lagi, pratinjau
+  berautentikasi, dan penggantian pending sebelum file lama dipindahkan ke arsip.
+- Uji integrasi dengan Supabase development di-rollback dan memakai respons Drive tiruan.
+  Drive development menerima inisialisasi sesi unggah tanpa file dikirim.
+- Lint, tsc, build, dan pemeriksaan ukuran ekuivalen PowerShell lulus.
+- Menunggu M7 untuk verifikasi unggah dan pratinjau dari browser ke Drive development.
+
+### 2026-12-01 — M7 lulus, B3 selesai
+- Pemilik mengonfirmasi alur unggah M7 lulus dan melaporkan progres tertutup modal.
+- Toast dirender pada body. Bar biru, persentase, dan Batal berada dalam satu Alert.
+- Uji Chrome pada ukuran desktop dan ponsel memverifikasi progres di atas modal serta tombol
+  Batal dan Coba lagi. Lint, tsc, build, dan pemeriksaan ukuran ekuivalen PowerShell lulus.
+
+### 2026-12-01 — Penyempurnaan tampilan penggantian dokumen
+- File aktif dan pengganti diberi label terpisah. Tombol Batal dan Ganti file dirapikan.
+- Uji Chrome pada desktop dan ponsel, lint, tsc, build, dan pemeriksaan ukuran PowerShell lulus.

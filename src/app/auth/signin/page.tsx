@@ -1,4 +1,5 @@
 import SignInForm from "@/components/auth/SignInForm";
+import SesiHabisDialog from "@/components/auth/SesiHabisDialog";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -7,6 +8,16 @@ export const metadata: Metadata = {
     "Login ke dashboard admin Rojo Safety Penyedia Jasa Kesehatan, Keselamatan Kerja di Bekasi",
 };
 
-export default function SignIn() {
-  return <SignInForm />;
+export default async function SignIn({
+  searchParams,
+}: {
+  searchParams: Promise<{ sesi?: string }>;
+}) {
+  const { sesi } = await searchParams;
+  return (
+    <>
+      <SignInForm />
+      {sesi === "habis" && <SesiHabisDialog />}
+    </>
+  );
 }

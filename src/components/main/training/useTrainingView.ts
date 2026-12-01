@@ -1,105 +1,95 @@
 "use client";
+
 import { useState } from "react";
-import { usePagedSearch } from "@/hooks/usePagedSearch";
-import { useToast } from "@/lib/context/ToastContext";
-import type { Training, KelasItem } from "@/lib/mock/types";
-import { useStore } from "@/lib/mock/useStore";
-/** Daftar pelatihan setelah disimpan: baru di urutan atas, atau nama diperbarui. */
-const susunTraining = (r: Training[], id: string, nama: string, baru: boolean): Training[] =>
-  baru ? [{ id, nama }, ...r] : r.map((x) => (x.id === id ? { ...x, nama } : x));
+import type { BarisPelatihan, DraftKelas } from "@/lib/data/pelatihanTypes";
+import { useHasilPelatihan } from "./useHasilPelatihan";
+import {
+  pulihkanKelasAction,
+  simpanPelatihanAction,
+  ubahPelatihanAction,
+} from "@/lib/data/action/trainingAction";
 
-/** Daftar kelas setelah disimpan; id kelas lama dipertahankan. */
-const susunKelas = (r: KelasItem[], id: string, ks: string[]): KelasItem[] => {
-  const lama = r.filter((k) => k.trainingId === id);
-  return [
-    ...r.filter((k) => k.trainingId !== id),
-    ...ks.map(
-      (n) => lama.find((k) => k.nama === n) ?? { id: crypto.randomUUID(), trainingId: id, nama: n },
-    ),
-  ];
-};
-
-/** State halaman pelatihan: pencarian, form tambah/edit, kelas, dan hapus. */
 export function useTrainingView() {
-  const { training, kelasList, permohonan, setTraining, setKelasList } = useStore();
-  const { notify } = useToast();
-  const [edit, setEdit] = useState<Training | "baru" | null>(null);
+  const { notify, sesiHabis, sibuk, mulai, jalankan, pulihkan } = useHasilPelatihan();
+  const [edit, setEdit] = useState<BarisPelatihan | "baru" | null>(null);
   const [nama, setNama] = useState("");
-  const [ks, setKs] = useState<string[]>([]);
+  const [ks, setKs] = useState<DraftKelas[]>([]);
   const [kBaru, setKBaru] = useState("");
-  const [hapus, setHapus] = useState<Training | null>(null);
-  const kelasDari = (t: Training) => kelasList.filter((k) => k.trainingId === t.id);
-  const dipakai = (t: string, k: string) =>
-    permohonan.some((p) => p.training === t && p.kelas === k);
-  const { data, filtered, page, setPage, totalPages, onSearch } = usePagedSearch(training, (t, q) =>
-    `${t.nama} ${kelasDari(t)
-      .map((k) => k.nama)
-      .join(" ")}`
-      .toLowerCase()
-      .includes(q.toLowerCase()),
-  );
-  const buka = (t: Training | "baru") => {
-    setNama(t === "baru" ? "" : t.nama);
-    setKs(t === "baru" ? [] : kelasDari(t).map((k) => k.nama));
+  const [hapus, setHapus] = useState<BarisPelatihan | null>(null);
+  const [konfirmasiKelas, setKonfirmasiKelas] = useState(false);
+
+  const buka = (row: BarisPelatihan | "baru") => {
+    setNama(row === "baru" ? "" : row.nama);
+    setKs(row === "baru" ? [] : row.kelas);
     setKBaru("");
-    setEdit(t);
+    setEdit(row);
   };
-  const tambahK = () => {
-    const v = kBaru.trim();
-    if (!v) return;
-    if (ks.some((x) => x.toLowerCase() === v.toLowerCase())) {
-      return notify("error", "Kelas sudah ada", "Gunakan nama kelas yang berbeda.");
-    }
-    setKs([...ks, v]);
-    setKBaru("");
+
+  const simpan = () =>
+    mulai(async () => {
+      if (!edit) return;
+      const id = edit === "baru" ? null : edit.id;
+      const versi = edit === "baru" ? null : edit.versi;
+      const hasil = await jalankan(() => simpanPelatihanAction(id, versi, nama, ks));
+      setKonfirmasiKelas(false);
+      if (!hasil.sukses) return;
+      setEdit(null);
+      const { diarsipkan, waktuHapus } = hasil;
+      const aksi =
+        id && diarsipkan?.length && waktuHapus
+          ? {
+              label: "Urungkan hapus kelas",
+              run: () =>
+                pulihkan(
+                  () => pulihkanKelasAction(id, diarsipkan, waktuHapus),
+                  "Kelas dikembalikan ke pelatihan.",
+                ),
+            }
+          : undefined;
+      notify("success", "Pelatihan tersimpan", "Perubahan sudah tersimpan.", aksi);
+    });
+
+  const mintaSimpan = () => {
+    if (edit && edit !== "baru" && edit.kelas.some((k) => !ks.some((row) => row.id === k.id))) {
+      setKonfirmasiKelas(true);
+    } else simpan();
   };
-  const hapusK = (k: string) => {
-    if (edit && edit !== "baru" && dipakai(edit.nama, k)) {
-      return notify("error", "Kelas dipakai", "Kelas ini dipakai oleh sebuah permohonan.");
-    }
-    setKs(ks.filter((x) => x !== k));
-  };
-  const simpan = () => {
-    if (!nama.trim()) return notify("error", "Data belum lengkap", "Nama pelatihan wajib diisi.");
-    const id = edit === "baru" || !edit ? crypto.randomUUID() : edit.id;
-    const baru = edit === "baru";
-    setTraining((r) => susunTraining(r, id, nama.trim(), baru));
-    setKelasList((r) => susunKelas(r, id, ks));
-    notify("success", "Berhasil", baru ? "Pelatihan ditambahkan." : "Pelatihan diperbarui.");
-    setEdit(null);
-  };
-  const coba = (t: Training) =>
-    kelasDari(t).some((k) => dipakai(t.nama, k.nama))
-      ? notify("error", "Tidak bisa dihapus", "Ada kelas yang dipakai oleh permohonan.")
-      : setHapus(t);
-  const konfirmasiHapus = () => {
-    setTraining((r) => r.filter((x) => x.id !== hapus!.id));
-    setKelasList((r) => r.filter((k) => k.trainingId !== hapus!.id));
-    setHapus(null);
-    notify("success", "Berhasil", "Pelatihan dihapus.");
-  };
+
+  const konfirmasiHapus = () =>
+    mulai(async () => {
+      if (!hapus) return;
+      const { id } = hapus;
+      const hasil = await jalankan(() => ubahPelatihanAction(id, true));
+      setHapus(null);
+      if (!hasil.sukses) return;
+      notify("success", "Pelatihan dihapus", "Pelatihan dipindahkan dari daftar aktif.", {
+        label: "Urungkan",
+        run: () =>
+          pulihkan(
+            () => ubahPelatihanAction(id, false, hasil.waktuHapus),
+            "Pelatihan kembali ke daftar aktif.",
+          ),
+      });
+    });
+
   return {
-    data,
-    filtered,
-    page,
-    setPage,
-    totalPages,
-    onSearch,
     edit,
-    hapus,
-    setHapus,
     nama,
     setNama,
     ks,
+    setKs,
     kBaru,
     setKBaru,
-    tambahK,
-    hapusK,
+    hapus,
+    setHapus,
     buka,
     simpan,
-    coba,
+    mintaSimpan,
     konfirmasiHapus,
-    kelasDari,
+    konfirmasiKelas,
+    setKonfirmasiKelas,
+    sesiHabis,
+    sibuk,
     tutupForm: () => setEdit(null),
   };
 }

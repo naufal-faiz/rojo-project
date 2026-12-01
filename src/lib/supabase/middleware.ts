@@ -1,13 +1,23 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { bolehMelakukan } from "@/lib/data/izin";
 
 export async function updateSession(request: NextRequest) {
+  if (
+    request.nextUrl.pathname === "/api/dokumen" ||
+    request.nextUrl.pathname.startsWith("/api/dokumen/")
+  ) {
+    return NextResponse.next();
+  }
   let supabaseResponse = NextResponse.next({
     request,
   });
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+  const adaCookieSesi = request.cookies
+    .getAll()
+    .some(({ name }) => /^sb-.+-auth-token(?:\.\d+)?$/.test(name));
 
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
@@ -30,16 +40,15 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isAuthPage = request.nextUrl.pathname.startsWith("/auth/signin");
+  const isAuthPage = request.nextUrl.pathname === "/auth/signin";
+  const bolehAkses = bolehMelakukan(user, "akses_dashboard");
 
-  if (!user && !isAuthPage) {
-    // Redirect to login if unauthenticated and not on the login page
-    return NextResponse.redirect(new URL("/auth/signin", request.url));
-  }
-
-  if (user && isAuthPage) {
-    // Redirect to dashboard if authenticated and on the login page
-    return NextResponse.redirect(new URL("/", request.url));
+  if ((!bolehAkses && !isAuthPage) || (bolehAkses && isAuthPage)) {
+    const target = new URL(bolehAkses ? "/" : "/auth/signin", request.url);
+    if (!bolehAkses && adaCookieSesi) target.searchParams.set("sesi", "habis");
+    const response = NextResponse.redirect(target);
+    supabaseResponse.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
+    return response;
   }
 
   return supabaseResponse;

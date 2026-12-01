@@ -1,51 +1,46 @@
 "use client";
+
 import { useState } from "react";
-import { usePagedSearch } from "@/hooks/usePagedSearch";
-import { useToast } from "@/lib/context/ToastContext";
+import { useDaftarServer } from "@/components/main/common/useDaftarServer";
+import { useStatusPeserta } from "@/components/main/common/useStatusPeserta";
+import { statusPendaftaranAction } from "@/lib/data/action/pendaftaranAction";
 import type { Pendaftaran } from "@/lib/mock/types";
-import { label, kurang } from "@/lib/mock/pendaftaranHelpers";
-import { useStore } from "@/lib/mock/useStore";
-/** State halaman pendaftaran: pencarian, form, dan konfirmasi. */
-export function usePendaftaranView() {
-  const { rows: semua, update, remove } = useStore();
-  const rows = semua.filter((r) => !r.masterOnly && r.status !== "DIPAKAI");
-  const { notify } = useToast();
+
+export function usePendaftaranView(query: string) {
+  const daftar = useDaftarServer("/pendaftaran", query);
+  const h = useStatusPeserta();
   const [edit, setEdit] = useState<Pendaftaran | "baru" | null>(null);
   const [lengkapId, setLengkapId] = useState<string | null>(null);
   const [hapusId, setHapusId] = useState<string | null>(null);
-  const { data, filtered, page, setPage, totalPages, onSearch } = usePagedSearch(rows, (r, q) =>
-    `${r.nama} ${r.nik} ${label(r)}`.toLowerCase().includes(q.toLowerCase()),
-  );
-  const tandai = (r: Pendaftaran) => {
-    const k = kurang(r);
-    if (k.length) notify("error", "Belum bisa ditandai lengkap", `Kurang: ${k.join(", ")}.`);
-    else setLengkapId(r.id);
-  };
-  const konfirmasiLengkap = () => {
-    update(lengkapId!, { status: "SIAP", catatan: "" });
-    setLengkapId(null);
-    notify("success", "Berhasil", "Peserta masuk antrean.");
-  };
+
+  const konfirmasiLengkap = () =>
+    h.mulai(async () => {
+      if (!lengkapId) return;
+      const hasil = await h.jalankan(() => statusPendaftaranAction(lengkapId, "lengkap"));
+      setLengkapId(null);
+      if (hasil.sukses) h.notify("success", "Pendaftaran siap", "Peserta masuk antrean.");
+    });
   const konfirmasiHapus = () => {
-    remove(hapusId!);
-    setHapusId(null);
-    notify("success", "Berhasil", "Pendaftaran dihapus.");
+    if (!hapusId) return;
+    h.hapusData(
+      () => statusPendaftaranAction(hapusId, "hapus"),
+      (waktu) => statusPendaftaranAction(hapusId, "pulihkan", waktu),
+      "Pendaftaran",
+      () => setHapusId(null),
+    );
   };
+
   return {
-    data,
-    filtered,
-    page,
-    setPage,
-    totalPages,
-    onSearch,
+    ...daftar,
     edit,
     setEdit,
     lengkapId,
     setLengkapId,
     hapusId,
     setHapusId,
-    tandai,
     konfirmasiLengkap,
     konfirmasiHapus,
+    sesiHabis: h.sesiHabis,
+    sibuk: h.sibuk,
   };
 }

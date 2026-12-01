@@ -1,106 +1,89 @@
 "use client";
-import { useMemo, useState } from "react";
-import { useToast } from "@/lib/context/ToastContext";
-import type { Pendaftaran } from "@/lib/mock/types";
-import { useStore } from "@/lib/mock/useStore";
-import { kosong } from "./pendaftaranStatus";
-import {
-  daftarMaster,
-  daftarPerusahaan,
-  alamatDepot,
-  alamatPusat,
-  patchPerusahaan,
-} from "./pendaftaranMaster";
-import { usePendaftaranDokumen } from "./usePendaftaranDokumen";
 
-/**
- * State form pendaftaran: data diri, perusahaan, dan penyimpanan.
- * `onClose` dipanggil setelah data tersimpan.
- */
-export function usePendaftaranForm(initial: Pendaftaran | null, onClose: () => void) {
-  const { rows, add, update } = useStore();
-  const { notify } = useToast();
+import { useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useHasilPeserta } from "@/components/main/common/useHasilPeserta";
+import { cariNikAction } from "@/lib/data/action/pesertaAction";
+import { simpanPendaftaranAction } from "@/lib/data/action/pendaftaranAction";
+import type { Pendaftaran } from "@/lib/mock/types";
+import { kosong } from "./pendaftaranStatus";
+import { useLokasiPendaftaran } from "./useLokasiPendaftaran";
+
+export function usePendaftaranForm(
+  initial: Pendaftaran | null,
+  onClose: () => void,
+  perusahaan: Pendaftaran[],
+) {
+  const h = useHasilPeserta();
+  const router = useRouter();
   const [f, setF] = useState<Pendaftaran>(initial ?? kosong);
-  const [isDepot, setIsDepot] = useState(!!f.depot);
+  const lokasi = useLokasiPendaftaran(f, setF, perusahaan);
   const [ulang, setUlang] = useState(false);
+  const [cari, setCari] = useState(false);
+  const nikAktif = useRef(f.nik);
+  const [sibuk, mulai] = useTransition();
+
   const set = <K extends keyof Pendaftaran>(k: K, v: Pendaftaran[K]) => {
+    if (k === "nik" && typeof v === "string") {
+      nikAktif.current = v;
+      setCari(false);
+      if (ulang) {
+        setF({ ...kosong, nik: v });
+        lokasi.setIsDepot(false);
+        setUlang(false);
+        return;
+      }
+    }
     setF((s) => ({ ...s, [k]: v }));
   };
-  const { pending, ganti, setGanti, pilihFile, batalkanGanti, lepasFileLama } =
-    usePendaftaranDokumen(f, set);
-  const master = useMemo(() => daftarMaster(rows), [rows]);
-  const perusahaan = useMemo(() => daftarPerusahaan(rows), [rows]);
-  const pilihPerusahaan = (value: string) => {
-    const hasil = patchPerusahaan(perusahaan, value);
-    setF((s) => ({ ...s, ...hasil.patch }));
-    setIsDepot(hasil.isDepot);
-  };
-  const q = f.nama.toLowerCase();
-  const saran =
-    !initial && !ulang && q.length >= 2
-      ? master.filter((m) => m.nama.toLowerCase().includes(q) || m.nik.includes(q)).slice(0, 5)
-      : [];
-  const nikDup = !initial && !ulang && f.nik.length === 16 && master.some((m) => m.nik === f.nik);
-  const pilih = (m: Pendaftaran) => {
-    const dok = { ...m.dok };
-    delete dok.PAKTA;
-    setF({ ...kosong, ...m, id: "", dok, status: "DRAFT", catatan: "" });
-    setIsDepot(!!m.depot);
-    setUlang(true);
-  };
-  const toggleDepot = (checked: boolean) => {
-    setIsDepot(checked);
-    setF((s) => ({
-      ...s,
-      depot: "",
-      alamatUsaha: checked ? "" : alamatPusat(perusahaan, s.perusahaan),
-    }));
-  };
-  const ubahDepot = (v: string) => {
-    setF((s) => ({ ...s, depot: v, alamatUsaha: alamatDepot(perusahaan, s.perusahaan, v) }));
-  };
-  const simpan = () => {
-    if (!/^\d{16}$/.test(f.nik)) {
-      return notify("error", "NIK tidak valid", "NIK harus 16 digit angka.");
+
+  const cariNik = async () => {
+    const nik = f.nik;
+    if (f.id || !/^\d{16}$/.test(nik)) return;
+    setCari(true);
+    try {
+      const hasil = await h.jalankan(() => cariNikAction(nik));
+      if (nikAktif.current !== nik || !hasil.sukses || !hasil.data) return;
+      const master = hasil.data;
+      setF({ ...kosong, ...master, id: "", masterOnly: false });
+      lokasi.setIsDepot(!!master.depot);
+      setUlang(true);
+    } finally {
+      if (nikAktif.current === nik) setCari(false);
     }
-    if (!f.nama || !f.tempatLahir || !f.tglLahir) {
-      return notify("error", "Data belum lengkap", "Nama, tempat dan tanggal lahir wajib diisi.");
-    }
-    if (Object.keys(pending).length) setGanti(true);
-    else final();
   };
-  const final = () => {
-    lepasFileLama();
-    const data = {
-      ...f,
-      dok: { ...f.dok, ...pending },
-      depot: isDepot ? f.depot : "",
-      alamatUsaha: f.alamatUsaha?.trim() || null,
-    };
-    if (initial) update(initial.id, data);
-    else add(data);
-    notify("success", "Berhasil", initial ? "Pendaftaran diperbarui." : "Peserta didaftarkan.");
+
+  const tutup = () => {
+    router.refresh();
     onClose();
   };
+  const simpan = () =>
+    mulai(async () => {
+      const hasil = await h.jalankan(() =>
+        simpanPendaftaranAction(f.id || null, {
+          ...f,
+          depot: lokasi.isDepot ? f.depot : "",
+        }),
+      );
+      if (!hasil.sukses) return;
+      if (f.id) {
+        h.notify("success", "Pendaftaran diperbarui", "Perubahan data pendaftaran disimpan.");
+        tutup();
+      } else {
+        set("id", hasil.data);
+        h.notify("success", "Pendaftaran disimpan", "Anda bisa mulai mengunggah dokumen.");
+      }
+    });
+
   return {
     f,
     set,
-    pending,
-    isDepot,
-    ganti,
-    setGanti,
+    cariNik,
     ulang,
-    initial,
-    saran,
-    nikDup,
-    perusahaan,
-    pilihPerusahaan,
-    pilih,
-    pilihFile,
-    batalkanGanti,
-    toggleDepot,
-    ubahDepot,
+    ...lokasi,
     simpan,
-    final,
+    tutup,
+    sibuk: sibuk || cari,
+    sesiHabis: h.sesiHabis,
   };
 }

@@ -7,16 +7,12 @@ import { EyeCloseIcon, EyeIcon } from "@/icons";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { signInAction } from "@/lib/data/action/authAction";
+import { pesanGalat } from "@/lib/data/galat";
 
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
-  const [state, action, isPending] = useActionState(
-    async (prevState: { success?: boolean; error?: string } | null, formData: FormData) => {
-      return await signInAction(formData);
-    },
-    null,
-  );
+  const [error, action, isPending] = useActionState(signInAction, null);
 
   return (
     <div className="flex flex-col flex-1 lg:w-1/2 w-full">
@@ -34,8 +30,10 @@ export default function SignInForm() {
             <div className="relative py-3 sm:py-5"></div>
             <form action={action}>
               <div className="space-y-6">
-                {state && state.success === false && (
-                  <div className="p-3 text-sm text-red-500 bg-red-50 rounded-lg">{state.error}</div>
+                {error && (
+                  <div role="alert" className="p-3 text-sm text-red-500 bg-red-50 rounded-lg">
+                    {pesanGalat[error]}
+                  </div>
                 )}
                 <div>
                   <Label>

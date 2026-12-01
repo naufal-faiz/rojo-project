@@ -1,0 +1,44 @@
+import { sesiAksi } from "@/lib/data/sesiAksi";
+import { prisma } from "@/lib/prisma";
+import { idValid } from "@/lib/data/dokumenInput";
+import { gunakanDokumen } from "@/lib/data/bacaPeserta";
+import { klienDrive } from "@/lib/data/googleDrive";
+
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  if (!(await sesiAksi("kelola_pendaftaran"))) return new Response(null, { status: 401 });
+  const { id } = await context.params;
+  if (!idValid(id)) return new Response(null, { status: 404 });
+  try {
+    const row = await prisma.dokumen.findFirst({
+      where: {
+        id,
+        deletedAt: null,
+        status: { in: ["AKTIF", "PENDING"] },
+        OR: [
+          { peserta: { deletedAt: null } },
+          { pendaftaran: { deletedAt: null, peserta: { deletedAt: null } } },
+        ],
+      },
+    });
+    if (
+      !row ||
+      !gunakanDokumen(row) ||
+      !["application/pdf", "image/png", "image/jpeg"].includes(row.mime)
+    ) {
+      return new Response(null, { status: 404 });
+    }
+    const drive = await klienDrive(request.signal);
+    const file = await drive(`/drive/v3/files/${encodeURIComponent(row.driveFileId)}?alt=media`);
+    return new Response(file.body, {
+      headers: {
+        "Content-Type": row.mime,
+        "Content-Disposition": "inline",
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; frame-ancestors 'self'",
+      },
+    });
+  } catch {
+    return new Response(null, { status: 502 });
+  }
+}

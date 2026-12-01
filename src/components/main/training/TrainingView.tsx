@@ -1,83 +1,91 @@
 "use client";
-import React from "react";
+
+import SesiHabisDialog from "@/components/auth/SesiHabisDialog";
 import ConfirmDialog from "@/components/main/common/ConfirmDialog";
 import DataTable from "@/components/main/common/DataTable";
 import PageHeader from "@/components/main/common/PageHeader";
 import { PlusIcon } from "@/icons";
-import type { Training } from "@/lib/mock/types";
+import type { BarisPelatihan, DaftarPelatihan } from "@/lib/data/pelatihanTypes";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import TrainingFormModal from "./TrainingFormModal";
 import { trainingColumns } from "./TrainingColumns";
 import { useTrainingView } from "./useTrainingView";
 
-/** Perakit halaman pelatihan: header, tabel, form, dan konfirmasi hapus. */
-export default function TrainingView() {
-  const {
-    data,
-    filtered,
-    page,
-    setPage,
-    totalPages,
-    onSearch,
-    edit,
-    hapus,
-    setHapus,
-    nama,
-    setNama,
-    ks,
-    kBaru,
-    setKBaru,
-    tambahK,
-    hapusK,
-    buka,
-    simpan,
-    coba,
-    konfirmasiHapus,
-    kelasDari,
-    tutupForm,
-  } = useTrainingView();
+export default function TrainingView({ daftar }: { daftar: DaftarPelatihan }) {
+  const view = useTrainingView();
+  const router = useRouter();
+  const [memuat, muat] = useTransition();
+
+  const ubahDaftar = (query: string, page: number) => {
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim().slice(0, 100));
+    if (page > 1) params.set("page", String(page));
+    muat(() => router.replace(`/master/training?${params}`, { scroll: false }));
+  };
+
   return (
     <>
       <PageHeader
         title="Pelatihan"
-        description="Jenis pelatihan beserta kelasnya. Anggi dan Aurel bisa menambah"
+        description="Jenis pelatihan beserta kelasnya."
         primaryAction={{
           label: "Tambah pelatihan",
-          onClick: () => buka("baru"),
+          onClick: () => view.buka("baru"),
           icon: <PlusIcon className="size-4" />,
         }}
       />
-      <DataTable<Training>
-        data={data}
-        totalItems={filtered.length}
-        totalPages={totalPages}
-        currentPage={page}
-        onPageChange={setPage}
-        onSearch={onSearch}
+      <DataTable<BarisPelatihan>
+        data={daftar.rows}
+        totalItems={daftar.totalItems}
+        totalPages={daftar.totalPages}
+        currentPage={daftar.page}
+        onPageChange={(page) => {
+          if (!memuat) ubahDaftar(daftar.query, page);
+        }}
+        onSearch={(query) => ubahDaftar(query, 1)}
+        searchValue={daftar.query}
+        isLoading={memuat}
         searchPlaceholder="Cari pelatihan atau kelas..."
-        columns={trainingColumns({ kelasDari, onEdit: buka, onHapus: coba })}
+        columns={trainingColumns({
+          kelasDari: (row) => row.kelas,
+          onEdit: view.buka,
+          onHapus: view.setHapus,
+        })}
       />
-      {edit && (
+      {view.edit && !view.konfirmasiKelas && (
         <TrainingFormModal
-          edit={edit}
-          nama={nama}
-          setNama={setNama}
-          ks={ks}
-          kBaru={kBaru}
-          setKBaru={setKBaru}
-          tambahK={tambahK}
-          hapusK={hapusK}
-          simpan={simpan}
-          onClose={tutupForm}
+          edit={view.edit}
+          nama={view.nama}
+          setNama={view.setNama}
+          ks={view.ks}
+          setKs={view.setKs}
+          kBaru={view.kBaru}
+          setKBaru={view.setKBaru}
+          simpan={view.mintaSimpan}
+          onClose={view.tutupForm}
+          sibuk={view.sibuk}
         />
       )}
       <ConfirmDialog
-        isOpen={!!hapus}
-        onClose={() => setHapus(null)}
+        isOpen={!!view.hapus}
+        onClose={() => view.setHapus(null)}
         title="Hapus pelatihan?"
-        message={`${hapus?.nama} beserta semua kelasnya dihapus dari master.`}
+        message={`${view.hapus?.nama} akan dihapus jika sudah tidak memiliki kelas aktif.`}
         confirmLabel="Ya, hapus"
-        onConfirm={konfirmasiHapus}
+        onConfirm={view.konfirmasiHapus}
+        isLoading={view.sibuk}
       />
+      <ConfirmDialog
+        isOpen={view.konfirmasiKelas}
+        onClose={() => view.setKonfirmasiKelas(false)}
+        title="Hapus kelas?"
+        message="Kelas yang dikeluarkan dari form akan dihapus saat perubahan disimpan."
+        confirmLabel="Simpan perubahan"
+        onConfirm={view.simpan}
+        isLoading={view.sibuk}
+      />
+      {view.sesiHabis && <SesiHabisDialog />}
     </>
   );
 }

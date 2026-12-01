@@ -2,7 +2,7 @@
 export type Jenis = "KTP" | "IJAZAH" | "PAS_FOTO" | "SURAT_KERJA" | "PAKTA";
 
 /** Satu berkas demo. */
-export type Dok = { nama: string; url: string; mime: string };
+export type Dok = { nama: string; url: string; mime: string; id?: string };
 
 /** Status pendaftaran: DRAFT -> SIAP -> (DIKEMBALIKAN -> SIAP) -> DIPAKAI. */
 export type Status = "DRAFT" | "SIAP" | "DIKEMBALIKAN" | "DIPAKAI";
@@ -17,12 +17,15 @@ export type Pendaftaran = {
   nama: string;
   tempatLahir: string;
   tglLahir: string;
+  jenisKelamin?: "L" | "P" | "";
+  jabatan?: string;
   hp: string;
   alamat: string;
   perusahaan: string;
   depot: string;
   alamatUsaha: string | null;
   dok: Partial<Record<Jenis, Dok>>;
+  dokPending?: Partial<Record<Jenis, Dok>>;
   status: Status;
   catatan: string;
   permohonanId?: string;
@@ -31,6 +34,7 @@ export type Pendaftaran = {
   noSertifikat?: string;
   masaBerlaku?: string;
   masterOnly?: boolean;
+  jumlahPelatihan?: number;
 };
 
 export type Permohonan = {

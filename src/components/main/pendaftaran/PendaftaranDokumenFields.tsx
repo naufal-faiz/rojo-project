@@ -1,89 +1,86 @@
 "use client";
-import React from "react";
-import type { Jenis, Dok } from "@/lib/mock/types";
+
+import Label from "@/components/form/Label";
 import { JENIS } from "@/lib/mock/constants";
-/** Kelas judul kolom dokumen. */
-const KELAS_INFO = [
-  "mb-2 rounded-lg border border-blue-light-200 bg-blue-light-50 px-2 py-1.5",
-  "text-xs font-medium text-blue-light-700 dark:border-blue-light-500/30",
-  "dark:bg-blue-light-500/15 dark:text-blue-light-300",
-].join(" ");
+import type { Jenis, Dok } from "@/lib/mock/types";
+import DokumenChips from "./DokumenChips";
+import PenggantiDokumen from "./PenggantiDokumen";
 
-/** Kelas lencana "Selalu baru" pada pakta integritas. */
-const KELAS_LENCANA = [
-  "ml-1 inline-block rounded border border-warning-200 bg-warning-50 px-1.5 py-0.5",
-  "text-xs font-medium text-warning-700 dark:border-warning-500/30",
-  "dark:bg-warning-500/15 dark:text-warning-300",
-].join(" ");
-
-/** Kelas tombol pilih/ganti dokumen. */
-const KELAS_TOMBOL = [
+const pilihClass = [
   "cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium text-gray-700",
-  "ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:text-gray-300",
-  "dark:ring-gray-700 dark:hover:bg-white/5",
+  "ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:text-gray-300 dark:ring-gray-700",
 ].join(" ");
 
-interface PendaftaranDokumenFieldsProps {
-  /** Dokumen yang sudah tersimpan */
-  dok: Partial<Record<Jenis, Dok>>;
-  /** Dokumen pengganti yang menunggu konfirmasi */
-  pending: Partial<Record<Jenis, Dok>>;
-  /** Memilih file untuk satu jenis dokumen */
-  pilihFile: (j: Jenis, file?: File) => void;
-  /** Membatalkan penggantian satu dokumen */
-  batalkanGanti: (j: Jenis) => void;
-}
-
-/** Kolom kanan form: unggah dan ganti lima dokumen pendaftaran. */
-const PendaftaranDokumenFields: React.FC<PendaftaranDokumenFieldsProps> = ({
+export default function PendaftaranDokumenFields({
   dok,
   pending,
   pilihFile,
-  batalkanGanti,
-}) => (
-  <div className="rounded-xl border border-gray-200 p-3 dark:border-white/10">
-    <p className={KELAS_INFO}>Dokumen (png, jpg, jpeg, pdf · maks 3 MB)</p>
-    <ul className="flex flex-col divide-y divide-gray-100 dark:divide-white/5">
-      {JENIS.map((j) => {
-        const p = pending[j.key];
-        const cur = p ?? dok[j.key];
-        return (
-          <li key={j.key} className="flex items-center justify-between gap-2 py-1.5">
-            <div className="min-w-0">
-              <p className="text-sm text-gray-800 dark:text-white/90">
-                {j.label}
-                {j.key === "PAKTA" && <span className={KELAS_LENCANA}>Selalu baru</span>}
-              </p>
-              <p className="truncate text-xs text-gray-500">
-                {cur ? `${p ? "Pengganti: " : ""}${cur.nama}` : "Belum ada"}
-              </p>
-              {p && (
-                <button
-                  type="button"
-                  className="text-xs text-brand-500"
-                  onClick={() => batalkanGanti(j.key)}
-                >
-                  Batalkan penggantian
-                </button>
+  konfirmasi,
+  sibuk,
+  tersimpan,
+}: {
+  dok: Partial<Record<Jenis, Dok>>;
+  pending: Partial<Record<Jenis, Dok>>;
+  pilihFile: (jenis: Jenis, file?: File) => void;
+  konfirmasi: (jenis: Jenis, terima: boolean) => void;
+  sibuk: boolean;
+  tersimpan: boolean;
+}) {
+  return (
+    <div className="rounded-xl border border-gray-200 p-3 dark:border-white/10">
+      <p className="text-xs font-medium text-gray-700 dark:text-gray-300">
+        Dokumen (PNG, JPG, JPEG, PDF · maks. 3 MB)
+      </p>
+      {!tersimpan && (
+        <p className="mt-1 text-xs text-gray-500">Simpan data untuk mulai mengunggah.</p>
+      )}
+      <ul className="mt-2 divide-y divide-gray-100 dark:divide-white/5">
+        {JENIS.map(({ key, label }) => {
+          const lama = dok[key];
+          const baru = pending[key];
+          return (
+            <li key={key} className="py-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm text-gray-800 dark:text-gray-200">
+                  {label}
+                  {key === "PAKTA" && (
+                    <span className="pl-1 text-xs text-gray-500">· Selalu baru</span>
+                  )}
+                </p>
+                {tersimpan && !baru && (
+                  <Label className={pilihClass + (sibuk ? " opacity-50" : "")}>
+                    {lama ? "Ganti" : "Pilih"}
+                    <input
+                      type="file"
+                      aria-label={`Unggah ${label}`}
+                      accept=".png,.jpg,.jpeg,.pdf"
+                      disabled={sibuk}
+                      className="sr-only"
+                      onChange={(e) => {
+                        pilihFile(key, e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </Label>
+                )}
+              </div>
+              {baru && tersimpan ? (
+                <PenggantiDokumen
+                  jenis={key}
+                  lama={lama}
+                  baru={baru}
+                  sibuk={sibuk}
+                  konfirmasi={(terima) => konfirmasi(key, terima)}
+                />
+              ) : lama ? (
+                <DokumenChips dok={{ [key]: lama }} tampil={[key]} nama={{ [key]: lama.nama }} />
+              ) : (
+                <p className="text-xs text-gray-500">Belum ada</p>
               )}
-            </div>
-            <label className={KELAS_TOMBOL}>
-              {cur ? "Ganti" : "Pilih"}
-              <input
-                type="file"
-                accept=".png,.jpg,.jpeg,.pdf"
-                className="hidden"
-                onChange={(e) => {
-                  pilihFile(j.key, e.target.files?.[0]);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-          </li>
-        );
-      })}
-    </ul>
-  </div>
-);
-
-export default PendaftaranDokumenFields;
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

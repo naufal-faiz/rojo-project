@@ -4,6 +4,7 @@ import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import SearchSelect from "@/components/form/SearchSelect";
 import DatePickerInput from "@/components/main/common/DatePickerInput";
+import JenisKelaminField from "@/components/main/common/JenisKelaminField";
 import { labelClass } from "@/components/main/common/formStyles";
 import type { Pendaftaran } from "@/lib/mock/types";
 import { label } from "@/lib/mock/pendaftaranHelpers";
@@ -63,6 +64,11 @@ const PesertaDetailFields: React.FC<PesertaDetailFieldsProps> = ({
       {T("hp", "No. HP")}
       {T("tempatLahir", "Tempat lahir *")}
       {T("tglLahir", "Tanggal lahir *", "date")}
+      <JenisKelaminField
+        value={f.jenisKelamin}
+        onChange={(jenisKelamin) => setF((s) => ({ ...s, jenisKelamin }))}
+      />
+      {T("jabatan", "Jabatan")}
       <div>
         <Label className={labelClass}>Nama perusahaan</Label>
         <SearchSelect

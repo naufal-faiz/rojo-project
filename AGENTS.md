@@ -33,6 +33,23 @@ Next.js (App Router) + TypeScript + Tailwind v4 (template TailAdmin) + Prisma + 
 - Mengganti dokumen: file baru berstatus pending; file lama TIDAK boleh dihapus sebelum pengguna mengonfirmasi, lalu dipindah ke folder arsip di Drive (bukan dihapus permanen).
 - Pratinjau dokumen lewat route server yang memeriksa sesi; jangan membuat link Drive publik.
 
+### Google Drive development dan serah terima klien
+
+- B2/M5–M6 memakai Google OAuth **External → Testing** untuk development. Tambahkan akun Drive
+  development ke **Test users**, gunakan scope `drive.file`, dan buat OAuth client **Desktop app**.
+  Pemilik menjalankan `node scripts/setup-drive.mjs auth`, lalu `folders` dan `check` dengan file
+  uji sintetis. Refresh token Testing berlaku tujuh hari. Jalankan ulang `auth` jika kedaluwarsa.
+- Saat aplikasi siap diserahkan, sebelum go-live B7/M17, ingatkan pemilik dan berikan panduan
+  langkah demi langkah. Minta klien menunjuk akun Google Workspace untuk penyimpanan dan admin
+  untuk menyiapkan project Google Cloud produksi di organisasi klien.
+- Panduan serah terima mencakup mengaktifkan Drive API, memilih Audience **Internal**, membuat
+  OAuth client **Desktop app** dengan scope `drive.file`, memperoleh token baru, dan menyiapkan
+  folder induk dan arsip privat di akun klien. Status **Publish app** hanya berlaku untuk External.
+- Pakai kredensial dan folder produksi terpisah dari development. Verifikasi kapasitas,
+  akses folder, dan alur unggah serta pratinjau dengan file uji sebelum menerima dokumen nyata.
+  Jika dokumen perlu dipindah, sepakati cakupan dan verifikasi referensi Drive sebelum mengganti
+  konfigurasi. Pemilik mengisi kredensial langsung di environment produksi.
+
 ## Cara kerja agent
 - Baca file ini dan prisma/schema.prisma sebelum mengubah apa pun.
 - Kerjakan satu fitur per tugas. Jangan refactor di luar lingkup tugas.

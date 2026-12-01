@@ -18,10 +18,12 @@ export default function DokumenChips({
   dok,
   tampil,
   nama,
+  warna = "success",
 }: {
   dok: Partial<Record<Jenis, Dok>>;
   tampil?: Jenis[];
   nama?: Partial<Record<Jenis, string>>;
+  warna?: "success" | "warning";
 }) {
   const [aktif, setAktif] = useState<Jenis | null>(null);
   const gambar = JENIS.filter((j) => dok[j.key]?.mime.startsWith("image/")).map((j) => j.key);
@@ -30,7 +32,7 @@ export default function DokumenChips({
   const buka = (j: Jenis) => {
     const x = dok[j];
     if (!x) return;
-    if (x.mime === "application/pdf") window.open(x.url, "_blank");
+    if (x.mime === "application/pdf") window.open(x.url, "_blank", "noopener,noreferrer");
     else setAktif(j);
   };
   return (
@@ -42,10 +44,11 @@ export default function DokumenChips({
               key={j.key}
               type="button"
               onClick={() => buka(j.key)}
-              title={`Lihat ${j.label}`}
+              title={nama?.[j.key] ?? `Lihat ${j.label}`}
+              className="min-w-0 max-w-full [&>span]:max-w-full"
             >
-              <Badge size="sm" color="success">
-                {nama?.[j.key] ?? kecil[j.key]}
+              <Badge size="sm" color={warna}>
+                <span className="truncate">{nama?.[j.key] ?? kecil[j.key]}</span>
               </Badge>
             </button>
           ) : (

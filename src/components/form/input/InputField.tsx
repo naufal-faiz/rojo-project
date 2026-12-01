@@ -8,6 +8,7 @@ interface InputProps {
   defaultValue?: string | number;
   value?: string | number; // Untuk controlled input
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: React.FocusEventHandler<HTMLInputElement>;
   className?: string;
   min?: string;
   max?: string;
@@ -57,6 +58,7 @@ const Input: FC<InputProps> = ({
   defaultValue,
   value,
   onChange,
+  onBlur,
   className = "",
   min,
   max,
@@ -68,7 +70,6 @@ const Input: FC<InputProps> = ({
   required = false,
   list,
 }) => {
-  // Determine input styles based on state (disabled, success, error)
   let inputClasses = baseInputClasses + " " + className;
 
   // Add styles for the different states
@@ -92,6 +93,7 @@ const Input: FC<InputProps> = ({
         defaultValue={value !== undefined ? undefined : defaultValue}
         value={value}
         onChange={onChange}
+        onBlur={onBlur}
         min={min}
         max={max}
         step={step}

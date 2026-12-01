@@ -1,0 +1,106 @@
+diff --git a/prisma/schema.prisma b/prisma/schema.prisma
+index dcf7b8c..b131d4c 100644
+--- a/prisma/schema.prisma
++++ b/prisma/schema.prisma
+@@ -1,4 +1,3 @@
+-// SKEMA BARU (draft). Ganti nama jadi schema.prisma saat siap migrasi.
+ // Dihapus dari skema lama: Pic, PerusahaanPic, PendaftaranPerusahaan, StatusTemanK3, TipePic, uploadedAt.
+ generator client {
+   provider = "prisma-client"
+@@ -81,6 +80,25 @@ enum JenisDokumen {
+   SERTIFIKAT
+ }
+ 
++enum StatusDokumen {
++  AKTIF
++  PENDING
++  ARSIP
++}
++
++enum TipeTugasUnduh {
++  PESERTA
++  PERMOHONAN
++}
++
++enum StatusTugasUnduh {
++  ANTRE
++  BERJALAN
++  SELESAI
++  GAGAL
++  DIBATALKAN
++}
++
+ model Training {
+   id        String    @id @default(uuid()) @db.Uuid
+   nama      String
+@@ -153,6 +171,7 @@ model Peserta {
+   jabatan      String?
+   cabangId     String?              @map("cabang_id") @db.Uuid // perusahaan terbaru
+   cabang       Cabang?              @relation(fields: [cabangId], references: [id], onDelete: Restrict)
++  driveFolderId String? @map("drive_folder_id")
+   dokumen      Dokumen[] // KTP, ijazah, pas foto, surat kerja (dipakai ulang)
+   pendaftaran  PesertaPelaksanaan[]
+   createdAt    DateTime             @default(now()) @map("created_at")
+@@ -163,7 +182,7 @@ model Peserta {
+   @@map("peserta")
+ }
+ 
+-// Satu tabel untuk semua file. Bucket privat; yang disimpan hanya path (UUID, tanpa NIK/nama).
++// Satu tabel untuk referensi file di Google Drive privat.
+ // KTP/IJAZAH/PAS_FOTO/SURAT_KERJA -> pesertaId. PAKTA_INTEGRITAS/SERTIFIKAT -> pendaftaranId.
+ model Dokumen {
+   id             String              @id @default(uuid()) @db.Uuid
+@@ -172,11 +191,14 @@ model Dokumen {
+   peserta        Peserta?            @relation(fields: [pesertaId], references: [id], onDelete: Restrict)
+   pendaftaranId  String?             @map("pendaftaran_id") @db.Uuid
+   pendaftaran    PesertaPelaksanaan? @relation(fields: [pendaftaranId], references: [id], onDelete: Restrict)
+-  path           String
++  driveFileId    String              @map("drive_file_id")
++  checksumMd5    String              @map("checksum_md5")
++  status         StatusDokumen       @default(AKTIF)
++  archivedAt     DateTime?           @map("archived_at")
+   namaFile       String              @map("nama_file")
+   mime           String
+   ukuran         Int
+-  // Pengganti yang belum dikonfirmasi. File lama baru dihapus dari bucket setelah konfirmasi.
++  // Pengganti yang belum dikonfirmasi. File lama diarsipkan setelah konfirmasi.
+   pending        Boolean             @default(false)
+   menggantikanId String?             @map("menggantikan_id") @db.Uuid
+   createdAt      DateTime            @default(now()) @map("created_at")
+@@ -220,11 +242,11 @@ model SesiPelaksanaan {
+   @@map("sesi_pelaksanaan")
+ }
+ 
+-// Pendaftaran peserta. pelaksanaanId kosong = masih di antrean (tidak ada tabel antrean terpisah).
++// Pendaftaran peserta. Antrean berisi pendaftaran SIAP tanpa permohonan.
+ // Satu pendaftaran hanya untuk satu permohonan; jika permohonan batal, kembali ke antrean.
+ // Tambahkan lewat SQL migration (Prisma tidak mendukung partial unique):
+ //   CREATE UNIQUE INDEX uq_antrean_aktif ON peserta_pelaksanaan (peserta_id)
+-//   WHERE pelaksanaan_id IS NULL AND deleted_at IS NULL;
++//   WHERE pelaksanaan_id IS NULL AND deleted_at IS NULL AND status_pendaftaran = 'SIAP';
+ model PesertaPelaksanaan {
+   id                      String            @id @default(uuid()) @db.Uuid
+   pesertaId               String            @map("peserta_id") @db.Uuid
+@@ -253,3 +275,22 @@ model PesertaPelaksanaan {
+   @@index([statusPendaftaran])
+   @@map("peserta_pelaksanaan")
+ }
++
++model TugasUnduh {
++  id            String            @id @default(uuid()) @db.Uuid
++  tipe          TipeTugasUnduh
++  targetId      String            @map("target_id") @db.Uuid
++  status        StatusTugasUnduh  @default(ANTRE)
++  totalFile     Int               @default(0) @map("total_file")
++  fileSelesai   Int               @default(0) @map("file_selesai")
++  totalByte     BigInt            @default(0) @map("total_byte")
++  byteSelesai   BigInt            @default(0) @map("byte_selesai")
++  tahap         String?
++  pesanGalat    String?           @map("pesan_galat")
++  pathHasil     String?           @map("path_hasil")
++  kedaluwarsaAt DateTime?         @map("kedaluwarsa_at")
++  dibuatOleh    String            @map("dibuat_oleh") @db.Uuid
++  createdAt     DateTime          @default(now()) @map("created_at")
++
++  @@map("tugas_unduh")
++}

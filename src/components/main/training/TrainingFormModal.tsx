@@ -5,28 +5,26 @@ import Button from "@/components/ui/button/Button";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import KelasFields from "./KelasFields";
-import type { Training } from "@/lib/mock/types";
+import type { BarisPelatihan, DraftKelas } from "@/lib/data/pelatihanTypes";
 interface TrainingFormModalProps {
   /** Pelatihan yang diedit; "baru" berarti menambah */
-  edit: Training | "baru";
+  edit: BarisPelatihan | "baru";
   /** Nama pelatihan pada form */
   nama: string;
   /** Mengubah nama pelatihan */
   setNama: (v: string) => void;
   /** Kelas pada form */
-  ks: string[];
+  ks: DraftKelas[];
+  setKs: (v: DraftKelas[]) => void;
   /** Isi input kelas baru */
   kBaru: string;
   /** Mengubah isi input kelas baru */
   setKBaru: (v: string) => void;
-  /** Menambah kelas */
-  tambahK: () => void;
-  /** Menghapus kelas */
-  hapusK: (k: string) => void;
   /** Menyimpan pelatihan */
   simpan: () => void;
   /** Menutup modal */
   onClose: () => void;
+  sibuk: boolean;
 }
 
 /** Cangkang modal tambah/edit pelatihan beserta kelasnya. */
@@ -35,25 +33,32 @@ const TrainingFormModal: React.FC<TrainingFormModalProps> = ({
   nama,
   setNama,
   ks,
+  setKs,
   kBaru,
   setKBaru,
-  tambahK,
-  hapusK,
   simpan,
   onClose,
+  sibuk,
 }) => (
-  <Modal isOpen onClose={onClose} className="max-w-[480px] p-5">
+  <Modal isOpen onClose={sibuk ? () => {} : onClose} className="max-w-[480px] p-5">
     <h3 className="mb-3 pr-10 text-base font-semibold text-gray-800 dark:text-white/90">
       {edit === "baru" ? "Tambah pelatihan" : "Edit pelatihan"}
     </h3>
-    <Label className="mb-1 text-xs">Nama pelatihan *</Label>
-    <Input value={nama} onChange={(e) => setNama(e.target.value)} />
-    <KelasFields ks={ks} kBaru={kBaru} setKBaru={setKBaru} tambahK={tambahK} hapusK={hapusK} />
+    <Label htmlFor="nama-pelatihan" className="mb-1 text-xs">
+      Nama pelatihan *
+    </Label>
+    <Input
+      id="nama-pelatihan"
+      value={nama}
+      onChange={(e) => setNama(e.target.value)}
+      disabled={sibuk}
+    />
+    <KelasFields ks={ks} setKs={setKs} kBaru={kBaru} setKBaru={setKBaru} sibuk={sibuk} />
     <div className="mt-4 flex justify-end gap-2">
-      <Button size="sm" variant="outline" onClick={onClose}>
+      <Button size="sm" variant="outline" onClick={onClose} disabled={sibuk}>
         Batal
       </Button>
-      <Button size="sm" onClick={simpan}>
+      <Button size="sm" onClick={simpan} disabled={sibuk}>
         Simpan
       </Button>
     </div>

@@ -3,18 +3,18 @@ import React from "react";
 import Badge from "@/components/ui/badge/Badge";
 import ActionButton from "@/components/main/common/ActionButton";
 import { Edit, TrashBinIcon } from "@/icons";
-import type { Training, KelasItem } from "@/lib/mock/types";
+import type { BarisPelatihan as Training } from "@/lib/data/pelatihanTypes";
 
 /** Definisi kolom tabel pelatihan. */
 type KolomTraining = { header: string; cell: (t: Training) => React.ReactNode };
 
 interface TrainingColumnsProps {
   /** Daftar kelas milik satu pelatihan */
-  kelasDari: (t: Training) => KelasItem[];
+  kelasDari: (t: Training) => Training["kelas"];
   /** Membuka form edit */
-  onEdit: (t: Training) => void;
+  onEdit?: (t: Training) => void;
   /** Meminta konfirmasi hapus */
-  onHapus: (t: Training) => void;
+  onHapus?: (t: Training) => void;
 }
 
 /** Kolom tabel pelatihan beserta kolom aksi. */
@@ -45,17 +45,21 @@ export const trainingColumns = ({
       </div>
     ),
   },
-  {
-    header: "Aksi",
-    cell: (t) => (
-      <div className="flex flex-wrap gap-2">
-        <ActionButton icon={<Edit />} onClick={() => onEdit(t)}>
-          Edit
-        </ActionButton>
-        <ActionButton tone="error" icon={<TrashBinIcon />} onClick={() => onHapus(t)}>
-          Hapus
-        </ActionButton>
-      </div>
-    ),
-  },
+  ...(onEdit && onHapus
+    ? [
+        {
+          header: "Aksi",
+          cell: (t: Training) => (
+            <div className="flex flex-wrap gap-2">
+              <ActionButton icon={<Edit />} onClick={() => onEdit(t)}>
+                Edit
+              </ActionButton>
+              <ActionButton tone="error" icon={<TrashBinIcon />} onClick={() => onHapus(t)}>
+                Hapus
+              </ActionButton>
+            </div>
+          ),
+        },
+      ]
+    : []),
 ];

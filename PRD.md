@@ -255,7 +255,8 @@ Urutan mengikuti ketergantungan. Satu fase selesai penuh sebelum fase berikutnya
 ## 11. Pertanyaan terbuka
 
 1. **Wajib dijawab sebelum B0 selesai:** apakah Marketing dan atasan mendapat akun, dan apakah perlu pembedaan role?
-2. **Wajib sebelum B3:** kebijakan data pribadi (KTP, ijazah): lama penyimpanan dan persetujuan peserta (lihat M8).
+2. **M8 diputuskan:** KTP dan ijazah disimpan selama 5 tahun sejak masing-masing dokumen diunggah.
+   Persetujuan peserta diberikan melalui formulir pakta integritas fisik.
 3. Apakah penghapusan permanen otomatis 30 hari setelah file dipindah ke arsip dipakai? Bila ya, harus mengikuti aturan konfirmasi dan tidak bertentangan dengan restore. Sampai dijawab, tidak ada penghapusan permanen otomatis.
 4. Spesifikasi VPS (CPU, RAM, ukuran disk) dan kapan staging tersedia.
 5. Paket penyimpanan Google yang dipakai dan siapa pemilik akun Google bersama itu.
