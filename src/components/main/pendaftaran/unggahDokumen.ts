@@ -10,7 +10,7 @@ export function unggahDokumen(
   jenis: Jenis,
   id: string,
   file: File,
-  progress: (percent: number | null) => void,
+  progress: (percent: number) => void,
 ): Promise<HasilData<DokTerunggah>> {
   return new Promise((resolve) => {
     const form = new FormData();
@@ -22,9 +22,9 @@ export function unggahDokumen(
     xhr.timeout = 95000;
     xhr.responseType = "json";
     xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable && e.total > 0) progress((e.loaded / e.total) * 100);
+      if (e.lengthComputable && e.total > 0) progress((e.loaded / e.total) * 95);
     };
-    xhr.upload.onload = () => progress(null);
+    xhr.upload.onload = () => progress(95);
     xhr.onload = () => {
       resolve(xhr.response ?? { sukses: false, kode: "UNGGAH_TERPUTUS" });
     };

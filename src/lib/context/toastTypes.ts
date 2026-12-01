@@ -15,7 +15,7 @@ export type ToastResult = {
 export type ToastProgress = {
   title: string;
   message: string;
-  percent: number | null;
+  percent: number;
   cancel: () => void;
 };
 

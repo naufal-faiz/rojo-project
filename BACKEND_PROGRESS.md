@@ -164,3 +164,6 @@ Aturan pemakaian:
 - Unggah per jenis dokumen berjalan paralel. Progres browser dan tahap Drive dibedakan.
 - Folder baru memakai `Data Peserta/<UUID>`. Folder lama dipindahkan saat unggahan berikutnya.
 - Uji Chrome dengan XHR tiruan dan uji pemindahan folder dengan Drive tiruan lulus.
+
+### 2026-12-01 — Tampilan progres unggah disesuaikan
+- Bar persentase kembali memakai rentang 0–95% hingga server mengonfirmasi hasil unggahan.
