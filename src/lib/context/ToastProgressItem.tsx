@@ -12,7 +12,7 @@ const trackClass = [
 
 export default function ToastProgressItem({ progress }: { progress: ToastProgress }) {
   const { title, message, cancel, percent } = progress;
-  const value = Math.max(0, Math.min(100, Math.round(percent)));
+  const value = percent === null ? undefined : Math.max(0, Math.min(100, Math.round(percent)));
 
   return (
     <Alert variant="info" title={title} message={message} messageClassName="truncate">
@@ -22,9 +22,14 @@ export default function ToastProgressItem({ progress }: { progress: ToastProgres
             aria-hidden="true"
             className="text-right text-xs font-semibold tabular-nums text-gray-700 dark:text-gray-200"
           >
-            {value}%
+            {value === undefined ? "Menyimpan ke Drive…" : `${value}%`}
           </span>
-          <progress className={trackClass} value={value} max={100} aria-label={title} />
+          <progress
+            className={trackClass + (value === undefined ? " motion-safe:animate-pulse" : "")}
+            value={value}
+            max={100}
+            aria-label={value === undefined ? "Menyimpan ke Drive" : title}
+          />
         </div>
         <Button
           size="sm"

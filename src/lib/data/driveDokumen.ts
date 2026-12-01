@@ -3,7 +3,7 @@ import { folderEnv, GalatDrive, type Drive } from "./googleDrive";
 
 const files = "/drive/v3/files";
 
-async function cariDrive(drive: Drive, parent: string, id: string) {
+export async function cariDrive(drive: Drive, parent: string, id: string) {
   const params = new URLSearchParams({
     q: `trashed = false and '${parent}' in parents and name = '${id}'`,
     fields: "files(id,md5Checksum,size,mimeType)",
@@ -13,25 +13,6 @@ async function cariDrive(drive: Drive, parent: string, id: string) {
   if (result.files.length > 1) throw new GalatDrive("DRIVE_TIDAK_TERSEDIA");
   return result.files[0] as
     { id: string; md5Checksum?: string; size?: string; mimeType: string } | undefined;
-}
-
-export async function folderPeserta(drive: Drive, pesertaId: string) {
-  const parent = folderEnv("GOOGLE_DRIVE_ROOT_FOLDER_ID");
-  const lama = await cariDrive(drive, parent, pesertaId);
-  const mimeType = "application/vnd.google-apps.folder";
-  if (lama && lama.mimeType !== mimeType) throw new GalatDrive("DRIVE_TIDAK_TERSEDIA");
-  if (lama) return lama.id;
-  const hasil = await drive(`${files}?fields=id`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      name: pesertaId,
-      parents: [parent],
-      mimeType,
-      description: "Dikelola Rojo Safety Admin. Jangan edit folder ini secara manual.",
-    }),
-  });
-  return (await hasil.json()).id as string;
 }
 
 export async function unggahDrive(
@@ -74,11 +55,17 @@ export async function unggahDrive(
 }
 
 export async function arsipkanDrive(drive: Drive, id: string) {
-  const tujuan = folderEnv("GOOGLE_DRIVE_ARCHIVE_FOLDER_ID");
+  await pindahDrive(drive, id, folderEnv("GOOGLE_DRIVE_ARCHIVE_FOLDER_ID"));
+}
+
+export async function pindahDrive(drive: Drive, id: string, tujuan: string, indukLama?: string) {
   const path = `${files}/${encodeURIComponent(id)}`;
   const { parents = [] } = await (await drive(`${path}?fields=parents`)).json();
   const asal = parents.filter((parent: string) => parent !== tujuan);
   if (parents.includes(tujuan) && !asal.length) return;
+  if (indukLama && (asal.length !== 1 || asal[0] !== indukLama)) {
+    throw new GalatDrive("DRIVE_TIDAK_TERSEDIA");
+  }
   const params = new URLSearchParams({ fields: "id" });
   if (!parents.includes(tujuan)) params.set("addParents", tujuan);
   if (asal.length) params.set("removeParents", asal.join(","));

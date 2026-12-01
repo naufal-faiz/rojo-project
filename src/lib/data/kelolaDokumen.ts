@@ -3,20 +3,21 @@ import type { Prisma } from "@/lib/generated/prisma/client";
 import type { Jenis, Dok } from "@/lib/mock/types";
 import type { HasilData } from "./pesertaInput";
 import { jenisDrive } from "./dokumenInput";
-import { folderPeserta, unggahDrive } from "./driveDokumen";
+import { arsipkanDrive, unggahDrive } from "./driveDokumen";
+import { folderPeserta } from "./folderPesertaDrive";
 import { klienDrive } from "./googleDrive";
 import { kunciPeserta } from "./kunciPeserta";
 
 type Tx = Prisma.TransactionClient;
 export const transaksi = { timeout: 80000, maxWait: 10000 };
 
-export async function target(tx: Tx, pendaftaranId: string, jenis: Jenis) {
+export async function target(tx: Tx, pendaftaranId: string, jenis: Jenis, kunci = true) {
   const awal = await tx.pesertaPelaksanaan.findUnique({
     where: { id: pendaftaranId },
     select: { pesertaId: true },
   });
   if (!awal) return null;
-  await kunciPeserta(tx, awal.pesertaId);
+  if (kunci) await kunciPeserta(tx, awal.pesertaId);
   const p = await tx.pesertaPelaksanaan.findFirst({
     where: {
       id: pendaftaranId,
@@ -54,27 +55,47 @@ export function hasilDok(row: {
   };
 }
 
+async function siapkanFolder(input: Unggahan, drive: Awaited<ReturnType<typeof klienDrive>>) {
+  return prisma.$transaction(async (tx) => {
+    const t = await target(tx, input.pendaftaranId, input.jenis);
+    if (!t) return null;
+    const { id, driveFolderId } = t.p.peserta;
+    const folder = await folderPeserta(tx, drive, id, driveFolderId);
+    if (!driveFolderId) {
+      await tx.peserta.update({ where: { id }, data: { driveFolderId: folder } });
+    }
+    return { folder, pemilik: input.jenis === "PAKTA" ? input.pendaftaranId : id };
+  }, transaksi);
+}
+
 export async function simpanUnggahan(input: Unggahan): Promise<HasilData<DokTerunggah>> {
+  const { id, pendaftaranId, jenis, file, bytes, signal } = input;
+  const drive = await klienDrive(signal);
+  const siap = await siapkanFolder(input, drive);
+  if (!siap) return { sukses: false, kode: "PENDAFTARAN_DIPAKAI" };
+
   return prisma.$transaction(async (tx): Promise<HasilData<DokTerunggah>> => {
-    const { id, pendaftaranId, jenis, file, bytes, signal } = input;
-    const t = await target(tx, pendaftaranId, jenis);
-    if (!t) return { sukses: false, kode: "PENDAFTARAN_DIPAKAI" };
+    await kunciPeserta(tx, `unggahan:${siap.pemilik}:${jenis}`);
+    const awal = await target(tx, pendaftaranId, jenis, false);
+    if (!awal) return { sukses: false, kode: "PENDAFTARAN_DIPAKAI" };
     const sama = await tx.dokumen.findFirst({
-      where: { ...t.where, id, status: { not: "ARSIP" } },
+      where: { ...awal.where, id, status: { not: "ARSIP" } },
     });
     if (sama) return { sukses: true, data: hasilDok(sama) };
-    const ada = await tx.dokumen.findMany({
-      where: { ...t.where, status: { in: ["AKTIF", "PENDING"] } },
+    if (await tx.dokumen.findFirst({ where: { ...awal.where, status: "PENDING" } })) {
+      return { sukses: false, kode: "DOKUMEN_MENUNGGU" };
+    }
+
+    const metadata = await unggahDrive(drive, siap.folder, id, file.type, bytes);
+    const t = await target(tx, pendaftaranId, jenis);
+    if (!t) {
+      await arsipkanDrive(drive, metadata.driveFileId);
+      return { sukses: false, kode: "PENDAFTARAN_DIPAKAI" };
+    }
+    const lama = await tx.dokumen.findFirst({
+      where: { ...t.where, status: "AKTIF" },
       orderBy: { createdAt: "desc" },
     });
-    if (ada.some((d) => d.status === "PENDING")) return { sukses: false, kode: "DOKUMEN_MENUNGGU" };
-    const lama = ada.find((d) => d.status === "AKTIF");
-    const drive = await klienDrive(signal);
-    const folder = t.p.peserta.driveFolderId ?? (await folderPeserta(drive, t.p.pesertaId));
-    if (!t.p.peserta.driveFolderId) {
-      await tx.peserta.update({ where: { id: t.p.pesertaId }, data: { driveFolderId: folder } });
-    }
-    const metadata = await unggahDrive(drive, folder, id, file.type, bytes);
     const row = await tx.dokumen.create({
       data: {
         ...t.pemilik,

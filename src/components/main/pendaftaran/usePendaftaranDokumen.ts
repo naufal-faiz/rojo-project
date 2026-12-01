@@ -4,30 +4,32 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useHasilPeserta } from "@/components/main/common/useHasilPeserta";
 import { putuskanDokumenAction } from "@/lib/data/action/dokumenAction";
 import { cekFileDokumen } from "@/lib/data/dokumenInput";
-import { pesanGalat } from "@/lib/data/galat";
 import type { Dok, Jenis, Pendaftaran } from "@/lib/mock/types";
-import { unggahDokumen } from "./unggahDokumen";
+import { hasilGagalUnggah, unggahDokumen } from "./unggahDokumen";
 
 export function usePendaftaranDokumen(
   f: Pendaftaran,
   simpanAktif: (jenis: Jenis, dok: Dok) => void,
 ) {
   const h = useHasilPeserta();
-  const request = useRef<XMLHttpRequest | null>(null);
-  const [unggah, setUnggah] = useState(false);
+  const request = useRef(new Map<Jenis, XMLHttpRequest>());
+  const [unggah, setUnggah] = useState<Jenis[]>([]);
   const [mutasi, mulai] = useTransition();
   const [ubahPending, setPending] = useState<Partial<Record<Jenis, Dok>>>({});
   const pending = { ...f.dokPending, ...ubahPending };
   const [konfirmasi, setKonfirmasi] = useState<{ jenis: Jenis; terima: boolean } | null>(null);
   const [sesiHabis, setSesiHabis] = useState(false);
 
-  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => {
+    const aktif = request.current;
+    return () => aktif.forEach((xhr) => xhr.abort());
+  }, []);
 
   const mulaiUnggah = async (jenis: Jenis, file: File, id: string) => {
-    if (request.current || !f.id) return;
+    if (request.current.has(jenis) || !f.id) return;
     const xhr = new XMLHttpRequest();
-    request.current = xhr;
-    setUnggah(true);
+    request.current.set(jenis, xhr);
+    setUnggah((s) => [...s, jenis]);
     const progress = {
       title: "Mengunggah dokumen",
       message: file.name,
@@ -38,22 +40,15 @@ export function usePendaftaranDokumen(
     const hasil = await unggahDokumen(xhr, f.id, jenis, id, file, (percent) => {
       h.updateProgress(toast, { ...progress, percent });
     });
-    request.current = null;
-    setUnggah(false);
+    request.current.delete(jenis);
+    setUnggah((s) => s.filter((item) => item !== jenis));
 
     if (!hasil.sukses) {
       if (hasil.kode === "SESI_HABIS") setSesiHabis(true);
-      h.finishProgress(toast, {
-        variant:
-          hasil.kode === "UNGGAH_DIBATALKAN" || hasil.kode === "SESI_HABIS" ? "info" : "error",
-        title: "Unggahan belum selesai",
-        message:
-          hasil.kode === "SESI_HABIS" ? "Masuk kembali untuk melanjutkan." : pesanGalat[hasil.kode],
-        action:
-          hasil.kode === "UNGGAH_TERPUTUS" || hasil.kode === "UNGGAH_DIBATALKAN"
-            ? { label: "Coba lagi", run: () => void mulaiUnggah(jenis, file, id) }
-            : undefined,
-      });
+      h.finishProgress(
+        toast,
+        hasilGagalUnggah(hasil.kode, () => void mulaiUnggah(jenis, file, id)),
+      );
       return;
     }
     if (hasil.data.pending) setPending((s) => ({ ...s, [jenis]: hasil.data.dok }));
@@ -96,7 +91,10 @@ export function usePendaftaranDokumen(
     konfirmasi,
     setKonfirmasi,
     putuskan,
-    sibuk: unggah || mutasi,
+    unggah,
+    batalkanUnggah: (jenis: Jenis) => request.current.get(jenis)?.abort(),
+    mutasi,
+    sibuk: unggah.length > 0 || mutasi,
     sesiHabis: h.sesiHabis || sesiHabis,
   };
 }

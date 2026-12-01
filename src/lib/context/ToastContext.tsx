@@ -78,13 +78,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     setItems((current) => current.filter((entry) => entry.id !== id));
   }, []);
 
+  const terlihat = [...items.filter((i) => "progress" in i), ...items.filter((i) => "result" in i)];
   return (
     <Context.Provider value={{ notify, startProgress, updateProgress, finishProgress }}>
       {children}
       {items.length > 0 &&
         createPortal(
           <div className={containerClass}>
-            {items.slice(0, 3).map((entry) => (
+            {terlihat.slice(0, 3).map((entry) => (
               <ToastItem key={entry.id} entry={entry} remove={remove} />
             ))}
           </div>,

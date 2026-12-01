@@ -30,6 +30,7 @@ Next.js (App Router) + TypeScript + Tailwind v4 (template TailAdmin) + Prisma + 
 ## Aturan file dan keamanan
 - Media disimpan di Google Drive (folder privat). RLS Supabase aktif tanpa policy anon. Akses data dan Drive hanya dari server; service role key dan kredensial Google tanpa NEXT_PUBLIC_.
 - Database hanya menyimpan referensi file (id file Drive, checksum, nama, mime, ukuran, status), bukan isinya. Nama folder/file di Drive pakai UUID, tanpa NIK/nama. Batas 3 MB; png, jpg, jpeg, pdf; validasi di browser dan diulang di server.
+- Folder peserta berada di bawah grup `Data Peserta/<UUID peserta>` dalam folder induk privat.
 - Mengganti dokumen: file baru berstatus pending; file lama TIDAK boleh dihapus sebelum pengguna mengonfirmasi, lalu dipindah ke folder arsip di Drive (bukan dihapus permanen).
 - Pratinjau dokumen lewat route server yang memeriksa sesi; jangan membuat link Drive publik.
 

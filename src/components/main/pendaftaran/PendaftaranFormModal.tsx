@@ -11,18 +11,16 @@ import { usePendaftaranForm } from "./usePendaftaranForm";
 import { usePendaftaranDokumen } from "./usePendaftaranDokumen";
 import type { Pendaftaran } from "@/lib/mock/types";
 
-export default function Form({
-  initial,
-  onClose,
-  perusahaan,
-}: {
+interface FormProps {
   initial: Pendaftaran | null;
   onClose: () => void;
   perusahaan: Pendaftaran[];
-}) {
+}
+
+export default function Form({ initial, onClose, perusahaan }: FormProps) {
   const form = usePendaftaranForm(initial, onClose, perusahaan);
   const { f, set } = form;
-  const dok = usePendaftaranDokumen(f, (jenis, file) => set("dok", { ...f.dok, [jenis]: file }));
+  const dok = usePendaftaranDokumen(f, form.simpanAktif);
   const sibuk = form.sibuk || dok.sibuk;
   const terima = dok.konfirmasi?.terima;
 
@@ -46,7 +44,10 @@ export default function Form({
           </p>
         )}
         <div className="grid grid-cols-1 gap-x-5 gap-y-2.5 lg:grid-cols-[1fr_300px]">
-          <fieldset disabled={sibuk} className="grid grid-cols-2 content-start gap-x-3 gap-y-2.5">
+          <fieldset
+            disabled={form.sibuk}
+            className="grid grid-cols-2 content-start gap-x-3 gap-y-2.5"
+          >
             <PendaftaranDataDiriFields
               f={f}
               set={set}
@@ -69,7 +70,9 @@ export default function Form({
             pending={dok.pending}
             pilihFile={dok.pilihFile}
             konfirmasi={(jenis, setuju) => dok.setKonfirmasi({ jenis, terima: setuju })}
-            sibuk={sibuk}
+            sibuk={form.sibuk || dok.mutasi}
+            unggah={dok.unggah}
+            batalkanUnggah={dok.batalkanUnggah}
             tersimpan={!!f.id}
           />
         </div>
@@ -84,7 +87,7 @@ export default function Form({
       </Modal>
       <ConfirmDialog
         isOpen={!!dok.konfirmasi}
-        isLoading={dok.sibuk}
+        isLoading={dok.mutasi}
         variant="warning"
         onClose={() => dok.setKonfirmasi(null)}
         onConfirm={dok.putuskan}

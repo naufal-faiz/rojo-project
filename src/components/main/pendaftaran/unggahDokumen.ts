@@ -1,3 +1,5 @@
+import { pesanGalat, type KodeGalat } from "@/lib/data/galat";
+import type { ToastResult } from "@/lib/context/toastTypes";
 import type { Jenis } from "@/lib/mock/types";
 import type { HasilData } from "@/lib/data/pesertaInput";
 import type { DokTerunggah } from "@/lib/data/kelolaDokumen";
@@ -8,7 +10,7 @@ export function unggahDokumen(
   jenis: Jenis,
   id: string,
   file: File,
-  progress: (percent: number) => void,
+  progress: (percent: number | null) => void,
 ): Promise<HasilData<DokTerunggah>> {
   return new Promise((resolve) => {
     const form = new FormData();
@@ -20,8 +22,9 @@ export function unggahDokumen(
     xhr.timeout = 95000;
     xhr.responseType = "json";
     xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) progress((e.loaded / e.total) * 95);
+      if (e.lengthComputable && e.total > 0) progress((e.loaded / e.total) * 100);
     };
+    xhr.upload.onload = () => progress(null);
     xhr.onload = () => {
       resolve(xhr.response ?? { sukses: false, kode: "UNGGAH_TERPUTUS" });
     };
@@ -29,4 +32,14 @@ export function unggahDokumen(
     xhr.onabort = () => resolve({ sukses: false, kode: "UNGGAH_DIBATALKAN" });
     xhr.send(form);
   });
+}
+
+export function hasilGagalUnggah(kode: KodeGalat, cobaLagi: () => void): ToastResult {
+  const bisaUlang = kode === "UNGGAH_TERPUTUS" || kode === "UNGGAH_DIBATALKAN";
+  return {
+    variant: kode === "UNGGAH_DIBATALKAN" || kode === "SESI_HABIS" ? "info" : "error",
+    title: "Unggahan belum selesai",
+    message: kode === "SESI_HABIS" ? "Masuk kembali untuk melanjutkan." : pesanGalat[kode],
+    action: bisaUlang ? { label: "Coba lagi", run: cobaLagi } : undefined,
+  };
 }

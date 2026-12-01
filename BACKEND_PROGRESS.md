@@ -17,7 +17,7 @@ Aturan pemakaian:
 | B1 | Auth dan lapisan data (termasuk toast progres) | Selesai |
 | B2 | Master Pelatihan dan Kelas, setup Drive | Selesai |
 | B3 | Pendaftaran, peserta, dokumen di Drive | Selesai |
-| B4 | Antrean dan permohonan | Sedang dikerjakan |
+| B4 | Antrean dan permohonan | Selesai |
 | B5 | Unduhan ZIP dan notifier progres | Belum |
 | B6 | Hasil, sertifikat, riwayat, dashboard | Belum |
 | B7 | Hardening dan go-live | Belum |
@@ -42,7 +42,7 @@ Aturan pemakaian:
 
 **B4**
 - [x] M9. Pemilik mengonfirmasi UAT Anggi dan Aurel lulus dari pendaftaran sampai permohonan.
-- [ ] M10. Siapkan VPS staging (spesifikasi, disk, Node.js, reverse proxy, SSL, firewall)
+- [x] M10. Pemilik mengonfirmasi alur B4 berjalan di Vercel Preview. Arsitektur worker ZIP B5 belum diputuskan.
 
 **B5**
 - [ ] M11. Uji ZIP sekitar 30 peserta nyata (waktu, akurasi progres, tutup tab, dua unduhan bersamaan)
@@ -158,3 +158,9 @@ Aturan pemakaian:
   mereproduksi peringatan pg pada adapter lama dan lulus tanpa peringatan pada adapter baru.
 - Aksi Kelola memakai warna hijau dan Batalkan tetap merah di tabel permohonan.
 - Lint, tsc, build, dan pemeriksaan ukuran ekuivalen PowerShell lulus.
+
+### 2026-12-01 — M10 lulus, penyempurnaan unggahan
+- Pemilik mengonfirmasi alur B4 berjalan di Vercel Preview.
+- Unggah per jenis dokumen berjalan paralel. Progres browser dan tahap Drive dibedakan.
+- Folder baru memakai `Data Peserta/<UUID>`. Folder lama dipindahkan saat unggahan berikutnya.
+- Uji Chrome dengan XHR tiruan dan uji pemindahan folder dengan Drive tiruan lulus.

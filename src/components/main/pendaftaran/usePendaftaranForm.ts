@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useHasilPeserta } from "@/components/main/common/useHasilPeserta";
 import { cariNikAction } from "@/lib/data/action/pesertaAction";
 import { simpanPendaftaranAction } from "@/lib/data/action/pendaftaranAction";
-import type { Pendaftaran } from "@/lib/mock/types";
+import type { Dok, Jenis, Pendaftaran } from "@/lib/mock/types";
 import { kosong } from "./pendaftaranStatus";
 import { useLokasiPendaftaran } from "./useLokasiPendaftaran";
 
@@ -57,6 +57,8 @@ export function usePendaftaranForm(
     router.refresh();
     onClose();
   };
+  const simpanAktif = (jenis: Jenis, file: Dok) =>
+    setF((s) => ({ ...s, dok: { ...s.dok, [jenis]: file } }));
   const simpan = () =>
     mulai(async () => {
       const hasil = await h.jalankan(() =>
@@ -82,6 +84,7 @@ export function usePendaftaranForm(
     ulang,
     ...lokasi,
     simpan,
+    simpanAktif,
     tutup,
     sibuk: sibuk || cari,
     sesiHabis: h.sesiHabis,
