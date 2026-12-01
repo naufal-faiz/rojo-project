@@ -42,10 +42,11 @@ Semua tugas yang tidak bisa diwakilkan agent, berurutan menurut fase. Detail fas
 
 **Fase B4 (antrean dan permohonan)**
 - M9. Uji coba alur oleh Anggi dan Aurel (UAT 1): pendaftaran, antrean, kembalikan dengan catatan, buat permohonan, batalkan permohonan.
-- M10. Siapkan VPS staging sebelum B5: spesifikasi dan disk (cukup untuk ZIP sementara), Node.js, reverse proxy, SSL, dan firewall.
+- M10. Uji alur B4 di Vercel Preview. Worker ZIP staging disiapkan terpisah di B5.
 
 **Fase B5 (job ZIP)**
-- M11. Uji ZIP dengan data nyata sekitar 30 peserta, ukur waktu, dan catat apakah progress bar terasa akurat. Uji juga menutup tab di tengah proses dan menjalankan dua unduhan bersamaan.
+- M11. Siapkan Railway Free atau Trial dan bucket R2 privat untuk staging. Uji ZIP dengan data
+  sintetis sekitar 30 peserta, ukur waktu, lalu uji tutup tab dan dua unduhan bersamaan.
 
 **Fase B6 (hasil, sertifikat, riwayat)**
 - M12. UAT 2 dengan sertifikat asli: isi hasil, nomor dan masa berlaku sertifikat, unggah scan, lalu cek Riwayat Kegiatan.
@@ -101,7 +102,9 @@ Perubahan dari PRD v0.1 yang kini resmi:
 
 ## 5. Keputusan yang sudah final
 
-- Infrastruktur hybrid: Supabase (Postgres dan Auth), Google Drive untuk media, aplikasi di VPS.
+- Infrastruktur staging: aplikasi Next.js di Vercel, Supabase (Postgres dan Auth), Google Drive
+  untuk dokumen asli, dan worker Docker di Railway Free atau Trial dengan bucket R2 privat untuk
+  ZIP sementara. Pada serah terima, worker yang sama dapat dijalankan di VPS klien.
 - ID memakai UUID. NIK adalah kunci identitas peserta.
 - Soft delete di seluruh sistem. Hapus diblokir selama masih ada turunan aktif. Restore hanya bila parent aktif.
 - Semua akses data lewat server. Tidak ada query data dari browser.
@@ -154,9 +157,12 @@ Perubahan dari PRD v0.1 yang kini resmi:
 
 ### FR-UNDUH (job ZIP dengan progress)
 - Dua jenis: ZIP per peserta (nama `NamaPeserta.zip`) dan ZIP per permohonan (nama seperti `Forklift, 2-5 Desember 2026.zip`, sekitar 30 peserta).
-- Alur: klik Unduh membuat record job dan langsung mengembalikan respons dalam hitungan milidetik. Server mengambil file dari Drive dengan concurrency terbatas (sekitar 4 sampai 6) dengan retry dan backoff, menulis ZIP ke disk VPS, dan memperbarui progres ke tabel job.
+- Alur: klik Unduh membuat record job dan langsung merespons. Worker Docker mengambil file dari
+  Drive dengan konkurensi terbatas (4–6), retry, dan backoff, lalu menyimpan ZIP sementara di R2
+  privat. Worker memperbarui progres di tabel job.
 - Progres dihitung dari byte (memakai ukuran file dari metadata Drive), bukan jumlah file. Tahap yang ditampilkan: Menyiapkan, Mengambil dari Drive (n/m), Membuat ZIP, Siap.
-- Frontend polling sekitar tiap 1 detik. Setelah Siap, tombol Unduh memakai download native browser dari VPS.
+- Frontend polling sekitar tiap 1 detik saat ada job aktif. Setelah Siap, server memeriksa izin
+  dan menerbitkan tautan R2 berumur singkat untuk download native browser.
 - Pengguna dapat membatalkan job. Menutup modal atau pindah halaman tidak menghentikan job. Progres tetap terlihat di toast progres.
 - ZIP selesai disimpan sementara dan dipakai ulang selama data dan dokumen peserta belum berubah. Kedaluwarsa dan dibersihkan otomatis oleh tugas berkala.
 - Job yang menggantung saat server restart ditandai gagal saat boot, dengan pesan jelas dan tombol coba lagi.
@@ -203,7 +209,8 @@ Dasarnya skema baru yang sudah ada di `schema.prisma` (Training, Kelas, Perusaha
 - **Integritas:** FK `onDelete: Restrict`, unique constraint di skema, operasi multi-tabel dalam transaksi.
 - **Keandalan:** retry dengan backoff pada Drive API, upload resumable untuk file besar, job aman terhadap restart server.
 - **Performa:** respons awal unduhan kurang dari 1 detik, paginasi di server, index di kolom FK, hindari N+1.
-- **Kapasitas:** disk VPS cukup untuk ZIP sementara dari beberapa unduhan bersamaan, dengan pembersihan berkala.
+- **Kapasitas:** worker memiliki ruang sementara yang cukup untuk ZIP yang sedang dibentuk.
+  ZIP di R2 kedaluwarsa dan dibersihkan berkala.
 - **Lokalisasi:** UI berbahasa Indonesia, zona waktu WIB, tanggal bertipe tanggal.
 - **Maintainability:** batas ukuran `AGENTS.md` (file 100 baris, batas keras 120, satu fungsi paling banyak 90 baris), Prettier print-width 100, tanpa svg inline baru.
 - **Operasional:** perubahan skema lewat `prisma migrate`, tidak lewat `db push` di database bersama.

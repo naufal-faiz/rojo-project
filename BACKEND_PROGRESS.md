@@ -18,7 +18,7 @@ Aturan pemakaian:
 | B2 | Master Pelatihan dan Kelas, setup Drive | Selesai |
 | B3 | Pendaftaran, peserta, dokumen di Drive | Selesai |
 | B4 | Antrean dan permohonan | Selesai |
-| B5 | Unduhan ZIP dan notifier progres | Belum |
+| B5 | Unduhan ZIP dan notifier progres | Sedang dikerjakan |
 | B6 | Hasil, sertifikat, riwayat, dashboard | Belum |
 | B7 | Hardening dan go-live | Belum |
 
@@ -42,10 +42,11 @@ Aturan pemakaian:
 
 **B4**
 - [x] M9. Pemilik mengonfirmasi UAT Anggi dan Aurel lulus dari pendaftaran sampai permohonan.
-- [x] M10. Pemilik mengonfirmasi alur B4 berjalan di Vercel Preview. Arsitektur worker ZIP B5 belum diputuskan.
+- [x] M10. Pemilik mengonfirmasi alur B4 berjalan di Vercel Preview.
 
 **B5**
-- [ ] M11. Uji ZIP sekitar 30 peserta nyata (waktu, akurasi progres, tutup tab, dua unduhan bersamaan)
+- [ ] M11. Setup Railway Free atau Trial dan R2 privat, lalu uji ZIP sekitar 30 peserta sintetis
+  (waktu, progres, tutup tab, dua unduhan bersamaan).
 
 **B6**
 - [ ] M12. UAT 2 dengan sertifikat asli (hasil, nomor, masa berlaku, scan, Riwayat Kegiatan)
@@ -167,3 +168,7 @@ Aturan pemakaian:
 
 ### 2026-12-01 — Tampilan progres unggah disesuaikan
 - Bar persentase kembali memakai rentang 0–95% hingga server mengonfirmasi hasil unggahan.
+
+### 2026-12-01 — B5 dimulai
+- Pemilik menyetujui Vercel untuk aplikasi, worker Docker di Railway Free atau Trial untuk
+  staging, dan R2 privat untuk ZIP sementara. Worker bisa dipindahkan ke VPS klien.
