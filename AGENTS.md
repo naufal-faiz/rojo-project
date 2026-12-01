@@ -45,6 +45,10 @@ Next.js (App Router) + TypeScript + Tailwind v4 (template TailAdmin) + Prisma + 
   (batas keras 120), satu fungsi ≤ 90 baris. Jika kepanjangan, pecah ke file lain menurut tanggung
   jawab; jangan memadatkan kode atau menaruh banyak pernyataan dalam satu baris.
 - Format kode dengan Prettier `--print-width 100`. Jalankan `npm run check:size` sebelum commit.
+- Setiap pembaruan yang mengubah file wajib diakhiri dengan commit setelah verifikasi yang relevan.
+  Stage hanya perubahan dalam lingkup pembaruan. Gunakan pesan commit yang menjelaskan perubahan
+  dan laporkan hash commit sebelum menutup tugas atau berpindah fase. Jika commit terhalang,
+  laporkan penyebabnya dan selesaikan commit sebelum melanjutkan ke fase berikutnya.
 
 ## Tambahan keputusan
 - Kelas ditambah inline di halaman Pelatihan (tidak ada halaman Kelas terpisah). Di skema tetap model Kelas.
