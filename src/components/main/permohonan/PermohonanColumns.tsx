@@ -59,7 +59,7 @@ export const permohonanColumns = ({
     header: "Aksi",
     cell: (p) => (
       <div className="flex flex-wrap gap-2">
-        <ActionButton icon={<Manage />} onClick={() => onKelola(p)}>
+        <ActionButton tone="success" icon={<Manage />} onClick={() => onKelola(p)}>
           Kelola
         </ActionButton>
         {p.status !== "DIBATALKAN" && (

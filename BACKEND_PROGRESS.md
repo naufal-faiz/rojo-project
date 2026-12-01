@@ -41,7 +41,7 @@ Aturan pemakaian:
 - [x] M8. KTP dan ijazah disimpan 5 tahun sejak diunggah. Persetujuan melalui pakta integritas fisik.
 
 **B4**
-- [ ] M9. UAT 1 oleh Anggi dan Aurel (pendaftaran sampai permohonan)
+- [x] M9. Pemilik mengonfirmasi UAT Anggi dan Aurel lulus dari pendaftaran sampai permohonan.
 - [ ] M10. Siapkan VPS staging (spesifikasi, disk, Node.js, reverse proxy, SSL, firewall)
 
 **B5**
@@ -151,3 +151,10 @@ Aturan pemakaian:
 - B6 perlu menetapkan pencatatan riwayat peserta pada permohonan batal. Relasi aktif B4 dilepas
   ketika pendaftaran kembali ke antrean.
 - Menunggu M9 dan M10 sebelum B5.
+
+### 2026-12-01 — M9 lulus
+- Pemilik mengonfirmasi alur M9 lulus. M10 tetap terbuka.
+- Query satu transaksi Prisma dijalankan berurutan. Uji read-only di Supabase development
+  mereproduksi peringatan pg pada adapter lama dan lulus tanpa peringatan pada adapter baru.
+- Aksi Kelola memakai warna hijau dan Batalkan tetap merah di tabel permohonan.
+- Lint, tsc, build, dan pemeriksaan ukuran ekuivalen PowerShell lulus.
