@@ -5,9 +5,9 @@ import Label from "@/components/form/Label";
 import Select from "@/components/form/Select";
 import SearchSelect from "@/components/form/SearchSelect";
 import { labelClass } from "@/components/main/common/formStyles";
-import { toOptions } from "@/components/main/common/options";
 import type { Permohonan, Training, KelasItem } from "@/lib/mock/types";
-import { PENYELENGGARA, SERTIFIKASI, SetField } from "./permohonanDefaults";
+import type { SetField } from "./permohonanDefaults";
+import KlasifikasiPermohonanFields from "./KlasifikasiPermohonanFields";
 
 interface BuatPermohonanFieldsProps {
   /** Nilai form saat ini */
@@ -30,15 +30,13 @@ const BuatPermohonanFields: React.FC<BuatPermohonanFieldsProps> = ({
   kelasList,
   ubahTraining,
 }) => {
-  const kelas = kelasList
-    .filter((k) => training.find((t) => t.id === k.trainingId)?.nama === f.training)
-    .map((k) => k.nama);
+  const kelas = kelasList.filter((k) => k.trainingId === f.training);
   return (
     <>
       <div>
         <Label className={labelClass}>Pelatihan *</Label>
         <SearchSelect
-          options={toOptions(training.map((t) => t.nama))}
+          options={training.map((t) => ({ value: t.id, label: t.nama }))}
           value={f.training}
           placeholder="Cari pelatihan"
           onChange={ubahTraining}
@@ -48,7 +46,8 @@ const BuatPermohonanFields: React.FC<BuatPermohonanFieldsProps> = ({
         <Label className={labelClass}>Kelas *</Label>
         <Select
           key={f.training}
-          options={toOptions(kelas)}
+          options={kelas.map((k) => ({ value: k.id, label: k.nama }))}
+          defaultValue={f.kelas}
           placeholder="Pilih"
           onChange={(v) => set("kelas", v)}
         />
@@ -61,41 +60,31 @@ const BuatPermohonanFields: React.FC<BuatPermohonanFieldsProps> = ({
           placeholder="Kosongkan jika tidak ada"
         />
       </div>
-      <div>
-        <Label className={labelClass}>Jenis kegiatan</Label>
-        <Select
-          options={toOptions(["Publik", "Inhouse"])}
-          defaultValue={f.jenis}
-          onChange={(v) => set("jenis", v)}
-        />
-      </div>
-      <div>
-        <Label className={labelClass}>Tipe</Label>
-        <Select
-          options={toOptions(["Offline", "Blended"])}
-          defaultValue={f.tipe}
-          onChange={(v) => set("tipe", v)}
-        />
-      </div>
-      <div>
-        <Label className={labelClass}>Sertifikasi</Label>
-        <Select
-          options={SERTIFIKASI}
-          defaultValue={f.sertifikasi}
-          onChange={(v) => set("sertifikasi", v)}
-        />
-      </div>
-      <div>
-        <Label className={labelClass}>Penyelenggara</Label>
-        <Select
-          options={PENYELENGGARA}
-          defaultValue={f.penyelenggara}
-          onChange={(v) => set("penyelenggara", v)}
-        />
-      </div>
+      <KlasifikasiPermohonanFields f={f} set={set} />
       <div className="col-span-2">
         <Label className={labelClass}>Lokasi</Label>
         <Input value={f.lokasi} onChange={(e) => set("lokasi", e.target.value)} />
+      </div>
+      <div>
+        <Label className={labelClass}>Status</Label>
+        <Select
+          options={[
+            { value: "AKTIF", label: "Aktif" },
+            { value: "DITUNDA", label: "Ditunda" },
+          ]}
+          defaultValue={f.status}
+          onChange={(v) => set("status", v === "DITUNDA" ? "DITUNDA" : "AKTIF")}
+        />
+      </div>
+      <div className="col-span-full">
+        <Label htmlFor="permohonan-catatan" className={labelClass}>
+          Catatan
+        </Label>
+        <Input
+          id="permohonan-catatan"
+          value={f.catatan}
+          onChange={(e) => set("catatan", e.target.value)}
+        />
       </div>
     </>
   );

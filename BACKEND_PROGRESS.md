@@ -17,7 +17,7 @@ Aturan pemakaian:
 | B1 | Auth dan lapisan data (termasuk toast progres) | Selesai |
 | B2 | Master Pelatihan dan Kelas, setup Drive | Selesai |
 | B3 | Pendaftaran, peserta, dokumen di Drive | Selesai |
-| B4 | Antrean dan permohonan | Belum |
+| B4 | Antrean dan permohonan | Sedang dikerjakan |
 | B5 | Unduhan ZIP dan notifier progres | Belum |
 | B6 | Hasil, sertifikat, riwayat, dashboard | Belum |
 | B7 | Hardening dan go-live | Belum |
@@ -139,3 +139,15 @@ Aturan pemakaian:
 ### 2026-12-01 — Penyempurnaan tampilan penggantian dokumen
 - File aktif dan pengganti diberi label terpisah. Tombol Batal dan Ganti file dirapikan.
 - Uji Chrome pada desktop dan ponsel, lint, tsc, build, dan pemeriksaan ukuran PowerShell lulus.
+
+### 2026-12-01 — B4 siap untuk M9
+- Antrean dan permohonan membaca Prisma dengan pencarian dan paginasi server.
+- Aurel dapat mengedit atau mengembalikan pendaftaran dengan catatan, membuat dan mengedit
+  permohonan serta sesi, memilih peserta, mengeluarkan peserta, dan membatalkan permohonan.
+- Jika peserta sudah punya pendaftaran SIAP lain, pengeluaran atau pembatalan ditolak secara
+  atomik agar indeks unik antrean tetap terpenuhi.
+- Uji integrasi di Supabase development (rollback), smoke test guard, lint, tsc, build, dan
+  pemeriksaan ukuran ekuivalen PowerShell lulus.
+- B6 perlu menetapkan pencatatan riwayat peserta pada permohonan batal. Relasi aktif B4 dilepas
+  ketika pendaftaran kembali ke antrean.
+- Menunggu M9 dan M10 sebelum B5.

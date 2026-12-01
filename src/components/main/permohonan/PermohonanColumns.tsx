@@ -2,7 +2,7 @@
 import React from "react";
 import Badge from "@/components/ui/badge/Badge";
 import ActionButton from "@/components/main/common/ActionButton";
-import { CloseLineIcon, Manage, Zip } from "@/icons";
+import { CloseLineIcon, Manage } from "@/icons";
 import type { Permohonan } from "@/lib/mock/types";
 import { formatSesi, statusJadwal } from "@/lib/mock/sesi";
 
@@ -14,8 +14,6 @@ interface PermohonanColumnsProps {
   jumlahPeserta: (id: string) => number;
   /** Membuka modal kelola */
   onKelola: (p: Permohonan) => void;
-  /** Aksi unduh ZIP */
-  onUnduh: (p: Permohonan) => void;
   /** Aksi batalkan permohonan */
   onBatal: (p: Permohonan) => void;
 }
@@ -24,7 +22,6 @@ interface PermohonanColumnsProps {
 export const permohonanColumns = ({
   jumlahPeserta,
   onKelola,
-  onUnduh,
   onBatal,
 }: PermohonanColumnsProps): KolomPermohonan[] => [
   {
@@ -64,9 +61,6 @@ export const permohonanColumns = ({
       <div className="flex flex-wrap gap-2">
         <ActionButton icon={<Manage />} onClick={() => onKelola(p)}>
           Kelola
-        </ActionButton>
-        <ActionButton tone="info" icon={<Zip />} onClick={() => onUnduh(p)}>
-          Unduh
         </ActionButton>
         {p.status !== "DIBATALKAN" && (
           <ActionButton tone="error" icon={<CloseLineIcon />} onClick={() => onBatal(p)}>

@@ -40,6 +40,11 @@ export default function Form({
         <h3 className="mb-3 pr-10 text-base font-semibold text-gray-800 dark:text-white/90">
           {f.id ? "Edit pendaftaran" : "Daftarkan peserta"}
         </h3>
+        {f.status === "DIKEMBALIKAN" && f.catatan && (
+          <p className="mb-3 text-sm text-warning-700 dark:text-warning-400">
+            Catatan pengembalian: {f.catatan}
+          </p>
+        )}
         <div className="grid grid-cols-1 gap-x-5 gap-y-2.5 lg:grid-cols-[1fr_300px]">
           <fieldset disabled={sibuk} className="grid grid-cols-2 content-start gap-x-3 gap-y-2.5">
             <PendaftaranDataDiriFields

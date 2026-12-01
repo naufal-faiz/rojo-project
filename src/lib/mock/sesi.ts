@@ -27,7 +27,7 @@ export function statusJadwal(p: Permohonan): {
   if (p.status === "DIBATALKAN") return { t: "Dibatalkan", c: "error" };
   if (p.status === "DITUNDA") return { t: "Ditunda", c: "warning" };
   const ds = [...p.sesi].sort();
-  const hari = new Date().toISOString().slice(0, 10);
+  const hari = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
   if (!ds.length) return { t: "Belum dijadwalkan", c: "light" };
   if (hari < ds[0]) return { t: "Belum mulai", c: "info" };
   return hari > ds[ds.length - 1]

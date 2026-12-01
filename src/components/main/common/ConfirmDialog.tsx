@@ -8,6 +8,7 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
   title: string;
   message: string;
+  children?: React.ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
   variant?: "danger" | "warning" | "primary";
@@ -20,6 +21,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onConfirm,
   title,
   message,
+  children,
   confirmLabel = "Ya, Lanjutkan",
   cancelLabel = "Batal",
   variant = "danger",
@@ -30,6 +32,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       <div className="flex flex-col gap-4">
         <h3 className="text-xl font-semibold text-gray-800 dark:text-white/90">{title}</h3>
         <p className="text-sm text-gray-500 dark:text-gray-400">{message}</p>
+        {children}
         <div className="flex justify-end gap-3 mt-4">
           <Button size="sm" variant="outline" onClick={onClose} disabled={isLoading}>
             {cancelLabel}

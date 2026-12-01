@@ -14,7 +14,7 @@ export type DaftarPeserta = {
 export type ParamsPeserta = { q?: string | string[]; page?: string | string[] };
 
 export async function bacaDaftarPeserta(
-  mode: "master" | "pendaftaran",
+  mode: "master" | "pendaftaran" | "SIAP" | "DIKEMBALIKAN",
   params: ParamsPeserta,
 ): Promise<DaftarPeserta> {
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
@@ -31,7 +31,9 @@ export async function bacaDaftarPeserta(
       };
       const pendaftaran = {
         deletedAt: null,
-        statusPendaftaran: { not: "DIPAKAI" as const },
+        statusPendaftaran:
+          mode === "SIAP" || mode === "DIKEMBALIKAN" ? mode : { not: "DIPAKAI" as const },
+        ...(mode === "SIAP" || mode === "DIKEMBALIKAN" ? { pelaksanaanId: null } : {}),
         peserta: { deletedAt: null },
         ...(query && {
           OR: [

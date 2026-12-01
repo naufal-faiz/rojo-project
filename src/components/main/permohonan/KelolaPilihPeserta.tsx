@@ -2,17 +2,18 @@
 import React from "react";
 import Button from "@/components/ui/button/Button";
 import { PlusIcon } from "@/icons";
-import type { Pendaftaran } from "@/lib/mock/types";
+import type { PesertaPermohonan } from "@/lib/data/bacaPesertaPermohonan";
 import { label } from "@/lib/mock/pendaftaranHelpers";
 interface KelolaPilihPesertaProps {
   /** Peserta berstatus SIAP (antrean) */
-  antrean: Pendaftaran[];
+  antrean: PesertaPermohonan["antrean"];
   /** ID peserta yang dicentang */
   pilih: string[];
   /** Menambah/menghapus peserta dari pilihan */
   toggle: (id: string, checked: boolean) => void;
   /** Menambahkan peserta terpilih ke permohonan */
   tambahkan: () => void;
+  sibuk: boolean;
 }
 
 /** Kelas daftar antrean: kotak bergaris dengan area gulir. */
@@ -27,6 +28,7 @@ const KelolaPilihPeserta: React.FC<KelolaPilihPesertaProps> = ({
   pilih,
   toggle,
   tambahkan,
+  sibuk,
 }) => (
   <div>
     <p className="mb-1 text-xs font-medium text-gray-700 dark:text-gray-300">
@@ -43,6 +45,7 @@ const KelolaPilihPeserta: React.FC<KelolaPilihPesertaProps> = ({
               type="checkbox"
               className="h-4 w-4 accent-brand-500"
               checked={pilih.includes(r.id)}
+              disabled={sibuk}
               onChange={(e) => toggle(r.id, e.target.checked)}
             />
             <span className="min-w-0">
@@ -59,7 +62,7 @@ const KelolaPilihPeserta: React.FC<KelolaPilihPesertaProps> = ({
       <Button
         size="sm"
         startIcon={<PlusIcon className="size-4" />}
-        disabled={!pilih.length}
+        disabled={sibuk || !pilih.length}
         onClick={tambahkan}
       >
         Tambahkan terpilih

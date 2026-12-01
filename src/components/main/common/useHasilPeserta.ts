@@ -5,7 +5,7 @@ import { useToast } from "@/lib/context/ToastContext";
 import { pesanGalat, type KodeGalat } from "@/lib/data/galat";
 import type { HasilData } from "@/lib/data/pesertaInput";
 
-export function useHasilPeserta() {
+export function useHasilPeserta(kodeDefault: KodeGalat = "PESERTA_GAGAL_DISIMPAN") {
   const [sesiHabis, setSesiHabis] = useState(false);
   const toast = useToast();
   const laporkan = (kode: KodeGalat) => {
@@ -15,7 +15,7 @@ export function useHasilPeserta() {
   const jalankan = async <T>(aksi: () => Promise<HasilData<T>>) => {
     const hasil = await aksi().catch((): HasilData<T> => ({
       sukses: false,
-      kode: "PESERTA_GAGAL_DISIMPAN",
+      kode: kodeDefault,
     }));
     if (!hasil.sukses) laporkan(hasil.kode);
     return hasil;

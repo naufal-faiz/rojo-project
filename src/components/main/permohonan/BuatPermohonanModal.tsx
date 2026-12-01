@@ -1,44 +1,47 @@
 "use client";
-import React from "react";
+
+import SesiHabisDialog from "@/components/auth/SesiHabisDialog";
 import { Modal } from "@/components/ui/modal";
 import Button from "@/components/ui/button/Button";
+import type { BarisPermohonan, OpsiPelatihan } from "@/lib/data/bacaPermohonan";
 import BuatPermohonanFields from "./BuatPermohonanFields";
 import SesiTanggalFields from "./SesiTanggalFields";
 import { usePermohonanForm } from "./usePermohonanForm";
 
 interface BuatProps {
-  /** Menutup modal */
+  opsi: OpsiPelatihan;
+  initial?: BarisPermohonan;
   onClose: () => void;
-  /** Dipanggil setelah permohonan tersimpan */
   onSaved?: (id: string) => void;
 }
 
-/** Cangkang modal buat permohonan. Nama ekspor dipertahankan untuk AntreanView. */
-export function Buat({ onClose, onSaved }: BuatProps) {
-  const { f, set, ubahTraining, training, kelasList, ...tanggal } = usePermohonanForm(
+export function Buat({ opsi, initial, onClose, onSaved }: BuatProps) {
+  const { f, set, ubahTraining, tanggal, simpan, sibuk, sesiHabis } = usePermohonanForm(
+    initial,
     onClose,
     onSaved,
   );
+  if (sesiHabis) return <SesiHabisDialog />;
   return (
-    <Modal isOpen onClose={onClose} className="max-w-[760px] p-5">
+    <Modal
+      isOpen
+      onClose={() => {
+        if (!sibuk) onClose();
+      }}
+      className="max-w-[760px] p-5"
+    >
       <h3 className="mb-3 pr-10 text-base font-semibold text-gray-800 dark:text-white/90">
-        Buat permohonan
+        {initial ? "Edit permohonan" : "Buat permohonan"}
       </h3>
-      <div className="grid grid-cols-3 gap-x-3 gap-y-2.5">
-        <BuatPermohonanFields
-          f={f}
-          set={set}
-          training={training}
-          kelasList={kelasList}
-          ubahTraining={ubahTraining}
-        />
+      <fieldset disabled={sibuk} className="grid grid-cols-2 gap-x-3 gap-y-2.5 sm:grid-cols-3">
+        <BuatPermohonanFields f={f} set={set} {...opsi} ubahTraining={ubahTraining} />
         <SesiTanggalFields sesi={f.sesi} {...tanggal} />
-      </div>
+      </fieldset>
       <div className="mt-4 flex justify-end gap-2">
-        <Button size="sm" variant="outline" onClick={onClose}>
+        <Button size="sm" variant="outline" disabled={sibuk} onClick={onClose}>
           Batal
         </Button>
-        <Button size="sm" onClick={tanggal.simpan}>
+        <Button size="sm" disabled={sibuk} onClick={simpan}>
           Simpan
         </Button>
       </div>

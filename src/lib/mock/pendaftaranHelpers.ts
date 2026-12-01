@@ -2,7 +2,7 @@ import { JENIS } from "./constants";
 import type { Pendaftaran } from "./types";
 
 /** Nama perusahaan tampil: "PT A - Banjar"; HQ tidak diberi label. */
-export const label = (p: Pendaftaran) =>
+export const label = (p: Pick<Pendaftaran, "perusahaan" | "depot">) =>
   p.perusahaan ? p.perusahaan + (p.depot ? ` - ${p.depot}` : "") : "-";
 
 /** Bagian yang masih kurang pada satu pendaftaran. */

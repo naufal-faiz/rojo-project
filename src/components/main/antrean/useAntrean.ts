@@ -1,61 +1,60 @@
 "use client";
-import { useState } from "react";
+
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { usePagedSearch } from "@/hooks/usePagedSearch";
-import { useToast } from "@/lib/context/ToastContext";
+import { useHasilPeserta } from "@/components/main/common/useHasilPeserta";
+import { useDaftarServer } from "@/components/main/common/useDaftarServer";
 import type { Pendaftaran } from "@/lib/mock/types";
-import { label } from "@/lib/mock/pendaftaranHelpers";
-import { useStore } from "@/lib/mock/useStore";
+import { kembalikanAntreanAction } from "@/lib/data/action/antreanAction";
+
 export type Tab = "SIAP" | "DIKEMBALIKAN";
 
-/** State halaman antrean: tab, pencarian, buat permohonan, dan pengembalian. */
-export function useAntrean() {
-  const { rows, update } = useStore();
-  const { notify } = useToast();
+export function useAntrean(tab: Tab, query: string) {
   const router = useRouter();
+  const paging = useDaftarServer("/antrean", query, { tab });
+  const h = useHasilPeserta("PERMOHONAN_GAGAL_DISIMPAN");
+  const [sibuk, mulai] = useTransition();
   const [buat, setBuat] = useState(false);
-  const [tab, setTab] = useState<Tab>("SIAP");
+  const [edit, setEdit] = useState<Pendaftaran | null>(null);
   const [target, setTarget] = useState<Pendaftaran | null>(null);
   const [catatan, setCatatan] = useState("");
-  const count = (s: Tab) => rows.filter((r) => r.status === s).length;
-  const { data, filtered, page, setPage, totalPages, onSearch } = usePagedSearch(
-    rows,
-    (r, q) =>
-      r.status === tab && `${r.nama} ${r.nik} ${label(r)}`.toLowerCase().includes(q.toLowerCase()),
-  );
-  const kirim = () => {
-    if (!catatan.trim()) {
-      return notify("error", "Catatan wajib diisi", "Tulis alasan pengembalian untuk Anggi.");
-    }
-    update(target!.id, { status: "DIKEMBALIKAN", catatan: catatan.trim() });
-    notify("success", "Berhasil", "Pendaftaran dikembalikan dengan catatan.");
+  const tutup = () => {
     setTarget(null);
     setCatatan("");
   };
-  const gantiTab = (t: Tab) => {
-    setTab(t);
-    setPage(1);
+
+  const kirim = () =>
+    mulai(async () => {
+      if (!target) return;
+      const hasil = await h.jalankan(() => kembalikanAntreanAction(target.id, catatan));
+      if (!hasil.sukses) return;
+      h.notify(
+        "success",
+        "Pendaftaran dikembalikan",
+        "Anggi dapat melihat catatan di Pendaftaran.",
+      );
+      tutup();
+    });
+  const gantiTab = (tujuan: Tab) => {
+    const params = new URLSearchParams({ tab: tujuan });
+    if (query) params.set("q", query);
+    mulai(() => router.replace(`/antrean?${params}`, { scroll: false }));
   };
-  const unduh = (r: Pendaftaran) =>
-    notify("info", "Unduh ZIP", `ZIP ${r.nama}.zip aktif setelah terhubung ke Supabase Storage.`);
   return {
-    data,
-    filtered,
-    page,
-    setPage,
-    totalPages,
-    onSearch,
+    ...paging,
+    edit,
+    setEdit,
     buat,
     setBuat,
-    tab,
-    gantiTab,
     target,
     setTarget,
     catatan,
     setCatatan,
-    count,
+    tutup,
     kirim,
-    unduh,
+    gantiTab,
     router,
+    sibuk,
+    sesiHabis: h.sesiHabis,
   };
 }

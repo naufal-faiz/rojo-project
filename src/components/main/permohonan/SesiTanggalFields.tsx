@@ -35,7 +35,7 @@ interface SesiTanggalFieldsProps {
 
 /** Blok pemilihan tanggal sesi: mode, kalender, daftar sesi terpilih. */
 const SesiTanggalFields: React.FC<SesiTanggalFieldsProps> = (p) => (
-  <div className="col-span-3">
+  <div className="col-span-full">
     <Label className={labelClass}>
       Tanggal sesi * <span className="text-gray-500">({p.sesi.length} sesi)</span>
     </Label>

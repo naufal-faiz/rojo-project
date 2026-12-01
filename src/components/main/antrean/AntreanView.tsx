@@ -1,91 +1,88 @@
 "use client";
-import React from "react";
+
+import SesiHabisDialog from "@/components/auth/SesiHabisDialog";
 import DataTable from "@/components/main/common/DataTable";
 import PageHeader from "@/components/main/common/PageHeader";
+import Form from "@/components/main/pendaftaran/PendaftaranFormModal";
 import { Buat } from "@/components/main/permohonan/BuatPermohonanModal";
 import { PlusIcon } from "@/icons";
+import type { DaftarPeserta } from "@/lib/data/daftarPeserta";
+import type { OpsiPelatihan } from "@/lib/data/bacaPermohonan";
 import type { Pendaftaran } from "@/lib/mock/types";
 import AntreanKembalikanModal from "./AntreanKembalikanModal";
 import { antreanColumns } from "./AntreanColumns";
-import { useAntrean, Tab } from "./useAntrean";
+import { useAntrean, type Tab } from "./useAntrean";
 
-/** Kelas dasar tombol tab antrean. */
-const KELAS_TAB = "border-b-2 px-3 py-2 text-sm font-medium ";
-/** Kelas tombol tab yang sedang aktif. */
-const KELAS_TAB_AKTIF = "border-brand-500 text-brand-500";
-/** Kelas tombol tab yang tidak aktif. */
-const KELAS_TAB_NONAKTIF =
-  "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400";
+const tabAktif = "border-brand-500 text-brand-500";
+const tabBiasa = "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400";
 
-/** Perakit halaman antrean: header, tab, tabel, dan dua modal. */
-export default function AntreanView() {
-  const {
-    data,
-    filtered,
-    page,
-    setPage,
-    totalPages,
-    onSearch,
-    buat,
-    setBuat,
-    tab,
-    gantiTab,
-    target,
-    setTarget,
-    catatan,
-    setCatatan,
-    count,
-    kirim,
-    unduh,
-    router,
-  } = useAntrean();
-  const tabCls = (t: Tab) => KELAS_TAB + (tab === t ? KELAS_TAB_AKTIF : KELAS_TAB_NONAKTIF);
+export default function AntreanView({
+  daftar,
+  tab,
+  jumlah,
+  perusahaan,
+  opsi,
+}: {
+  daftar: DaftarPeserta;
+  tab: Tab;
+  jumlah: Record<Tab, number>;
+  perusahaan: Pendaftaran[];
+  opsi: OpsiPelatihan;
+}) {
+  const a = useAntrean(tab, daftar.query);
   return (
     <>
       <PageHeader
         title="Antrean"
-        description="Pendaftaran yang sudah siap dan belum masuk permohonan"
+        description="Pendaftaran siap untuk dimasukkan ke permohonan."
         primaryAction={{
           label: "Buat permohonan",
-          onClick: () => setBuat(true),
+          onClick: () => a.setBuat(true),
           icon: <PlusIcon className="size-4" />,
         }}
       />
       <div className="mb-3 flex gap-1 border-b border-gray-200 dark:border-white/10">
-        {(["SIAP", "DIKEMBALIKAN"] as Tab[]).map((t) => (
-          <button key={t} className={tabCls(t)} onClick={() => gantiTab(t)}>
-            {t === "SIAP" ? "Siap" : "Dikembalikan"} ({count(t)})
+        {(["SIAP", "DIKEMBALIKAN"] as const).map((t) => (
+          <button
+            key={t}
+            className={`border-b-2 px-3 py-2 text-sm font-medium ${tab === t ? tabAktif : tabBiasa}`}
+            aria-pressed={tab === t}
+            onClick={() => a.gantiTab(t)}
+          >
+            {t === "SIAP" ? "Siap" : "Dikembalikan"} ({jumlah[t]})
           </button>
         ))}
       </div>
       <DataTable<Pendaftaran>
-        data={data}
-        totalItems={filtered.length}
-        totalPages={totalPages}
-        currentPage={page}
-        onPageChange={setPage}
-        onSearch={onSearch}
+        data={daftar.rows}
+        totalItems={daftar.totalItems}
+        totalPages={daftar.totalPages}
+        currentPage={daftar.page}
+        onPageChange={a.setPage}
+        onSearch={a.onSearch}
+        searchValue={daftar.query}
+        isLoading={a.memuat}
         searchPlaceholder="Cari nama, NIK, perusahaan..."
         emptyText={tab === "SIAP" ? "Antrean kosong." : "Tidak ada pendaftaran yang dikembalikan."}
-        columns={antreanColumns({
-          tab,
-          onUnduh: unduh,
-          onKembalikan: (r) => setTarget(r),
-        })}
+        columns={antreanColumns({ tab, onEdit: a.setEdit, onKembalikan: a.setTarget })}
       />
-      {buat && (
+      {a.buat && (
         <Buat
-          onClose={() => setBuat(false)}
-          onSaved={(id) => router.push(`/permohonan?kelola=${id}`)}
+          opsi={opsi}
+          onClose={() => a.setBuat(false)}
+          onSaved={(id) => a.router.push(`/permohonan?kelola=${id}`)}
         />
       )}
+      {a.edit && <Form initial={a.edit} perusahaan={perusahaan} onClose={() => a.setEdit(null)} />}
       <AntreanKembalikanModal
-        target={target}
-        catatan={catatan}
-        setCatatan={setCatatan}
-        kirim={kirim}
-        onClose={() => setTarget(null)}
+        target={a.target}
+        catatan={a.catatan}
+        setCatatan={a.setCatatan}
+        kirim={a.kirim}
+        onClose={a.tutup}
+        sibuk={a.sibuk}
       />
+      {a.sesiHabis && <SesiHabisDialog />}
     </>
   );
 }

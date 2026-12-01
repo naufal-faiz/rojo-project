@@ -1,62 +1,32 @@
 "use client";
-import { useState } from "react";
-import { useToast } from "@/lib/context/ToastContext";
-import type { Permohonan, Pendaftaran, Dok, Hasil } from "@/lib/mock/types";
-import { useStore } from "@/lib/mock/useStore";
-import { cekFile } from "@/lib/files/cekFile";
 
-/** State modal kelola permohonan: daftar peserta, antrean, dan aksi peserta. */
-export function useKelolaPermohonan(p: Permohonan) {
-  const { rows, update, pilihPeserta, keluarkan } = useStore();
-  const { notify } = useToast();
+import { useState, useTransition } from "react";
+import { useHasilPeserta } from "@/components/main/common/useHasilPeserta";
+import { pesertaPermohonanAction } from "@/lib/data/action/permohonanAction";
+import type { Pendaftaran } from "@/lib/mock/types";
+
+export function useKelolaPermohonan(id: string) {
+  const h = useHasilPeserta("PERMOHONAN_GAGAL_DISIMPAN");
+  const [sibuk, mulai] = useTransition();
   const [pilih, setPilih] = useState<string[]>([]);
   const [out, setOut] = useState<Pendaftaran | null>(null);
-  const [ganti, setGanti] = useState<{ id: string; dok: Dok } | null>(null);
-  const peserta = rows.filter((r) => r.permohonanId === p.id);
-  const antrean = rows.filter((r) => r.status === "SIAP");
-  const unggah = (r: Pendaftaran, f?: File) => {
-    if (!f) return;
-    const err = cekFile(f);
-    if (err) return notify("error", "File ditolak", err);
-    const dok = { nama: f.name, url: URL.createObjectURL(f), mime: f.type };
-    if (r.sertifikat) setGanti({ id: r.id, dok });
-    else {
-      update(r.id, { sertifikat: dok });
-      notify("success", "Berhasil", "Sertifikat tersimpan.");
-    }
+
+  const toggle = (idPeserta: string, checked: boolean) => {
+    setPilih((s) => (checked ? [...new Set([...s, idPeserta])] : s.filter((x) => x !== idPeserta)));
   };
-  const toggle = (id: string, checked: boolean) => {
-    setPilih((s) => (checked ? [...s, id] : s.filter((x) => x !== id)));
-  };
-  const ubahHasil = (id: string, v: string) => update(id, { hasil: v as Hasil });
-  const tambahkan = () => {
-    pilihPeserta(p.id, pilih);
-    notify("success", "Berhasil", `${pilih.length} peserta ditambahkan.`);
-    setPilih([]);
-  };
-  const konfirmasiKeluar = () => {
-    keluarkan(out!.id);
-    setOut(null);
-    notify("success", "Berhasil", "Peserta kembali ke antrean.");
-  };
-  const konfirmasiGanti = () => {
-    update(ganti!.id, { sertifikat: ganti!.dok });
-    setGanti(null);
-    notify("success", "Berhasil", "Sertifikat diganti.");
-  };
-  return {
-    peserta,
-    antrean,
-    pilih,
-    toggle,
-    tambahkan,
-    out,
-    setOut,
-    ganti,
-    setGanti,
-    unggah,
-    ubahHasil,
-    konfirmasiKeluar,
-    konfirmasiGanti,
-  };
+  const tambahkan = () =>
+    mulai(async () => {
+      const hasil = await h.jalankan(() => pesertaPermohonanAction(id, "tambah", pilih));
+      if (!hasil.sukses) return;
+      h.notify("success", "Peserta ditambahkan", `${pilih.length} peserta masuk permohonan.`);
+      setPilih([]);
+    });
+  const konfirmasiKeluar = () =>
+    mulai(async () => {
+      if (!out) return;
+      const hasil = await h.jalankan(() => pesertaPermohonanAction(id, "keluarkan", [out.id]));
+      setOut(null);
+      if (hasil.sukses) h.notify("success", "Peserta dikeluarkan", "Peserta kembali ke antrean.");
+    });
+  return { pilih, toggle, tambahkan, out, setOut, konfirmasiKeluar, sibuk, sesiHabis: h.sesiHabis };
 }

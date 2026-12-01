@@ -22,7 +22,7 @@ export type SetField = <K extends keyof Permohonan>(k: K, v: Permohonan[K]) => v
 export const SERTIFIKASI = [
   { value: "KEMNAKER", label: "Kemnaker" },
   { value: "BNSP", label: "BNSP" },
-  { value: "LAIN_LAIN", label: "Lain-lain" },
+  { value: "INTERNAL", label: "Internal" },
 ];
 
 /** Opsi penyelenggara pada form permohonan. */
@@ -30,4 +30,7 @@ export const PENYELENGGARA = [
   { value: "WINA_KARYA_MULIA", label: "PT Wina Karya Mulia" },
   { value: "DELTA_INDONESIA", label: "Delta Indonesia" },
   { value: "LIMA_PRIMA_SOLUSINDO", label: "Lima Prima Solusindo" },
+  { value: "ARTA_KARYA_AREFAA", label: "Arta Karya Arefaa" },
+  { value: "LIK", label: "LIK" },
+  { value: "ITC", label: "ITC" },
 ];

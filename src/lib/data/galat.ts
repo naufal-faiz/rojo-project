@@ -28,6 +28,16 @@ export const pesanGalat = {
   DRIVE_KUOTA_PENUH: "Kuota Google Drive penuh.",
   DRIVE_TIDAK_TERSEDIA: "Google Drive belum dapat memproses file. Coba lagi.",
   PESERTA_GAGAL_DISIMPAN: "Perubahan data peserta belum tersimpan. Coba lagi.",
+  CATATAN_KEMBALI_WAJIB: "Isi alasan pengembalian pendaftaran untuk Anggi.",
+  ANTREAN_BERUBAH: "Peserta tidak lagi tersedia di antrean. Muat ulang daftar dan coba lagi.",
+  PERMOHONAN_TIDAK_AKTIF: "Permohonan sudah dibatalkan atau tidak tersedia.",
+  KELAS_TIDAK_AKTIF: "Pilih kelas dari pelatihan yang masih aktif.",
+  SESI_TIDAK_VALID: "Pilih minimal satu tanggal sesi yang valid.",
+  PERMOHONAN_TIDAK_VALID: "Periksa pilihan jenis kegiatan, tipe, penyelenggara, dan sertifikasi.",
+  NOMOR_PERMOHONAN_DUPLIKAT: "Nomor permohonan ini sudah dipakai.",
+  ANTREAN_SUDAH_ADA:
+    "Ada peserta yang sudah memiliki pendaftaran siap lain. Selesaikan antrean itu dulu.",
+  PERMOHONAN_GAGAL_DISIMPAN: "Perubahan permohonan belum tersimpan. Coba lagi.",
 } as const;
 
 export type KodeGalat = keyof typeof pesanGalat;
