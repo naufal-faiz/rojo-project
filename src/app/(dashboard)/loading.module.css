@@ -1,0 +1,15 @@
+.gear {
+  animation: safety-step 6s steps(6, end) infinite;
+}
+
+@keyframes safety-step {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gear {
+    animation: none;
+  }
+}
