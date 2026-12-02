@@ -3,7 +3,10 @@ import type { KodeGalat } from "./galat";
 export class GalatDrive extends Error {
   readonly kode: KodeGalat;
 
-  constructor(kode: KodeGalat) {
+  constructor(
+    kode: KodeGalat,
+    readonly status?: number,
+  ) {
     super(kode);
     this.kode = kode;
   }
@@ -16,7 +19,7 @@ async function tangani(response: Response) {
   if (body?.error?.errors?.some((x: { reason?: string }) => x.reason === "storageQuotaExceeded")) {
     throw new GalatDrive("DRIVE_KUOTA_PENUH");
   }
-  throw new GalatDrive("DRIVE_TIDAK_TERSEDIA");
+  throw new GalatDrive("DRIVE_TIDAK_TERSEDIA", response.status);
 }
 
 export async function klienDrive(signal?: AbortSignal) {

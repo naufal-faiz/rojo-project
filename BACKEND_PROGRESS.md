@@ -62,7 +62,7 @@ Aturan pemakaian:
 ## Keputusan terbuka (salinan ringkas dari PRD bagian 11)
 
 - [x] Marketing dan atasan belum perlu akun. Anggi dan Aurel memakai satu role.
-- [ ] Penghapusan permanen otomatis 30 hari di arsip dipakai atau tidak
+- [x] Hapus permanen file Drive yang masih berada di arsip setelah 30 hari.
 - [ ] Spesifikasi VPS dan jadwal staging
 - [ ] Paket penyimpanan Google dan pemilik akun bersama
 - [x] Isi dashboard: antrean, permohonan berjalan, dan permohonan mendatang.
@@ -194,3 +194,11 @@ Aturan pemakaian:
 
 ### 2026-12-02 — M12 lulus, B7 dimulai
 - Pemilik mengonfirmasi penyimpanan hasil sekaligus berhasil di Vercel Preview dan M12 lulus.
+- Pemilik menyetujui pemulihan nama UUID jika checksum cocok dan unggah pengganti jika file
+  hilang atau berubah. File arsip yang sudah memenuhi syarat dihapus setelah 30 hari.
+
+### 2026-12-02 — Sinkronisasi dan arsip Drive B7
+- Master Peserta dapat memeriksa dokumen aktif, memulihkan nama, dan mengarahkan unggah ulang.
+- Script arsip hanya memproses dokumen berstatus arsip yang sudah 30 hari, masih berada di
+  folder arsip, dan tidak dipakai data aktif. Uji sinkronisasi dan pembersihan memakai Drive
+  dan database tiruan. Jadwal produksi menunggu M15 dan verifikasi folder produksi.

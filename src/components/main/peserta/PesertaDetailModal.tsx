@@ -5,6 +5,7 @@ import { Modal } from "@/components/ui/modal";
 import Button from "@/components/ui/button/Button";
 import PesertaDetailFields from "./PesertaDetailFields";
 import RiwayatPeserta from "./RiwayatPeserta";
+import SinkronDrivePeserta from "./SinkronDrivePeserta";
 import { usePesertaDetail } from "./usePesertaDetail";
 import type { Pendaftaran } from "@/lib/mock/types";
 
@@ -43,6 +44,7 @@ export default function Detail({
         </fieldset>
         <RiwayatPeserta id={m?.id} />
       </div>
+      {m && <SinkronDrivePeserta id={m.id} />}
       <div className="mt-4 flex justify-end gap-2">
         <Button size="sm" variant="outline" disabled={f.sibuk} onClick={onClose}>
           Batal

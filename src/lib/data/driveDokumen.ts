@@ -54,13 +54,30 @@ export async function unggahDrive(
   return { driveFileId: file.id, checksumMd5: checksum };
 }
 
-export async function arsipkanDrive(drive: Drive, id: string) {
-  await pindahDrive(drive, id, folderEnv("GOOGLE_DRIVE_ARCHIVE_FOLDER_ID"));
+export async function arsipkanDrive(drive: Drive, id: string, abaikanHilang = false) {
+  await pindahDrive(
+    drive,
+    id,
+    folderEnv("GOOGLE_DRIVE_ARCHIVE_FOLDER_ID"),
+    undefined,
+    abaikanHilang,
+  );
 }
 
-export async function pindahDrive(drive: Drive, id: string, tujuan: string, indukLama?: string) {
+export async function pindahDrive(
+  drive: Drive,
+  id: string,
+  tujuan: string,
+  indukLama?: string,
+  abaikanHilang = false,
+) {
   const path = `${files}/${encodeURIComponent(id)}`;
-  const { parents = [] } = await (await drive(`${path}?fields=parents`)).json();
+  const cek = await drive(`${path}?fields=parents`).catch((error: unknown) => {
+    if (abaikanHilang && error instanceof GalatDrive && error.status === 404) return null;
+    throw error;
+  });
+  if (!cek) return;
+  const { parents = [] } = await cek.json();
   const asal = parents.filter((parent: string) => parent !== tujuan);
   if (parents.includes(tujuan) && !asal.length) return;
   if (indukLama && (asal.length !== 1 || asal[0] !== indukLama)) {

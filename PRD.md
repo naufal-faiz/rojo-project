@@ -183,7 +183,9 @@ Perubahan dari PRD v0.1 yang kini resmi:
   Permohonan dibatalkan ditampilkan sebagai ringkasan.
 
 ### FR-SINKRON-DRIVE
-- Semua orang berbagi satu akun Google, sehingga file bisa diubah manual di Drive. Sistem menyediakan pengecekan sinkron (file hilang, nama atau checksum berbeda) per peserta dan menampilkan badge "Drive tidak sinkron" dengan aksi memperbaiki.
+- Cek per peserta mendeteksi file hilang atau tidak dapat diakses, nama berbeda, dan checksum berbeda.
+- Aksi perbaikan mengembalikan nama UUID jika checksum masih cocok. Untuk file hilang atau isi yang
+  berubah, operator mengunggah pengganti melalui alur dokumen yang berlaku.
 
 ### FR-DASHBOARD
 - Halaman `/` menampilkan tiga angka dari database: jumlah antrean, permohonan sedang berjalan,
@@ -266,7 +268,8 @@ Urutan mengikuti ketergantungan. Satu fase selesai penuh sebelum fase berikutnya
 1. **Wajib dijawab sebelum B0 selesai:** apakah Marketing dan atasan mendapat akun, dan apakah perlu pembedaan role?
 2. **M8 diputuskan:** KTP dan ijazah disimpan selama 5 tahun sejak masing-masing dokumen diunggah.
    Persetujuan peserta diberikan melalui formulir pakta integritas fisik.
-3. Apakah penghapusan permanen otomatis 30 hari setelah file dipindah ke arsip dipakai? Bila ya, harus mengikuti aturan konfirmasi dan tidak bertentangan dengan restore. Sampai dijawab, tidak ada penghapusan permanen otomatis.
+3. **B7 diputuskan:** file dengan status arsip di aplikasi dihapus permanen dari Drive setelah 30
+   hari sejak tercatat di arsip, selama masih berada di folder arsip dan tidak dipakai data aktif.
 4. Spesifikasi VPS (CPU, RAM, ukuran disk) dan kapan staging tersedia.
 5. Paket penyimpanan Google yang dipakai dan siapa pemilik akun Google bersama itu.
 6. Nasib fase pembersihan akhir S5 (M18).

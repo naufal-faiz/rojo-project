@@ -25,7 +25,7 @@ export async function putuskanUnggahan(
         })
       : baru;
     if (!arsip) return { sukses: false, kode: "DATA_BERUBAH" };
-    await arsipkanDrive(await klienDrive(), arsip.driveFileId);
+    await arsipkanDrive(await klienDrive(), arsip.driveFileId, true);
     await tx.dokumen.update({
       where: { id: arsip.id },
       data: {
