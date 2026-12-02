@@ -15,9 +15,11 @@ export function useToastUnduhan(
   ulang: (target: TargetZip) => void,
 ) {
   const ids = useRef(new Map<string, number>());
+  const unduhanDiminta = useRef(new Set<string>());
   const { startProgress, updateProgress, finishProgress, notify } = useToast();
   return useCallback(
     (t: TugasZip, baru = false) => {
+      if (baru) unduhanDiminta.current.add(t.id);
       const idToast = ids.current.get(t.id);
       const title = jenisUnduhan(t);
       if (tugasAktif(t)) {
@@ -35,6 +37,7 @@ export function useToastUnduhan(
       }
       if (idToast === undefined && !baru) return;
       const selesai = t.status === "SELESAI";
+      const otomatis = unduhanDiminta.current.delete(t.id) && selesai;
       const dibatalkan = t.status === "DIBATALKAN";
       const result = {
         variant: selesai
@@ -44,21 +47,20 @@ export function useToastUnduhan(
             : ("error" as const),
         title,
         message: selesai
-          ? "ZIP siap diunduh."
+          ? otomatis
+            ? "ZIP siap. Unduhan dimulai otomatis."
+            : "ZIP siap. Buka ikon lonceng untuk mengunduh."
           : dibatalkan
             ? "Unduhan dibatalkan."
             : pesanGalat[t.kode ?? "ZIP_GAGAL"],
-        action: selesai
-          ? { label: "Unduh", run: () => unduh(t.id) }
-          : dibatalkan
-            ? undefined
-            : { label: "Coba lagi", run: () => ulang(t) },
+        action: selesai || dibatalkan ? undefined : { label: "Coba lagi", run: () => ulang(t) },
       };
       if (idToast === undefined) notify(result.variant, title, result.message, result.action);
       else {
         finishProgress(idToast, result);
         ids.current.delete(t.id);
       }
+      if (otomatis) unduh(t.id);
     },
     [startProgress, updateProgress, finishProgress, notify, batal, unduh, ulang],
   );
