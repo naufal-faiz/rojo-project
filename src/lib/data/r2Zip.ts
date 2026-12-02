@@ -8,6 +8,34 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 
+function laporGalatR2(operasi: "unggah" | "hapus", error: unknown) {
+  const kodeDikenal = [
+    "AccessDenied",
+    "InvalidAccessKeyId",
+    "SignatureDoesNotMatch",
+    "NoSuchBucket",
+    "InvalidRequest",
+    "AuthorizationHeaderMalformed",
+    "PermanentRedirect",
+    "NotImplemented",
+    "ECONNRESET",
+    "ETIMEDOUT",
+    "ENOTFOUND",
+    "EAI_AGAIN",
+    "TimeoutError",
+    "AbortError",
+  ];
+  const respons = error as {
+    name?: string;
+    code?: string;
+    $metadata?: { httpStatusCode?: number };
+  };
+  const kode = [respons?.code, respons?.name].find((v) => v && kodeDikenal.includes(v));
+  const status = respons?.$metadata?.httpStatusCode;
+  const http = typeof status === "number" && status >= 100 && status <= 599 ? status : "-";
+  console.warn(`R2 ${operasi} ZIP gagal (HTTP ${http}, kode ${kode ?? "tidak diketahui"}).`);
+}
+
 export function r2Zip() {
   const { R2_ACCOUNT_ID, R2_ZIP_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = process.env;
   if (
@@ -60,6 +88,9 @@ export async function unggahZip(Key: string, alamat: string, nama: string, signa
       }),
       { abortSignal: signal },
     );
+  } catch (error) {
+    if (!signal.aborted) laporGalatR2("unggah", error);
+    throw Error("ZIP_R2_GAGAL");
   } finally {
     Body.destroy();
     client.destroy();
@@ -72,6 +103,9 @@ export async function hapusZip(Key: string) {
     await client.send(new DeleteObjectCommand({ Bucket, Key }), {
       abortSignal: AbortSignal.timeout(15000),
     });
+  } catch (error) {
+    laporGalatR2("hapus", error);
+    throw error;
   } finally {
     client.destroy();
   }

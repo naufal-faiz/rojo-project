@@ -94,7 +94,8 @@ export async function prosesZip(job: TugasUnduh, tutup: AbortSignal) {
       ? "ZIP_TERPUTUS"
       : error instanceof GalatDrive
         ? error.kode
-        : error instanceof Error && error.message === "ZIP_DOKUMEN_BERUBAH"
+        : error instanceof Error &&
+            (error.message === "ZIP_DOKUMEN_BERUBAH" || error.message === "ZIP_R2_GAGAL")
           ? error.message
           : "ZIP_GAGAL";
     await prisma.tugasUnduh.updateMany({
