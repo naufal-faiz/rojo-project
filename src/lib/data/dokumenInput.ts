@@ -7,7 +7,10 @@ export const jenisDrive = {
   PAS_FOTO: "PAS_FOTO",
   SURAT_KERJA: "SURAT_KERJA",
   PAKTA: "PAKTA_INTEGRITAS",
-} as const satisfies Record<Jenis, string>;
+  SERTIFIKAT: "SERTIFIKAT",
+} as const satisfies Record<Jenis | "SERTIFIKAT", string>;
+
+export type JenisUnggahan = keyof typeof jenisDrive;
 
 export function cekFileDokumen(file: { name: string; size: number; type: string }) {
   if (file.size > batasDokumen) return "FILE_TERLALU_BESAR" as const;

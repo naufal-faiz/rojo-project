@@ -1,39 +1,46 @@
 "use client";
-import React from "react";
-import { Modal } from "@/components/ui/modal";
-import RiwayatPesertaTable from "./RiwayatPesertaTable";
-import type { Permohonan, Pendaftaran } from "@/lib/mock/types";
-import { formatSesi } from "@/lib/mock/sesi";
-interface RiwayatDetailModalProps {
-  /** Permohonan yang dibuka */
-  p: Permohonan;
-  /** Peserta pada permohonan tersebut */
-  peserta: Pendaftaran[];
-  /** Mengubah satu field peserta */
-  update: (id: string, patch: Partial<Pendaftaran>) => void;
-  /** Mengunggah/ganti scan sertifikat peserta */
-  unggah: (r: Pendaftaran, f?: File) => void;
-  /** Menutup modal */
-  onClose: () => void;
-}
 
-/** Cangkang modal detail kegiatan: hasil peserta dan scan sertifikat. */
-const RiwayatDetailModal: React.FC<RiwayatDetailModalProps> = ({
+import { Modal } from "@/components/ui/modal";
+import type { PesertaRiwayat } from "@/lib/data/bacaRiwayat";
+import type { Permohonan } from "@/lib/mock/types";
+import { formatSesi } from "@/lib/mock/sesi";
+import RiwayatPesertaTable from "./RiwayatPesertaTable";
+
+export default function RiwayatDetailModal({
   p,
   peserta,
-  update,
-  unggah,
+  simpan,
+  sibuk,
   onClose,
-}) => (
-  <Modal isOpen onClose={onClose} className="max-w-[940px] p-5">
-    <h3 className="pr-10 text-base font-semibold text-gray-800 dark:text-white/90">
-      {p.training} · {p.kelas}
-    </h3>
-    <p className="mb-3 text-xs text-gray-500">
-      {formatSesi(p.sesi)} · {p.lokasi || "-"}
-    </p>
-    <RiwayatPesertaTable peserta={peserta} update={update} unggah={unggah} />
-  </Modal>
-);
-
-export default RiwayatDetailModal;
+}: {
+  p: Permohonan;
+  peserta: PesertaRiwayat[];
+  simpan: (id: string, form: FormData) => void;
+  sibuk: string | null;
+  onClose: () => void;
+}) {
+  return (
+    <Modal isOpen onClose={onClose} className="max-w-[940px] p-5">
+      <h3 className="pr-10 text-base font-semibold text-gray-800 dark:text-white/90">
+        {p.training} · {p.kelas}
+      </h3>
+      <p className="mb-3 text-xs text-gray-500">
+        {formatSesi(p.sesi)} · {p.lokasi || "-"}
+      </p>
+      {p.status === "DIBATALKAN" ? (
+        <div className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
+          <p>Permohonan dibatalkan.</p>
+          {p.no && <p>Nomor permohonan {p.no}</p>}
+          {p.catatan && <p>{p.catatan}</p>}
+        </div>
+      ) : (
+        <RiwayatPesertaTable
+          peserta={peserta}
+          skp={p.sertifikasi === "KEMNAKER"}
+          simpan={simpan}
+          sibuk={sibuk}
+        />
+      )}
+    </Modal>
+  );
+}

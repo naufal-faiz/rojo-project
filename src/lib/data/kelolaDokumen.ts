@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/lib/generated/prisma/client";
-import type { Jenis, Dok } from "@/lib/mock/types";
+import type { Dok } from "@/lib/mock/types";
 import type { HasilData } from "./pesertaInput";
-import { jenisDrive } from "./dokumenInput";
+import { jenisDrive, type JenisUnggahan } from "./dokumenInput";
+import { permohonanSelesai } from "./filterJadwal";
 import { arsipkanDrive, unggahDrive } from "./driveDokumen";
 import { folderPeserta } from "./folderPesertaDrive";
 import { klienDrive } from "./googleDrive";
@@ -11,7 +12,7 @@ import { kunciPeserta } from "./kunciPeserta";
 type Tx = Prisma.TransactionClient;
 export const transaksi = { timeout: 80000, maxWait: 10000 };
 
-export async function target(tx: Tx, pendaftaranId: string, jenis: Jenis, kunci = true) {
+export async function target(tx: Tx, pendaftaranId: string, jenis: JenisUnggahan, kunci = true) {
   const awal = await tx.pesertaPelaksanaan.findUnique({
     where: { id: pendaftaranId },
     select: { pesertaId: true },
@@ -22,14 +23,16 @@ export async function target(tx: Tx, pendaftaranId: string, jenis: Jenis, kunci 
     where: {
       id: pendaftaranId,
       deletedAt: null,
-      pelaksanaanId: null,
-      statusPendaftaran: { not: "DIPAKAI" },
+      ...(jenis === "SERTIFIKAT"
+        ? { statusPendaftaran: "DIPAKAI", pelaksanaan: permohonanSelesai() }
+        : { pelaksanaanId: null, statusPendaftaran: { not: "DIPAKAI" } }),
       peserta: { deletedAt: null },
     },
     include: { peserta: true },
   });
   if (!p) return null;
-  const pemilik = jenis === "PAKTA" ? { pendaftaranId } : { pesertaId: p.pesertaId };
+  const pemilik =
+    jenis === "PAKTA" || jenis === "SERTIFIKAT" ? { pendaftaranId } : { pesertaId: p.pesertaId };
   return { p, pemilik, where: { ...pemilik, jenis: jenisDrive[jenis], deletedAt: null } };
 }
 
@@ -37,7 +40,7 @@ export type DokTerunggah = { dok: Dok; pending: boolean };
 type Unggahan = {
   id: string;
   pendaftaranId: string;
-  jenis: Jenis;
+  jenis: JenisUnggahan;
   file: File;
   bytes: ArrayBuffer;
   signal: AbortSignal;
@@ -64,7 +67,7 @@ async function siapkanFolder(input: Unggahan, drive: Awaited<ReturnType<typeof k
     if (!driveFolderId) {
       await tx.peserta.update({ where: { id }, data: { driveFolderId: folder } });
     }
-    return { folder, pemilik: input.jenis === "PAKTA" ? input.pendaftaranId : id };
+    return { folder, pemilik: t.pemilik.pendaftaranId ?? id };
   }, transaksi);
 }
 

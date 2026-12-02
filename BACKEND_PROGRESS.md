@@ -65,7 +65,7 @@ Aturan pemakaian:
 - [ ] Penghapusan permanen otomatis 30 hari di arsip dipakai atau tidak
 - [ ] Spesifikasi VPS dan jadwal staging
 - [ ] Paket penyimpanan Google dan pemilik akun bersama
-- [ ] Isi pasti dashboard (diputuskan di B6)
+- [x] Isi dashboard: antrean, permohonan berjalan, dan permohonan mendatang.
 
 ## Log
 
@@ -182,3 +182,12 @@ Aturan pemakaian:
 
 ### 2026-12-02 — M11 lulus, B6 dimulai
 - Pemilik mengonfirmasi M11 lulus dan unduhan ZIP dimulai otomatis di Vercel Preview.
+- Pemilik memilih tiga angka untuk dashboard dan ringkasan untuk permohonan batal.
+
+### 2026-12-02 — Implementasi B6 siap untuk M12
+- Dashboard membaca angka antrean, permohonan berjalan, dan permohonan mendatang dari Supabase.
+- Riwayat menampilkan permohonan selesai dan ringkasan yang batal. Hasil dan detail sertifikat
+  dapat disimpan terpisah. Scan disimpan di Drive privat dan penggantian memakai konfirmasi arsip.
+- Uji database development dengan rollback mencakup filter riwayat dan hasil opsional. Uji
+  unggah, pembatalan, dan penggantian scan memakai Drive tiruan.
+- Pemilik menjalankan M12 untuk memverifikasi alur browser dan Drive sebelum B7.

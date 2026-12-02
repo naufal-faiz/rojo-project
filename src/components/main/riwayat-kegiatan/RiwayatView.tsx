@@ -1,69 +1,58 @@
 "use client";
-import React from "react";
-import ConfirmDialog from "@/components/main/common/ConfirmDialog";
+
 import DataTable from "@/components/main/common/DataTable";
 import PageHeader from "@/components/main/common/PageHeader";
+import SesiHabisDialog from "@/components/auth/SesiHabisDialog";
+import type { DaftarPermohonan } from "@/lib/data/bacaPermohonan";
+import type { PesertaRiwayat } from "@/lib/data/bacaRiwayat";
 import type { Permohonan } from "@/lib/mock/types";
 import RiwayatDetailModal from "./RiwayatDetailModal";
 import { riwayatColumns } from "./RiwayatColumns";
 import { useRiwayat } from "./useRiwayat";
 
-/** Perakit halaman riwayat kegiatan: header, tabel, detail, dan konfirmasi ganti. */
-export default function RiwayatView() {
-  const {
-    riwayat,
-    dari,
-    p,
-    setAktif,
-    ganti,
-    setGanti,
-    unggah,
-    update,
-    onSearch,
-    konfirmasiGanti,
-    jumlahPeserta,
-    jumlahLulus,
-    jumlahScan,
-  } = useRiwayat();
+export default function RiwayatView({
+  daftar,
+  peserta,
+}: {
+  daftar: DaftarPermohonan;
+  peserta: PesertaRiwayat[];
+}) {
+  const h = useRiwayat(daftar);
+  const dari = (id: string) => peserta.filter((r) => r.pelaksanaanId === id);
+  const lulus = (id: string) => dari(id).filter((r) => r.hasil === "LULUS");
+  const p = daftar.aktif;
+
   return (
     <>
       <PageHeader
         title="Riwayat Kegiatan"
-        description="Permohonan yang sudah selesai atau dibatalkan, beserta hasil dan sertifikat peserta"
+        description="Hasil dan sertifikat kegiatan selesai serta ringkasan kegiatan batal"
       />
       <DataTable<Permohonan>
-        data={riwayat}
-        totalItems={riwayat.length}
-        totalPages={1}
-        currentPage={1}
-        onPageChange={() => {}}
-        onSearch={onSearch}
+        data={daftar.rows}
+        totalItems={daftar.totalItems}
+        totalPages={daftar.totalPages}
+        currentPage={daftar.page}
+        onPageChange={h.setPage}
+        onSearch={h.onSearch}
         searchPlaceholder="Cari pelatihan, kelas, nomor..."
         columns={riwayatColumns({
-          jumlahPeserta,
-          jumlahLulus,
-          jumlahScan,
-          onDetail: (x) => setAktif(x.id),
+          jumlahPeserta: (id) => dari(id).length,
+          jumlahLulus: (id) => lulus(id).length,
+          jumlahScan: (id) => dari(id).filter((r) => r.scan).length,
+          onDetail: (x) => h.setAktif(x.id),
         })}
       />
       {p && (
         <RiwayatDetailModal
           p={p}
           peserta={dari(p.id)}
-          update={update}
-          unggah={unggah}
-          onClose={() => setAktif(null)}
+          simpan={h.simpan}
+          sibuk={h.sibuk}
+          onClose={() => h.setAktif()}
         />
       )}
-      <ConfirmDialog
-        isOpen={!!ganti}
-        onClose={() => setGanti(null)}
-        variant="warning"
-        title="Ganti sertifikat?"
-        message="Scan sertifikat lama akan dihapus dan digantikan file baru."
-        confirmLabel="Ya, ganti"
-        onConfirm={konfirmasiGanti}
-      />
+      {h.sesiHabis && <SesiHabisDialog />}
     </>
   );
 }

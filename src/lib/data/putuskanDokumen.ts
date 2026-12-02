@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { Jenis } from "@/lib/mock/types";
+import type { JenisUnggahan } from "./dokumenInput";
 import type { HasilData } from "./pesertaInput";
 import { arsipkanDrive } from "./driveDokumen";
 import { klienDrive } from "./googleDrive";
@@ -7,7 +7,7 @@ import { hasilDok, target, transaksi, type DokTerunggah } from "./kelolaDokumen"
 
 export async function putuskanUnggahan(
   pendaftaranId: string,
-  jenis: Jenis,
+  jenis: JenisUnggahan,
   id: string,
   setuju: boolean,
 ) {

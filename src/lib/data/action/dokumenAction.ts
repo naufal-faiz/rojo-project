@@ -7,15 +7,16 @@ import { putuskanUnggahan } from "@/lib/data/putuskanDokumen";
 import type { DokTerunggah } from "@/lib/data/kelolaDokumen";
 import { GalatDrive } from "@/lib/data/googleDrive";
 import type { HasilData } from "@/lib/data/pesertaInput";
-import type { Jenis } from "@/lib/mock/types";
+import type { JenisUnggahan } from "@/lib/data/dokumenInput";
 
 export async function putuskanDokumenAction(
   pendaftaranId: string,
-  jenis: Jenis,
+  jenis: JenisUnggahan,
   id: string,
   setuju: boolean,
 ): Promise<HasilData<DokTerunggah | null>> {
-  if (!(await sesiAksi("kelola_pendaftaran"))) return { sukses: false, kode: "SESI_HABIS" };
+  const aksi = jenis === "SERTIFIKAT" ? "kelola_permohonan" : "kelola_pendaftaran";
+  if (!(await sesiAksi(aksi))) return { sukses: false, kode: "SESI_HABIS" };
   if (
     !idValid(pendaftaranId) ||
     !idValid(id) ||
@@ -26,7 +27,8 @@ export async function putuskanDokumenAction(
   }
   try {
     const hasil = await putuskanUnggahan(pendaftaranId, jenis, id, setuju);
-    if (hasil.sukses) revalidatePath("/pendaftaran");
+    if (hasil.sukses)
+      revalidatePath(jenis === "SERTIFIKAT" ? "/master/riwayat-kegiatan" : "/pendaftaran");
     return hasil;
   } catch (error) {
     return {

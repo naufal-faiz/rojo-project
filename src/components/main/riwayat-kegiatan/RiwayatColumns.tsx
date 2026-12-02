@@ -14,7 +14,7 @@ interface RiwayatColumnsProps {
   jumlahPeserta: (id: string) => number;
   /** Jumlah peserta lulus */
   jumlahLulus: (id: string) => number;
-  /** Jumlah scan sertifikat dari peserta lulus */
+  /** Jumlah scan sertifikat aktif */
   jumlahScan: (id: string) => number;
   /** Membuka detail kegiatan */
   onDetail: (x: Permohonan) => void;
@@ -42,21 +42,23 @@ export const riwayatColumns = ({
       <span className="text-sm text-gray-700 dark:text-gray-300">{formatSesi(x.sesi)}</span>
     ),
   },
-  { header: "Peserta", cell: (x) => <span className="text-sm">{jumlahPeserta(x.id)}</span> },
-  { header: "Lulus", cell: (x) => <span className="text-sm">{jumlahLulus(x.id)}</span> },
+  {
+    header: "Peserta",
+    cell: (x) => (
+      <span className="text-sm">{x.status === "DIBATALKAN" ? "—" : jumlahPeserta(x.id)}</span>
+    ),
+  },
+  {
+    header: "Lulus",
+    cell: (x) => (
+      <span className="text-sm">{x.status === "DIBATALKAN" ? "—" : jumlahLulus(x.id)}</span>
+    ),
+  },
   {
     header: "Scan sertifikat",
-    cell: (x) => {
-      const l = jumlahLulus(x.id);
-      const s = jumlahScan(x.id);
-      return l ? (
-        <Badge size="sm" color={s === l ? "success" : "warning"}>
-          {s}/{l}
-        </Badge>
-      ) : (
-        <span className="text-xs text-gray-400">-</span>
-      );
-    },
+    cell: (x) => (
+      <span className="text-sm">{x.status === "DIBATALKAN" ? "—" : jumlahScan(x.id)}</span>
+    ),
   },
   {
     header: "Status",

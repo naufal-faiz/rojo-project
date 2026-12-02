@@ -179,13 +179,15 @@ Perubahan dari PRD v0.1 yang kini resmi:
 - Hasil peserta: LULUS, GAGAL, REMEDIAL, IKUT_BATCH_SELANJUTNYA, TAKEOUT, CANCEL. Kosong bila belum ada hasil, tidak disimpulkan dari data kosong.
 - Nomor registrasi, nomor sertifikat, masa berlaku, nomor SKP (hanya jenis sertifikasi KEMNAKER), dan tanggal terima sertifikat semuanya opsional dan boleh terisi tidak serempak.
 - Scan sertifikat diunggah ke Drive dengan jenis SERTIFIKAT.
-- `/master/riwayat-kegiatan` menampilkan permohonan selesai atau dibatalkan beserta hasil dan sertifikat pesertanya.
+- `/master/riwayat-kegiatan` menampilkan hasil dan sertifikat peserta pada permohonan selesai.
+  Permohonan dibatalkan ditampilkan sebagai ringkasan.
 
 ### FR-SINKRON-DRIVE
 - Semua orang berbagi satu akun Google, sehingga file bisa diubah manual di Drive. Sistem menyediakan pengecekan sinkron (file hilang, nama atau checksum berbeda) per peserta dan menampilkan badge "Drive tidak sinkron" dengan aksi memperbaiki.
 
 ### FR-DASHBOARD
-- Halaman `/` memakai data nyata (jumlah antrean, permohonan aktif, permohonan mendatang) setelah modul inti selesai. Isi pasti **[BELUM DIPUTUSKAN]** sampai fase B6.
+- Halaman `/` menampilkan tiga angka dari database: jumlah antrean, permohonan sedang berjalan,
+  dan permohonan mendatang.
 
 ### FR-SOFTDELETE
 - Hapus mengisi `deletedAt`. Semua query baca memakai `deletedAt: null`.
@@ -250,7 +252,7 @@ Urutan mengikuti ketergantungan. Satu fase selesai penuh sebelum fase berikutnya
 - Selesai bila: ZIP 30 peserta menampilkan progres bertahap yang wajar dan hasilnya bisa diunduh.
 
 ### B6 — Hasil, sertifikat, riwayat, dashboard
-- Agent: input hasil dan data sertifikat, upload scan, Riwayat Kegiatan, dashboard data nyata (isi final diputuskan di fase ini).
+- Agent: input hasil dan data sertifikat, upload scan, Riwayat Kegiatan, dan tiga angka dashboard.
 - Manual: M12.
 - Selesai bila: satu permohonan dapat ditutup sampai riwayatnya tercatat lengkap.
 
@@ -267,5 +269,4 @@ Urutan mengikuti ketergantungan. Satu fase selesai penuh sebelum fase berikutnya
 3. Apakah penghapusan permanen otomatis 30 hari setelah file dipindah ke arsip dipakai? Bila ya, harus mengikuti aturan konfirmasi dan tidak bertentangan dengan restore. Sampai dijawab, tidak ada penghapusan permanen otomatis.
 4. Spesifikasi VPS (CPU, RAM, ukuran disk) dan kapan staging tersedia.
 5. Paket penyimpanan Google yang dipakai dan siapa pemilik akun Google bersama itu.
-6. Isi pasti dashboard (diputuskan di B6).
-7. Nasib fase pembersihan akhir S5 (M18).
+6. Nasib fase pembersihan akhir S5 (M18).

@@ -1,13 +1,13 @@
 import { pesanGalat, type KodeGalat } from "@/lib/data/galat";
 import type { ToastResult } from "@/lib/context/toastTypes";
-import type { Jenis } from "@/lib/mock/types";
+import type { JenisUnggahan } from "@/lib/data/dokumenInput";
 import type { HasilData } from "@/lib/data/pesertaInput";
 import type { DokTerunggah } from "@/lib/data/kelolaDokumen";
 
 export function unggahDokumen(
   xhr: XMLHttpRequest,
   pendaftaranId: string,
-  jenis: Jenis,
+  jenis: JenisUnggahan,
   id: string,
   file: File,
   progress: (percent: number) => void,

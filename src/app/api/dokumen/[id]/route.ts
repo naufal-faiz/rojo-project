@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { idValid } from "@/lib/data/dokumenInput";
 import { gunakanDokumen } from "@/lib/data/bacaPeserta";
 import { klienDrive } from "@/lib/data/googleDrive";
+import { permohonanSelesai } from "@/lib/data/filterJadwal";
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   if (!(await sesiAksi("kelola_pendaftaran"))) return new Response(null, { status: 401 });
@@ -15,8 +16,22 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
         deletedAt: null,
         status: { in: ["AKTIF", "PENDING"] },
         OR: [
-          { peserta: { deletedAt: null } },
-          { pendaftaran: { deletedAt: null, peserta: { deletedAt: null } } },
+          {
+            jenis: { not: "SERTIFIKAT" },
+            OR: [
+              { peserta: { deletedAt: null } },
+              { pendaftaran: { deletedAt: null, peserta: { deletedAt: null } } },
+            ],
+          },
+          {
+            jenis: "SERTIFIKAT",
+            pendaftaran: {
+              deletedAt: null,
+              peserta: { deletedAt: null },
+              statusPendaftaran: "DIPAKAI",
+              pelaksanaan: permohonanSelesai(),
+            },
+          },
         ],
       },
     });
@@ -26,6 +41,9 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       !["application/pdf", "image/png", "image/jpeg"].includes(row.mime)
     ) {
       return new Response(null, { status: 404 });
+    }
+    if (row.jenis === "SERTIFIKAT" && !(await sesiAksi("kelola_permohonan"))) {
+      return new Response(null, { status: 403 });
     }
     const drive = await klienDrive(request.signal);
     const file = await drive(`/drive/v3/files/${encodeURIComponent(row.driveFileId)}?alt=media`);

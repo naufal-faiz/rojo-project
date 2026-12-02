@@ -4,6 +4,7 @@ import type { Permohonan } from "@/lib/mock/types";
 import { PAGE_LIMIT } from "@/lib/mock/constants";
 import { idValid } from "./dokumenInput";
 import type { ParamsPeserta } from "./daftarPeserta";
+import { filterRiwayat } from "./filterJadwal";
 
 const relasi = {
   kelas: { include: { training: true } },
@@ -55,12 +56,16 @@ export async function opsiPelatihan() {
   };
 }
 
-export async function bacaPermohonan(params: ParamsPeserta & { kelola?: unknown }) {
+export async function bacaPermohonan(
+  params: ParamsPeserta & { kelola?: unknown },
+  cakupan: "semua" | "riwayat" = "semua",
+) {
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const angka = typeof params.page === "string" ? Number(params.page) : 1;
   const cari = { contains: query.replace(/[\\%_]/g, "\\$&"), mode: "insensitive" as const };
   const where: Prisma.PelaksanaanWhereInput = {
     deletedAt: null,
+    AND: cakupan === "riwayat" ? [filterRiwayat()] : undefined,
     ...(query
       ? {
           OR: [
@@ -86,7 +91,7 @@ export async function bacaPermohonan(params: ParamsPeserta & { kelola?: unknown 
       });
       const aktif = idValid(params.kelola)
         ? await tx.pelaksanaan.findFirst({
-            where: { id: params.kelola, deletedAt: null },
+            where: { id: params.kelola, deletedAt: null, AND: where.AND },
             include: relasi,
           })
         : null;

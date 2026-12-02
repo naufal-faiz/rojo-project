@@ -38,6 +38,8 @@ export const pesanGalat = {
   ANTREAN_SUDAH_ADA:
     "Ada peserta yang sudah memiliki pendaftaran siap lain. Selesaikan antrean itu dulu.",
   PERMOHONAN_GAGAL_DISIMPAN: "Perubahan permohonan belum tersimpan. Coba lagi.",
+  HASIL_TIDAK_VALID: "Periksa pilihan hasil dan tanggal sertifikat.",
+  HASIL_GAGAL_DISIMPAN: "Hasil peserta belum tersimpan. Coba lagi.",
   ZIP_TARGET_TIDAK_VALID: "Peserta atau permohonan untuk ZIP tidak tersedia.",
   ZIP_GAGAL: "ZIP belum dapat disiapkan. Coba lagi.",
   ZIP_R2_GAGAL: "ZIP gagal disimpan ke penyimpanan sementara. Coba lagi.",

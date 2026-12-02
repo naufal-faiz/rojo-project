@@ -1,100 +1,79 @@
 "use client";
-import React from "react";
-import Badge from "@/components/ui/badge/Badge";
-import Input from "@/components/form/input/InputField";
-import DatePickerInput from "@/components/main/common/DatePickerInput";
-import { actionButtonClass } from "@/components/main/common/ActionButton";
-import DokumenChips from "@/components/main/pendaftaran/DokumenChips";
-import { FileEdit, FileUpload } from "@/icons";
-import type { Pendaftaran } from "@/lib/mock/types";
+
+import Button from "@/components/ui/button/Button";
+import type { PesertaRiwayat } from "@/lib/data/bacaRiwayat";
 import { HASIL } from "@/lib/mock/constants";
-import { label } from "@/lib/mock/pendaftaranHelpers";
-/** Kelas daftar peserta pada modal detail riwayat. */
-const KELAS_DAFTAR = [
-  "max-h-[380px] divide-y divide-gray-100 overflow-y-auto rounded-xl",
-  "border border-gray-200 dark:divide-white/5 dark:border-white/10",
+import ScanSertifikat from "./ScanSertifikat";
+
+const input = [
+  "h-9 w-full rounded-md border border-gray-300 bg-transparent px-2 text-sm",
+  "text-gray-900 dark:border-gray-700 dark:text-gray-100",
 ].join(" ");
 
-interface RiwayatPesertaTableProps {
-  /** Peserta pada satu permohonan */
-  peserta: Pendaftaran[];
-  /** Mengubah satu field peserta */
-  update: (id: string, patch: Partial<Pendaftaran>) => void;
-  /** Mengunggah/ganti scan sertifikat peserta */
-  unggah: (r: Pendaftaran, f?: File) => void;
-}
-
-/** Daftar peserta pada modal detail: hasil, nomor dan masa berlaku sertifikat, scan. */
-const RiwayatPesertaTable: React.FC<RiwayatPesertaTableProps> = ({ peserta, update, unggah }) => (
-  <>
-    <div className="grid grid-cols-[1.4fr_90px_1fr_140px_150px] gap-2 px-1 pb-1 text-xs font-medium text-gray-500">
-      <span>Peserta</span>
-      <span>Hasil</span>
-      <span>No. sertifikat</span>
-      <span>Masa berlaku</span>
-      <span>Scan</span>
-    </div>
-    <ul className={KELAS_DAFTAR}>
-      {peserta.length === 0 && (
-        <li className="p-4 text-center text-sm text-gray-500">Tidak ada peserta.</li>
-      )}
+export default function RiwayatPesertaTable({
+  peserta,
+  skp,
+  simpan,
+  sibuk,
+}: {
+  peserta: PesertaRiwayat[];
+  skp: boolean;
+  simpan: (id: string, form: FormData) => void;
+  sibuk: string | null;
+}) {
+  if (!peserta.length) return <p className="text-sm text-gray-500">Tidak ada peserta.</p>;
+  return (
+    <ul className="max-h-[55vh] divide-y divide-gray-200 overflow-y-auto dark:divide-gray-800">
       {peserta.map((r) => (
-        <li
-          key={r.id}
-          className="grid grid-cols-[1.4fr_90px_1fr_140px_150px] items-center gap-2 px-2 py-1.5"
-        >
-          <div className="min-w-0">
-            <p className="truncate text-sm text-gray-800 dark:text-white/90">{r.nama}</p>
-            <p className="truncate text-xs text-gray-500">{label(r)}</p>
-          </div>
-          <Badge size="sm" color={r.hasil === "LULUS" ? "success" : "warning"}>
-            {HASIL.find((h) => h.value === r.hasil)?.label ?? "-"}
-          </Badge>
-          {r.hasil === "LULUS" ? (
-            <>
-              <Input
-                value={r.noSertifikat ?? ""}
-                onChange={(e) => update(r.id, { noSertifikat: e.target.value })}
-                placeholder="Nomor"
-              />
-              <DatePickerInput
-                value={r.masaBerlaku ?? ""}
-                onChange={(v) => update(r.id, { masaBerlaku: v })}
-              />
-              <div className="flex items-center gap-2">
-                {r.sertifikat && (
-                  <DokumenChips
-                    dok={{ SURAT_KERJA: r.sertifikat }}
-                    tampil={["SURAT_KERJA"]}
-                    nama={{ SURAT_KERJA: "Sertifikat" }}
-                  />
-                )}
-                <label
-                  className={`${actionButtonClass(r.sertifikat ? "warning" : "success")} cursor-pointer`}
-                >
-                  <span className="flex size-4 items-center justify-center [&_svg]:size-4">
-                    {r.sertifikat ? <FileEdit /> : <FileUpload />}
-                  </span>
-                  {r.sertifikat ? "Ganti" : "Upload"}
-                  <input
-                    type="file"
-                    accept=".png,.jpg,.jpeg,.pdf"
-                    className="hidden"
-                    onChange={(e) => {
-                      unggah(r, e.target.files?.[0]);
-                      e.target.value = "";
-                    }}
-                  />
-                </label>
-              </div>
-            </>
-          ) : (
-            <span className="col-span-3 text-xs text-gray-400">-</span>
-          )}
+        <li key={r.id} className="space-y-2 py-3">
+          <p className="text-sm font-medium text-gray-800 dark:text-gray-100">{r.nama}</p>
+          <form
+            className="grid grid-cols-2 items-end gap-2 sm:grid-cols-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              simpan(r.id, new FormData(e.currentTarget));
+            }}
+          >
+            <label className="text-xs text-gray-500">
+              Hasil
+              <select name="hasil" defaultValue={r.hasil ?? ""} className={input}>
+                <option value="">Belum ada hasil</option>
+                {HASIL.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {[
+              { nama: "noRegistrasi", label: "No. registrasi", nilai: r.noRegistrasi },
+              { nama: "noSertifikat", label: "No. sertifikat", nilai: r.noSertifikat },
+              { nama: "masaBerlaku", label: "Masa berlaku", nilai: r.masaBerlaku, tipe: "date" },
+              {
+                nama: "tanggalTerimaSertifikat",
+                label: "Tanggal terima",
+                nilai: r.tanggalTerimaSertifikat,
+                tipe: "date",
+              },
+              ...(skp ? [{ nama: "noSkp", label: "No. SKP", nilai: r.noSkp }] : []),
+            ].map(({ nama, label, nilai, tipe }) => (
+              <label key={nama} className="text-xs text-gray-500">
+                {label}
+                <input
+                  name={nama}
+                  type={tipe ?? "text"}
+                  defaultValue={nilai ?? ""}
+                  className={input}
+                />
+              </label>
+            ))}
+            <Button size="sm" type="submit" disabled={Boolean(sibuk)}>
+              {sibuk === r.id ? "Menyimpan…" : "Simpan hasil"}
+            </Button>
+          </form>
+          <ScanSertifikat peserta={r} />
         </li>
       ))}
     </ul>
-  </>
-);
-
-export default RiwayatPesertaTable;
+  );
+}

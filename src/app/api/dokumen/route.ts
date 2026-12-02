@@ -4,7 +4,7 @@ import { cekFileDokumen, cocokIsiDokumen, idValid, jenisDrive } from "@/lib/data
 import { bacaFormDokumen } from "@/lib/data/bacaFormDokumen";
 import { simpanUnggahan } from "@/lib/data/kelolaDokumen";
 import { GalatDrive } from "@/lib/data/googleDrive";
-import type { Jenis } from "@/lib/mock/types";
+import type { JenisUnggahan } from "@/lib/data/dokumenInput";
 
 const tolak = (kode: string, status: number) => Response.json({ sukses: false, kode }, { status });
 
@@ -16,6 +16,9 @@ export async function POST(request: Request) {
     const id = form.get("id");
     const pendaftaranId = form.get("pendaftaranId");
     const jenis = form.get("jenis");
+    if (jenis === "SERTIFIKAT" && !(await sesiAksi("kelola_permohonan"))) {
+      return tolak("SESI_HABIS", 401);
+    }
     const file = form.get("file");
     if (
       !idValid(id) ||
@@ -34,12 +37,13 @@ export async function POST(request: Request) {
     const hasil = await simpanUnggahan({
       id,
       pendaftaranId,
-      jenis: jenis as Jenis,
+      jenis: jenis as JenisUnggahan,
       file,
       bytes,
       signal: request.signal,
     });
-    if (hasil.sukses) revalidatePath("/pendaftaran");
+    if (hasil.sukses)
+      revalidatePath(jenis === "SERTIFIKAT" ? "/master/riwayat-kegiatan" : "/pendaftaran");
     return Response.json(hasil, { status: hasil.sukses ? 200 : 409 });
   } catch (error) {
     if (request.signal.aborted) return tolak("UNGGAH_DIBATALKAN", 400);
