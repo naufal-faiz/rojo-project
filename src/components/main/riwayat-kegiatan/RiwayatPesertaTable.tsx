@@ -1,7 +1,7 @@
 "use client";
 
-import Button from "@/components/ui/button/Button";
 import type { PesertaRiwayat } from "@/lib/data/bacaRiwayat";
+import type { EditHasil, KolomHasil } from "@/lib/data/hasilKegiatanTypes";
 import { HASIL } from "@/lib/mock/constants";
 import ScanSertifikat from "./ScanSertifikat";
 
@@ -13,13 +13,15 @@ const input = [
 export default function RiwayatPesertaTable({
   peserta,
   skp,
-  simpan,
+  edits,
+  ubah,
   sibuk,
 }: {
   peserta: PesertaRiwayat[];
   skp: boolean;
-  simpan: (id: string, form: FormData) => void;
-  sibuk: string | null;
+  edits: Record<string, EditHasil>;
+  ubah: (peserta: PesertaRiwayat, kolom: KolomHasil, nilai: string) => void;
+  sibuk: boolean;
 }) {
   if (!peserta.length) return <p className="text-sm text-gray-500">Tidak ada peserta.</p>;
   return (
@@ -27,16 +29,14 @@ export default function RiwayatPesertaTable({
       {peserta.map((r) => (
         <li key={r.id} className="space-y-2 py-3">
           <p className="text-sm font-medium text-gray-800 dark:text-gray-100">{r.nama}</p>
-          <form
-            className="grid grid-cols-2 items-end gap-2 sm:grid-cols-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              simpan(r.id, new FormData(e.currentTarget));
-            }}
-          >
+          <fieldset className="grid grid-cols-2 items-end gap-2 sm:grid-cols-3" disabled={sibuk}>
             <label className="text-xs text-gray-500">
               Hasil
-              <select name="hasil" defaultValue={r.hasil ?? ""} className={input}>
+              <select
+                value={edits[r.id]?.hasil?.nilai ?? r.hasil ?? ""}
+                onChange={(e) => ubah(r, "hasil", e.target.value)}
+                className={input}
+              >
                 <option value="">Belum ada hasil</option>
                 {HASIL.map(({ value, label }) => (
                   <option key={value} value={value}>
@@ -45,32 +45,36 @@ export default function RiwayatPesertaTable({
                 ))}
               </select>
             </label>
-            {[
-              { nama: "noRegistrasi", label: "No. registrasi", nilai: r.noRegistrasi },
-              { nama: "noSertifikat", label: "No. sertifikat", nilai: r.noSertifikat },
-              { nama: "masaBerlaku", label: "Masa berlaku", nilai: r.masaBerlaku, tipe: "date" },
-              {
-                nama: "tanggalTerimaSertifikat",
-                label: "Tanggal terima",
-                nilai: r.tanggalTerimaSertifikat,
-                tipe: "date",
-              },
-              ...(skp ? [{ nama: "noSkp", label: "No. SKP", nilai: r.noSkp }] : []),
-            ].map(({ nama, label, nilai, tipe }) => (
+            {(
+              [
+                { nama: "noRegistrasi", label: "No. registrasi", nilai: r.noRegistrasi },
+                { nama: "noSertifikat", label: "No. sertifikat", nilai: r.noSertifikat },
+                { nama: "masaBerlaku", label: "Masa berlaku", nilai: r.masaBerlaku, tipe: "date" },
+                {
+                  nama: "tanggalTerimaSertifikat",
+                  label: "Tanggal terima",
+                  nilai: r.tanggalTerimaSertifikat,
+                  tipe: "date",
+                },
+                ...(skp ? [{ nama: "noSkp" as const, label: "No. SKP", nilai: r.noSkp }] : []),
+              ] satisfies {
+                nama: KolomHasil;
+                label: string;
+                nilai?: string | null;
+                tipe?: string;
+              }[]
+            ).map(({ nama, label, nilai, tipe }) => (
               <label key={nama} className="text-xs text-gray-500">
                 {label}
                 <input
-                  name={nama}
                   type={tipe ?? "text"}
-                  defaultValue={nilai ?? ""}
+                  value={edits[r.id]?.[nama]?.nilai ?? nilai ?? ""}
+                  onChange={(e) => ubah(r, nama, e.target.value)}
                   className={input}
                 />
               </label>
             ))}
-            <Button size="sm" type="submit" disabled={Boolean(sibuk)}>
-              {sibuk === r.id ? "Menyimpan…" : "Simpan hasil"}
-            </Button>
-          </form>
+          </fieldset>
           <ScanSertifikat peserta={r} />
         </li>
       ))}
