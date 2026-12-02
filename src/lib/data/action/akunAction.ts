@@ -8,11 +8,17 @@ import type { HasilData } from "@/lib/data/pesertaInput";
 export async function simpanProfil(form: FormData): Promise<HasilData> {
   if (!(await penggunaAksi("akses_dashboard"))) return { sukses: false, kode: "SESI_HABIS" };
   const nama = form.get("nama");
+  const noHp = form.get("noHp");
   if (typeof nama !== "string" || !nama.trim() || nama.trim().length > 60) {
     return { sukses: false, kode: "NAMA_PROFIL_TIDAK_VALID" };
   }
+  if (typeof noHp !== "string" || (noHp.trim() && !/^\+?\d{8,15}$/.test(noHp.trim()))) {
+    return { sukses: false, kode: "NO_HP_PROFIL_TIDAK_VALID" };
+  }
   const supabase = await createClient();
-  const { error } = await supabase.auth.updateUser({ data: { nama: nama.trim() } });
+  const { error } = await supabase.auth.updateUser({
+    data: { nama: nama.trim(), no_hp: noHp.trim() || null },
+  });
   if (error) return { sukses: false, kode: "PROFIL_GAGAL_DISIMPAN" };
   revalidatePath("/", "layout");
   return { sukses: true, data: undefined };

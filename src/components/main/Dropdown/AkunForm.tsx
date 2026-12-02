@@ -11,7 +11,7 @@ const input = [
   "text-gray-900 dark:border-gray-700 dark:text-gray-100",
 ].join(" ");
 
-export default function AkunForm({ nama }: { nama?: string }) {
+export default function AkunForm({ nama, noHp }: { nama?: string; noHp?: string }) {
   const profil = nama !== undefined;
   const [sibuk, setSibuk] = useState(false);
   const h = useHasilPeserta(profil ? "PROFIL_GAGAL_DISIMPAN" : "KATA_SANDI_GAGAL_DISIMPAN");
@@ -34,17 +34,31 @@ export default function AkunForm({ nama }: { nama?: string }) {
       }}
     >
       {profil ? (
-        <label className="block text-sm font-medium">
-          Nama tampilan
-          <input
-            name="nama"
-            defaultValue={nama}
-            autoComplete="name"
-            maxLength={60}
-            required
-            className={input}
-          />
-        </label>
+        <fieldset disabled={sibuk} className="space-y-3">
+          <label className="block text-sm font-medium">
+            Nama tampilan
+            <input
+              name="nama"
+              defaultValue={nama}
+              autoComplete="name"
+              maxLength={60}
+              required
+              className={input}
+            />
+          </label>
+          <label className="block text-sm font-medium">
+            No. HP <span className="font-normal text-gray-500">(opsional)</span>
+            <input
+              name="noHp"
+              type="tel"
+              autoComplete="tel"
+              defaultValue={noHp}
+              maxLength={16}
+              placeholder="+628123456789"
+              className={input}
+            />
+          </label>
+        </fieldset>
       ) : (
         <fieldset disabled={sibuk} className="space-y-3">
           <legend className="font-semibold">Ubah kata sandi</legend>

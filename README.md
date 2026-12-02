@@ -58,6 +58,26 @@ docker build -f Dockerfile.worker -t rojo-worker .
 docker run -d --name rojo-worker --restart unless-stopped --env-file /path/worker.env rojo-worker
 ```
 
+## Foto profil dan konfirmasi email
+
+1. Di **Supabase → Storage**, buat bucket **foto-profil** dengan akses publik nonaktif.
+   Atur batas file 768 KB dan izinkan `image/jpeg` serta `image/png`.
+   Isi `SUPABASE_SERVICE_ROLE_KEY` di environment server yang memakai project ini.
+   Aplikasi memilih objek berdasarkan ID akun dari sesi dan menyajikan foto melalui route privat.
+2. Setelah Custom SMTP siap, atur **Authentication → URL Configuration → Site URL** sesuai domain
+   environment. Di **Authentication → Emails → Confirm signup**, arahkan tautan ke halaman aplikasi:
+
+   ```html
+   <a href="{{ .SiteURL }}/auth/konfirmasi?token_hash={{ .TokenHash }}&amp;type=email">
+     Konfirmasi email
+   </a>
+   ```
+
+3. Uji dengan email yang diotorisasi di staging. Membuka tautan menampilkan tombol konfirmasi.
+   Token diverifikasi saat tombol ditekan. Setelah berhasil, **Pengaturan akun** menampilkan status
+   verifikasi dari Supabase. Signup publik tetap mengikuti pengaturan Supabase yang sudah berlaku.
+   Template undangan dan pemulihan kata sandi memakai alur masing-masing.
+
 ## Produksi di VPS (M13)
 
 Stack memakai Docker Compose dengan Next.js, worker ZIP, dan Caddy sebagai reverse proxy HTTPS.
@@ -66,7 +86,7 @@ Siapkan tiga file berizin `0600` di `/etc/rojo/`. Isi nilai langsung di VPS.
 | File | Isi |
 | --- | --- |
 | `deploy.env` | `ROJO_HOST` (domain tanpa skema), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` |
-| `web.env` | `DATABASE_URL`, tiga variabel OAuth Drive, ID folder induk dan arsip Drive, serta empat variabel R2 dengan izin baca |
+| `web.env` | `DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` untuk foto profil, tiga variabel OAuth Drive, ID folder induk dan arsip Drive, serta empat variabel R2 dengan izin baca |
 | `worker.env` | `DATABASE_URL`, tiga variabel OAuth Drive, `GOOGLE_DRIVE_ARCHIVE_FOLDER_ID`, serta empat variabel R2 dengan izin baca dan tulis. Opsi TTL dan konkurensi ada di `.env.example` |
 
 Gunakan Supabase, Google Drive, dan R2 produksi. Ikuti daftar variabel di `.env.example`.

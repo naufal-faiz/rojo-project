@@ -7,7 +7,9 @@ export async function updateSession(request: NextRequest) {
     request.nextUrl.pathname === "/api/unduhan" ||
     request.nextUrl.pathname.startsWith("/api/unduhan/") ||
     request.nextUrl.pathname === "/api/dokumen" ||
-    request.nextUrl.pathname.startsWith("/api/dokumen/")
+    request.nextUrl.pathname.startsWith("/api/dokumen/") ||
+    request.nextUrl.pathname === "/api/foto-profil" ||
+    request.nextUrl.pathname === "/auth/konfirmasi"
   ) {
     return NextResponse.next();
   }

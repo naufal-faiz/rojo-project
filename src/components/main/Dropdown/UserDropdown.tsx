@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import type { IdentitasAkun } from "@/lib/data/identitasAkun";
 import { Dropdown } from ".";
 import UserDropdownMenu from "./UserDropdownMenu";
+import AvatarAkun from "./AvatarAkun";
 import { ArrowDownMenuIcon } from "@/icons/userMenuIcons";
 
 /** Kelas panel dropdown pengguna. */
@@ -34,11 +35,8 @@ export default function UserDropdown({ akun }: { akun: IdentitasAkun }) {
         aria-expanded={isOpen}
         className="flex items-center text-gray-700 dark:text-gray-400 dropdown-toggle"
       >
-        <span
-          aria-hidden="true"
-          className="mr-2 grid size-9 place-items-center rounded-full bg-gray-100 font-semibold dark:bg-gray-800"
-        >
-          {akun.inisial}
+        <span className="mr-2">
+          <AvatarAkun akun={akun} />
         </span>
 
         <span className="mr-1 max-w-28 truncate font-medium text-theme-sm">{akun.nama}</span>
