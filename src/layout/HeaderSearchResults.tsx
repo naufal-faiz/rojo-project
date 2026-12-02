@@ -5,10 +5,12 @@ import Link from "next/link";
 import type { pilihanPencarian } from "./pilihanPencarian";
 
 export default function HeaderSearchResults({
+  id,
   pilihan,
   aktif,
   tutup,
 }: {
+  id: string;
   pilihan: ReturnType<typeof pilihanPencarian>;
   aktif: number;
   tutup: () => void;
@@ -17,7 +19,15 @@ export default function HeaderSearchResults({
   useEffect(() => baris.current?.scrollIntoView({ block: "nearest" }), [aktif]);
 
   return (
-    <ul className="mt-2 max-h-[50vh] space-y-1 overflow-y-auto" aria-label="Hasil pencarian">
+    <ul
+      id={id}
+      aria-label="Hasil pencarian"
+      className={[
+        "absolute inset-x-0 top-full z-50 mt-1 max-h-[50vh] space-y-1 overflow-y-auto",
+        "rounded-lg border border-gray-200 bg-white p-1 shadow-theme-lg",
+        "dark:border-gray-700 dark:bg-gray-900",
+      ].join(" ")}
+    >
       {pilihan.map(({ name, path }, indeks) => (
         <li key={path}>
           <Link
