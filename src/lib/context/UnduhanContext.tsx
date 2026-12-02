@@ -10,10 +10,12 @@ import { useToast } from "./ToastContext";
 
 const Context = createContext<{
   daftar: TugasZip[];
+  statusDaftar: "memuat" | "siap" | "gagal";
   mulai: (target: TargetZip) => void;
   unduh: (id: string) => void;
 }>({
   daftar: [],
+  statusDaftar: "memuat",
   mulai: () => {},
   unduh: () => {},
 });
@@ -22,6 +24,7 @@ export const useUnduhan = () => useContext(Context);
 
 export function UnduhanProvider({ children }: { children: React.ReactNode }) {
   const [daftar, setDaftar] = useState<TugasZip[]>([]);
+  const [statusDaftar, setStatusDaftar] = useState<"memuat" | "siap" | "gagal">("memuat");
   const [sesiHabis, setSesiHabis] = useState(false);
   const { notify } = useToast();
   const tampilkan = useRef<(t: TugasZip, baru?: boolean) => void>(() => {});
@@ -81,11 +84,15 @@ export function UnduhanProvider({ children }: { children: React.ReactNode }) {
       const hasil = await apiUnduhan<TugasZip[]>();
       if (!hidup) return;
       if (hasil.sukses) {
+        setStatusDaftar("siap");
         setDaftar(hasil.data);
         hasil.data.forEach((t) => tampilkan.current(t));
-      } else if (hasil.kode === "SESI_HABIS") {
-        if (aktif) lapor(hasil.kode);
-        return;
+      } else {
+        setStatusDaftar("gagal");
+        if (hasil.kode === "SESI_HABIS") {
+          if (aktif) lapor(hasil.kode);
+          return;
+        }
       }
       timer = setTimeout(baca, aktif ? 1000 : 10000);
     };
@@ -97,7 +104,7 @@ export function UnduhanProvider({ children }: { children: React.ReactNode }) {
   }, [aktif, lapor]);
 
   return (
-    <Context.Provider value={{ daftar, mulai, unduh }}>
+    <Context.Provider value={{ daftar, statusDaftar, mulai, unduh }}>
       {children}
       {sesiHabis && <SesiHabisDialog />}
     </Context.Provider>

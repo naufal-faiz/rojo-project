@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Dropdown } from "../Dropdown";
 import NotificationItem from "./NotificationItem";
 import { BellNotificationIcon, CloseNotificationIcon } from "@/icons/notificationIcons";
@@ -22,7 +23,7 @@ const panel = [
 
 export default function NotificationDropdown() {
   const [isOpen, setIsOpen] = useState(false);
-  const { daftar, mulai, unduh } = useUnduhan();
+  const { daftar, statusDaftar, mulai, unduh } = useUnduhan();
   const tutup = () => setIsOpen(false);
   return (
     <div className="relative">
@@ -51,11 +52,26 @@ export default function NotificationDropdown() {
           </button>
         </div>
         <ul className="custom-scrollbar grow overflow-y-auto">
-          {daftar.length === 0 && <li className="p-3 text-sm text-gray-500">Belum ada unduhan.</li>}
-          {daftar.map((t) => (
+          {daftar.length === 0 && (
+            <li role="status" className="p-3 text-sm text-gray-500">
+              {statusDaftar === "memuat"
+                ? "Memuat unduhan…"
+                : statusDaftar === "gagal"
+                  ? "Riwayat unduhan belum bisa dimuat."
+                  : "Belum ada unduhan."}
+            </li>
+          )}
+          {daftar.slice(0, 5).map((t) => (
             <NotificationItem key={t.id} tugas={t} mulai={mulai} unduh={unduh} />
           ))}
         </ul>
+        <Link
+          href="/notifikasi"
+          onClick={tutup}
+          className="mt-2 py-2 text-center text-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
+        >
+          Buka notifikasi
+        </Link>
       </Dropdown>
     </div>
   );
