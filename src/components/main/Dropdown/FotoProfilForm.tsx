@@ -11,15 +11,16 @@ import AvatarAkun from "./AvatarAkun";
 export default function FotoProfilForm({
   akun,
 }: {
-  akun: Pick<IdentitasAkun, "foto" | "inisial">;
+  akun: Pick<IdentitasAkun, "foto" | "inisial" | "nama">;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [sibuk, setSibuk] = useState(false);
   const h = useHasilPeserta("FOTO_PROFIL_GAGAL");
 
   return (
-    <section className="mb-4 flex max-w-md items-center gap-4 rounded-xl border p-4 dark:border-gray-800">
-      <AvatarAkun akun={akun} ukuran={64} />
+    <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+      <AvatarAkun akun={akun} ukuran={76} />
+      <h2 className="break-words font-semibold">{akun.nama}</h2>
       <div className="space-y-1">
         <p className="font-medium">Foto profil</p>
         <p className="text-xs text-gray-600 dark:text-gray-400">JPG atau PNG · maks. 768 KB</p>

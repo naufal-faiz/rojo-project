@@ -4,22 +4,39 @@ import { revalidatePath } from "next/cache";
 import { penggunaAksi } from "@/lib/data/sesiAksi";
 import { createClient } from "@/lib/supabase/server";
 import type { HasilData } from "@/lib/data/pesertaInput";
+import { bacaBiodataForm } from "@/lib/data/biodataAkun";
 
 export async function simpanProfil(form: FormData): Promise<HasilData> {
   if (!(await penggunaAksi("akses_dashboard"))) return { sukses: false, kode: "SESI_HABIS" };
-  const nama = form.get("nama");
-  const noHp = form.get("noHp");
-  if (typeof nama !== "string" || !nama.trim() || nama.trim().length > 60) {
-    return { sukses: false, kode: "NAMA_PROFIL_TIDAK_VALID" };
-  }
-  if (typeof noHp !== "string" || (noHp.trim() && !/^\+?\d{8,15}$/.test(noHp.trim()))) {
-    return { sukses: false, kode: "NO_HP_PROFIL_TIDAK_VALID" };
-  }
+  const biodata = bacaBiodataForm(form);
+  if (typeof biodata === "string") return { sukses: false, kode: biodata };
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({
-    data: { nama: nama.trim(), no_hp: noHp.trim() || null },
+    data: biodata,
   });
   if (error) return { sukses: false, kode: "PROFIL_GAGAL_DISIMPAN" };
+  revalidatePath("/", "layout");
+  return { sukses: true, data: undefined };
+}
+
+export async function ubahEmail(form: FormData): Promise<HasilData> {
+  const user = await penggunaAksi("akses_dashboard");
+  if (!user) return { sukses: false, kode: "SESI_HABIS" };
+  if (process.env.AUTH_EMAIL_CHANGE_ENABLED !== "true") {
+    return { sukses: false, kode: "EMAIL_AKUN_BELUM_AKTIF" };
+  }
+  const isi = form.get("email");
+  const email = typeof isi === "string" ? isi.trim() : "";
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { sukses: false, kode: "EMAIL_AKUN_TIDAK_VALID" };
+  }
+  if (email.toLowerCase() === user.email?.toLowerCase()) {
+    return { sukses: false, kode: "EMAIL_AKUN_SAMA" };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ email });
+  if (error?.status === 429) return { sukses: false, kode: "TERLALU_BANYAK_PERCOBAAN" };
+  if (error) return { sukses: false, kode: "EMAIL_AKUN_GAGAL" };
   revalidatePath("/", "layout");
   return { sukses: true, data: undefined };
 }

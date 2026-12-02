@@ -78,6 +78,12 @@ docker run -d --name rojo-worker --restart unless-stopped --env-file /path/worke
    verifikasi dari Supabase. Signup publik tetap mengikuti pengaturan Supabase yang sudah berlaku.
    Template undangan dan pemulihan kata sandi memakai alur masing-masing.
 
+Untuk perubahan alamat email di halaman **Pengaturan akun**, aktifkan **Secure email change**
+di penyedia Email Supabase. Gunakan tautan yang sama pada template **Change email address**
+dengan parameter `type=email_change`. Setelah Custom SMTP perusahaan siap, uji kedua konfirmasi
+di staging dengan `AUTH_EMAIL_CHANGE_ENABLED=true`. Terapkan variabel itu di produksi setelah
+uji staging lulus, lalu deploy ulang.
+
 ## Produksi di VPS (M13)
 
 Stack memakai Docker Compose dengan Next.js, worker ZIP, dan Caddy sebagai reverse proxy HTTPS.

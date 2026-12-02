@@ -18,7 +18,7 @@ export default async function Page({
   const valid =
     typeof token_hash === "string" &&
     /^[A-Za-z0-9_-]{16,256}$/.test(token_hash) &&
-    type === "email" &&
+    (type === "email" || type === "email_change") &&
     status !== "gagal";
   return (
     <main className="flex w-full items-center justify-center lg:w-1/2">
@@ -27,12 +27,14 @@ export default async function Page({
         <p className="text-sm text-gray-600 dark:text-gray-400">
           {valid
             ? "Tekan tombol di bawah untuk mengonfirmasi alamat email akun Anda."
-            : "Tautan konfirmasi tidak valid atau sudah kedaluwarsa. Hubungi admin untuk tautan baru."}
+            : status === "menunggu"
+              ? "Konfirmasi diterima. Periksa kotak masuk lainnya untuk menyelesaikan perubahan email."
+              : "Tautan konfirmasi tidak valid atau sudah kedaluwarsa. Hubungi admin untuk tautan baru."}
         </p>
         {valid ? (
           <form action={konfirmasiEmail}>
             <input type="hidden" name="token" value={token_hash} />
-            <input type="hidden" name="tipe" value="email" />
+            <input type="hidden" name="tipe" value={type} />
             <Button type="submit" size="sm">
               Konfirmasi email
             </Button>
