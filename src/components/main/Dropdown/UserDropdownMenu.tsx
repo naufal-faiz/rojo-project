@@ -4,6 +4,7 @@ import { DropdownItem } from "./DropdownItem";
 import { SignOutIcon } from "@/icons/userMenuIcons";
 import { signOutAction } from "@/lib/data/action/authAction";
 import { userMenuItems } from "./userMenuItems";
+import type { IdentitasAkun } from "@/lib/data/identitasAkun";
 
 /** Kelas satu item menu pengguna. */
 const KELAS_ITEM = [
@@ -22,17 +23,18 @@ const KELAS_KELUAR = [
 interface UserDropdownMenuProps {
   /** Menutup menu setelah item diklik */
   onClose: () => void;
+  akun: IdentitasAkun;
 }
 
 /** Isi menu pengguna: identitas, tautan menu, dan tombol keluar. */
-const UserDropdownMenu: React.FC<UserDropdownMenuProps> = ({ onClose }) => (
+const UserDropdownMenu: React.FC<UserDropdownMenuProps> = ({ onClose, akun }) => (
   <>
     <div>
-      <span className="block font-medium text-gray-700 text-theme-sm dark:text-gray-400">
-        Musharof Chowdhury
+      <span className="block truncate font-medium text-gray-700 text-theme-sm dark:text-gray-400">
+        {akun.nama}
       </span>
-      <span className="mt-0.5 block text-theme-xs text-gray-500 dark:text-gray-400">
-        randomuser@pimjo.com
+      <span className="mt-0.5 block truncate text-theme-xs text-gray-500 dark:text-gray-400">
+        {akun.email}
       </span>
     </div>
 

@@ -6,6 +6,7 @@ import HeaderActions from "./HeaderActions";
 import HeaderSearch from "./HeaderSearch";
 import HeaderSidebarToggle from "./HeaderSidebarToggle";
 import { ApplicationMenuIcon } from "@/icons/headerIcons";
+import type { IdentitasAkun } from "@/lib/data/identitasAkun";
 
 /** Kelas header serta dua bilah di dalamnya. */
 const KELAS_HEADER = [
@@ -21,7 +22,7 @@ const KELAS_TOMBOL_MENU = [
   "hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 lg:hidden",
 ].join(" ");
 
-const AppHeader: React.FC = () => {
+const AppHeader: React.FC<{ akun: IdentitasAkun }> = ({ akun }) => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
 
   const toggleApplicationMenu = () => {
@@ -38,26 +39,32 @@ const AppHeader: React.FC = () => {
             <Image
               width={180}
               height={32}
-              className="dark:hidden"
+              className="h-auto max-w-32 dark:hidden sm:max-w-full"
               src="/images/logo/logo-banner.png"
               alt="Logo"
             />
             <Image
               width={180}
               height={32}
-              className="hidden dark:block"
+              className="hidden h-auto max-w-32 dark:block sm:max-w-full"
               src="/images/logo/logo-banner-dark.png"
               alt="Logo"
             />
           </Link>
 
-          <button onClick={toggleApplicationMenu} className={KELAS_TOMBOL_MENU}>
+          <button
+            type="button"
+            onClick={toggleApplicationMenu}
+            className={KELAS_TOMBOL_MENU}
+            aria-label="Menu akun dan notifikasi"
+            aria-expanded={isApplicationMenuOpen}
+          >
             <ApplicationMenuIcon />
           </button>
 
           <HeaderSearch />
         </div>
-        <HeaderActions isOpen={isApplicationMenuOpen} />
+        <HeaderActions isOpen={isApplicationMenuOpen} akun={akun} />
       </div>
     </header>
   );

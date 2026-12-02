@@ -13,7 +13,7 @@ export type UserMenuItem = {
 
 /** Item menu pengguna selain tombol keluar. */
 export const userMenuItems: UserMenuItem[] = [
-  { label: "Edit profile", href: "/profile", Icon: EditProfileIcon },
-  { label: "Account settings", href: "/profile", Icon: AccountSettingsIcon },
-  { label: "Support", href: "/profile", Icon: SupportIcon },
+  { label: "Profil saya", href: "/profil", Icon: EditProfileIcon },
+  { label: "Pengaturan akun", href: "/akun", Icon: AccountSettingsIcon },
+  { label: "Bantuan", href: "/bantuan", Icon: SupportIcon },
 ];

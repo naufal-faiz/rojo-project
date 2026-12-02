@@ -3,10 +3,12 @@ import React from "react";
 import ThemeToggler from "@/components/common/ThemeToggler";
 import NotificationDropdown from "@/components/main/Header/NotificationDropdown";
 import UserDropdown from "@/components/main/Dropdown/UserDropdown";
+import type { IdentitasAkun } from "@/lib/data/identitasAkun";
 
 interface HeaderActionsProps {
   /** Menu aplikasi sedang terbuka (layar kecil) */
   isOpen: boolean;
+  akun: IdentitasAkun;
 }
 
 /** Kelas panel aksi, tanpa keadaan buka/tutup. */
@@ -16,7 +18,7 @@ const KELAS_PANEL = [
 ].join("");
 
 /** Panel kanan header: pengalih tema, notifikasi, dan menu pengguna. */
-const HeaderActions: React.FC<HeaderActionsProps> = ({ isOpen }) => {
+const HeaderActions: React.FC<HeaderActionsProps> = ({ isOpen, akun }) => {
   const kelas = (isOpen ? "flex" : "hidden") + KELAS_PANEL;
   return (
     <div className={kelas}>
@@ -29,7 +31,7 @@ const HeaderActions: React.FC<HeaderActionsProps> = ({ isOpen }) => {
         {/* <!-- Notification Menu Area --> */}
       </div>
       {/* <!-- User Area --> */}
-      <UserDropdown />
+      <UserDropdown akun={akun} />
     </div>
   );
 };

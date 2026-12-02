@@ -1,6 +1,6 @@
 "use client";
-import Image from "next/image";
 import React, { useState } from "react";
+import type { IdentitasAkun } from "@/lib/data/identitasAkun";
 import { Dropdown } from ".";
 import UserDropdownMenu from "./UserDropdownMenu";
 import { ArrowDownMenuIcon } from "@/icons/userMenuIcons";
@@ -14,7 +14,7 @@ const KELAS_PANEL = [
 /** Kelas panah bawah; spasi di akhir menyambung kelas keadaan terbuka. */
 const KELAS_PANAH = "stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 ";
 
-export default function UserDropdown() {
+export default function UserDropdown({ akun }: { akun: IdentitasAkun }) {
   const [isOpen, setIsOpen] = useState(false);
 
   function toggleDropdown(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
@@ -29,19 +29,25 @@ export default function UserDropdown() {
     <div className="relative">
       <button
         onClick={toggleDropdown}
+        type="button"
+        aria-label="Menu akun"
+        aria-expanded={isOpen}
         className="flex items-center text-gray-700 dark:text-gray-400 dropdown-toggle"
       >
-        <span className="mr-3 overflow-hidden rounded-full h-11 w-11">
-          <Image width={40} height={40} src="/images/user/user-01.png" alt="User" />
+        <span
+          aria-hidden="true"
+          className="mr-2 grid size-9 place-items-center rounded-full bg-gray-100 font-semibold dark:bg-gray-800"
+        >
+          {akun.inisial}
         </span>
 
-        <span className="block mr-1 font-medium text-theme-sm">Musharof</span>
+        <span className="mr-1 max-w-28 truncate font-medium text-theme-sm">{akun.nama}</span>
 
         <ArrowDownMenuIcon className={KELAS_PANAH + (isOpen ? "rotate-180" : "")} />
       </button>
 
       <Dropdown isOpen={isOpen} onClose={closeDropdown} className={KELAS_PANEL}>
-        <UserDropdownMenu onClose={closeDropdown} />
+        <UserDropdownMenu akun={akun} onClose={closeDropdown} />
       </Dropdown>
     </div>
   );
