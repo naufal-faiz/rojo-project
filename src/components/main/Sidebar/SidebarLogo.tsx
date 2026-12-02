@@ -7,7 +7,7 @@ import { useSidebar } from "@/lib/context/SidebarContext";
 
 // Kelas wadah logo sidebar
 const sidebarLogoClass = [
-  "flex h-14 items-center justify-start lg:-mx-3 lg:h-[57px] lg:border-b",
+  "flex h-14 items-center lg:-mx-3 lg:h-[57px] lg:border-b",
   "lg:border-gray-200 lg:px-3 dark:lg:border-gray-800",
 ].join(" ");
 
@@ -16,8 +16,8 @@ const SidebarLogo: React.FC = () => {
   const isFullView = isExpanded || isHovered || isMobileOpen;
 
   return (
-    <div className={sidebarLogoClass}>
-      <Link href="/admin" className="hidden lg:block">
+    <div className={`${sidebarLogoClass} ${isFullView ? "justify-start" : "justify-center"}`}>
+      <Link href="/" className="hidden lg:block" aria-label="Dashboard">
         {isFullView ? (
           <>
             <Image

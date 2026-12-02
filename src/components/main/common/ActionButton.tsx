@@ -40,13 +40,13 @@ const actionButtonBase = [
   "focus:outline-hidden focus:ring-3 focus:ring-brand-500/15",
 ].join(" ");
 
-export const actionButtonClass = (tone: ActionTone = "brand") =>
+export const actionButtonClass = (tone: ActionTone = "info") =>
   actionButtonBase + " " + tones[tone];
 
 export default function ActionButton({
   children,
   icon,
-  tone = "brand",
+  tone = "info",
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
   icon: React.ReactNode;

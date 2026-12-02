@@ -16,7 +16,9 @@ export default function HeaderSearchResults({
   tutup: () => void;
 }) {
   const baris = useRef<HTMLAnchorElement>(null);
-  useEffect(() => baris.current?.scrollIntoView({ block: "nearest" }), [aktif]);
+  useEffect(() => {
+    baris.current?.scrollIntoView?.({ block: "nearest" });
+  }, [aktif]);
 
   return (
     <ul
@@ -32,6 +34,7 @@ export default function HeaderSearchResults({
         <li key={path}>
           <Link
             href={path}
+            prefetch={false}
             ref={indeks === aktif ? baris : null}
             onClick={tutup}
             aria-current={indeks === aktif ? "true" : undefined}

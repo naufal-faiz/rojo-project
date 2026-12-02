@@ -37,7 +37,9 @@ export default function HeaderSearch() {
     <div
       className="relative order-last w-full min-w-0 lg:order-none lg:max-w-sm"
       onBlur={(e) => {
-        if (!e.relatedTarget || !e.currentTarget.contains(e.relatedTarget)) tutup();
+        if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) {
+          tutup();
+        }
       }}
       onKeyDown={(e) => {
         if (e.key === "Escape") {

@@ -39,15 +39,9 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           </Button>
           <Button
             size="sm"
+            variant={variant}
             onClick={onConfirm}
             disabled={isLoading}
-            className={
-              variant === "danger"
-                ? "bg-error-500 hover:bg-error-600 text-white"
-                : variant === "warning"
-                  ? "bg-warning-500 hover:bg-warning-600 text-white"
-                  : ""
-            }
           >
             {isLoading ? "Memproses..." : confirmLabel}
           </Button>

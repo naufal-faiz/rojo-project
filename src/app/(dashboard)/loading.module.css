@@ -1,9 +1,38 @@
 .gear {
-  animation: safety-step 6s steps(6, end) infinite;
+  animation: safety-step 6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.gear path:last-child {
+  fill: currentColor;
 }
 
 @keyframes safety-step {
-  to {
+  0% {
+    transform: rotate(0deg);
+  }
+  5%,
+  16.66% {
+    transform: rotate(60deg);
+  }
+  21.66%,
+  33.33% {
+    transform: rotate(120deg);
+  }
+  38.33%,
+  50% {
+    transform: rotate(180deg);
+  }
+  55%,
+  66.66% {
+    transform: rotate(240deg);
+  }
+  71.66%,
+  83.33% {
+    transform: rotate(300deg);
+  }
+  88.33%,
+  100% {
     transform: rotate(360deg);
   }
 }
