@@ -20,7 +20,9 @@ export default function RiwayatView({
   const h = useRiwayat(daftar);
   const dari = (id: string) => peserta.filter((r) => r.pelaksanaanId === id);
   const lulus = (id: string) => dari(id).filter((r) => r.hasil === "LULUS");
-  const p = daftar.aktif;
+  const p =
+    daftar.rows.find(({ id }) => id === h.idAktif) ??
+    (daftar.aktif?.id === h.idAktif ? daftar.aktif : null);
 
   return (
     <>
@@ -45,6 +47,7 @@ export default function RiwayatView({
       />
       {p && (
         <RiwayatDetailModal
+          key={p.id}
           p={p}
           peserta={dari(p.id)}
           simpan={h.simpan}

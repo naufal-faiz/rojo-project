@@ -1,19 +1,23 @@
 "use client";
 
+import { useRef } from "react";
 import Button from "@/components/ui/button/Button";
 import ConfirmDialog from "@/components/main/common/ConfirmDialog";
 import DokumenChips from "@/components/main/pendaftaran/DokumenChips";
 import SesiHabisDialog from "@/components/auth/SesiHabisDialog";
 import type { PesertaRiwayat } from "@/lib/data/bacaRiwayat";
+import { FileUpload } from "@/icons";
 
 import { useScanSertifikat } from "./useScanSertifikat";
 
 export default function ScanSertifikat({ peserta }: { peserta: PesertaRiwayat }) {
   const { sibuk, konfirmasi, setKonfirmasi, unggah, putuskan, sesiHabis } =
     useScanSertifikat(peserta);
+  const input = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-gray-50 p-2 dark:bg-white/5">
+      <span className="text-xs font-medium text-gray-700 dark:text-gray-300">Scan sertifikat</span>
       {peserta.scan && (
         <DokumenChips
           dok={{ SURAT_KERJA: peserta.scan }}
@@ -36,10 +40,22 @@ export default function ScanSertifikat({ peserta }: { peserta: PesertaRiwayat })
           </Button>
         </>
       ) : (
-        <label className="text-gray-700 dark:text-gray-300">
-          {peserta.scan ? "Pilih pengganti" : "Unggah scan sertifikat"}
+        <>
+          <Button
+            size="sm"
+            variant="outline"
+            startIcon={<FileUpload className="size-4" />}
+            disabled={sibuk}
+            onClick={() => input.current?.click()}
+          >
+            {sibuk ? "Mengunggah…" : peserta.scan ? "Pilih scan pengganti" : "Unggah sertifikat"}
+          </Button>
+          <span className="text-xs text-gray-600 dark:text-gray-400">
+            PDF, JPG, PNG · maks. 3 MB
+          </span>
           <input
-            className="ml-2"
+            ref={input}
+            hidden
             type="file"
             accept=".png,.jpg,.jpeg,.pdf"
             disabled={sibuk}
@@ -49,7 +65,7 @@ export default function ScanSertifikat({ peserta }: { peserta: PesertaRiwayat })
               if (file) void unggah(file);
             }}
           />
-        </label>
+        </>
       )}
       <ConfirmDialog
         isOpen={konfirmasi !== null}
