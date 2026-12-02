@@ -19,8 +19,8 @@ Aturan pemakaian:
 | B3 | Pendaftaran, peserta, dokumen di Drive | Selesai |
 | B4 | Antrean dan permohonan | Selesai |
 | B5 | Unduhan ZIP dan notifier progres | Selesai |
-| B6 | Hasil, sertifikat, riwayat, dashboard | Sedang dikerjakan |
-| B7 | Hardening dan go-live | Belum |
+| B6 | Hasil, sertifikat, riwayat, dashboard | Selesai |
+| B7 | Hardening dan go-live | Sedang dikerjakan |
 
 ## Checklist tugas manual (hanya pemilik)
 
@@ -49,7 +49,7 @@ Aturan pemakaian:
   (waktu, progres, tutup tab, dua unduhan bersamaan).
 
 **B6**
-- [ ] M12. UAT 2 dengan sertifikat asli (hasil, nomor, masa berlaku, scan, Riwayat Kegiatan)
+- [x] M12. UAT 2 dengan sertifikat asli (hasil, nomor, masa berlaku, scan, Riwayat Kegiatan)
 
 **B7**
 - [ ] M13. DNS, SSL, firewall, `.env` produksi di VPS
@@ -191,3 +191,6 @@ Aturan pemakaian:
 - Uji database development dengan rollback mencakup filter riwayat dan hasil opsional. Uji
   unggah, pembatalan, dan penggantian scan memakai Drive tiruan.
 - Pemilik menjalankan M12 untuk memverifikasi alur browser dan Drive sebelum B7.
+
+### 2026-12-02 — M12 lulus, B7 dimulai
+- Pemilik mengonfirmasi penyimpanan hasil sekaligus berhasil di Vercel Preview dan M12 lulus.
