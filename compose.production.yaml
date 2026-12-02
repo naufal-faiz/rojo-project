@@ -1,0 +1,45 @@
+services:
+  web:
+    image: rojo-web:local
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        NEXT_PUBLIC_SITE_URL: https://${ROJO_HOST:?Isi ROJO_HOST}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?Isi URL Supabase}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?Isi publishable key Supabase}
+    env_file: /etc/rojo/web.env
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_SITE_URL: https://${ROJO_HOST}
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    env_file: /etc/rojo/worker.env
+    environment:
+      NODE_ENV: production
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  proxy:
+    image: caddy:2-alpine
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ROJO_HOST: ${ROJO_HOST:?Isi ROJO_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    restart: unless-stopped
+
+volumes:
+  caddy_data:

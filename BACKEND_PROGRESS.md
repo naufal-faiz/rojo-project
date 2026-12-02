@@ -202,3 +202,9 @@ Aturan pemakaian:
 - Script arsip hanya memproses dokumen berstatus arsip yang sudah 30 hari, masih berada di
   folder arsip, dan tidak dipakai data aktif. Uji sinkronisasi dan pembersihan memakai Drive
   dan database tiruan. Jadwal produksi menunggu M15 dan verifikasi folder produksi.
+
+### 2026-12-02 — Konfigurasi VPS siap untuk M13
+- Compose menyiapkan Next.js, worker ZIP, dan Caddy. Panduan DNS, migrasi produksi, environment,
+  HTTPS, cron arsip, serta persiapan SMTP, backup, dan serah terima ada di README.
+- Konfigurasi Compose tervalidasi dengan nilai dummy. Build image dan uji HTTPS di VPS menunggu
+  VPS, domain, dan environment produksi dari pemilik.

@@ -57,3 +57,74 @@ Untuk menjalankan worker yang sama di VPS klien, gunakan environment produksi di
 docker build -f Dockerfile.worker -t rojo-worker .
 docker run -d --name rojo-worker --restart unless-stopped --env-file /path/worker.env rojo-worker
 ```
+
+## Produksi di VPS (M13)
+
+Stack memakai Docker Compose dengan Next.js, worker ZIP, dan Caddy sebagai reverse proxy HTTPS.
+Siapkan tiga file berizin `0600` di `/etc/rojo/`. Isi nilai langsung di VPS.
+
+| File | Isi |
+| --- | --- |
+| `deploy.env` | `ROJO_HOST` (domain tanpa skema), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` |
+| `web.env` | `DATABASE_URL`, tiga variabel OAuth Drive, ID folder induk dan arsip Drive, serta empat variabel R2 dengan izin baca |
+| `worker.env` | `DATABASE_URL`, tiga variabel OAuth Drive, `GOOGLE_DRIVE_ARCHIVE_FOLDER_ID`, serta empat variabel R2 dengan izin baca dan tulis. Opsi TTL dan konkurensi ada di `.env.example` |
+
+Gunakan Supabase, Google Drive, dan R2 produksi. Ikuti daftar variabel di `.env.example`.
+Worker memerlukan ruang sementara untuk file sumber dan ZIP. Worker membersihkan ZIP kedaluwarsa
+secara berkala dan aturan lifecycle R2 pada prefiks `zip/` menjadi cadangan.
+
+1. Arahkan DNS domain ke VPS. Buka TCP 80 dan 443 di firewall penyedia. Pertahankan akses SSH
+   untuk admin. Compose hanya menerbitkan port reverse proxy.
+2. Dari checkout dengan commit yang akan dirilis, jalankan:
+
+   ```sh
+   docker compose -f compose.production.yaml --env-file /etc/rojo/deploy.env config --quiet
+   docker compose -f compose.production.yaml --env-file /etc/rojo/deploy.env build
+   ```
+
+3. Siapkan schema Supabase produksi dengan migrasi tersimpan sebelum menyalakan aplikasi. Gunakan
+   file privat sementara dengan `DIRECT_URL` produksi dan jalankan pada image yang baru dibangun:
+
+   ```sh
+   docker run --rm --env-file /etc/rojo/migrate.env rojo-web:local \
+     node node_modules/prisma/build/index.js migrate deploy
+   ```
+
+4. Jalankan stack dan periksa status layanan:
+
+   ```sh
+   docker compose -f compose.production.yaml --env-file /etc/rojo/deploy.env up -d
+   docker compose -f compose.production.yaml --env-file /etc/rojo/deploy.env ps
+   docker compose -f compose.production.yaml --env-file /etc/rojo/deploy.env logs --tail=40 worker proxy
+   ```
+
+5. Pastikan HTTPS berhasil dan worker melaporkan `Worker ZIP aktif.`. Masukkan domain produksi
+   ke pengaturan URL Supabase Auth. Verifikasi login, unggah, pratinjau, dan unduh dengan data uji.
+
+### Jadwal arsip Drive
+
+Setelah kebijakan backup M15 dan verifikasi folder arsip produksi selesai, pasang tugas harian
+di crontab akun yang menjalankan Compose. Ganti `/srv/rojo` dengan lokasi checkout sebenarnya.
+Perintah menghapus permanen file yang berstatus arsip setidaknya 30 hari, masih di folder arsip,
+dan tanpa referensi aktif. Catatan database ditandai terhapus.
+
+```cron
+15 2 * * * cd /srv/rojo && docker compose -f compose.production.yaml --env-file /etc/rojo/deploy.env run --rm --no-deps -T worker node --import tsx scripts/bersihkan-arsip-drive.mts
+```
+
+### Sebelum go-live (M14–M17)
+
+1. **M14.** Konfigurasikan Custom SMTP di Supabase Auth produksi. Uji undangan dan pemulihan
+   kata sandi dengan akun uji sebelum mengirim akses ke Anggi dan Aurel.
+2. **M15.** Pemilik menentukan jadwal backup Supabase, cakupan backup Drive, dan siapa yang
+   boleh memulihkan data. Uji pemulihan di environment terpisah sebelum mengaktifkan cron arsip.
+3. **M16.** Dari browser lain, uji daftar dengan lebih dari 12 baris, durasi toast, dan PDF di tab
+   baru. Gunakan dokumen sintetis untuk memeriksa cek dan pemulihan nama di Drive.
+4. **M17.** Klien menyiapkan Google Cloud project di organisasi Workspace, mengaktifkan Drive
+   API, memilih Audience **Internal**, dan membuat OAuth client **Desktop app**. Jalankan
+   `node scripts/setup-drive.mjs auth`, `folders`, lalu `check` dari checkout terpisah dengan
+   `.env` privat dan scope `drive.file`. Masukkan hasilnya ke file environment VPS yang sesuai.
+   Verifikasi folder privat dan alur unggah, pratinjau, serta ZIP dengan data sintetis sebelum
+   membuka akses produksi. Jadwalkan pelatihan Anggi dan Aurel setelah uji lulus.
+
+Catat hasil setiap tahap di `BACKEND_PROGRESS.md`.
