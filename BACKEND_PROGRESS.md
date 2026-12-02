@@ -18,8 +18,8 @@ Aturan pemakaian:
 | B2 | Master Pelatihan dan Kelas, setup Drive | Selesai |
 | B3 | Pendaftaran, peserta, dokumen di Drive | Selesai |
 | B4 | Antrean dan permohonan | Selesai |
-| B5 | Unduhan ZIP dan notifier progres | Sedang dikerjakan |
-| B6 | Hasil, sertifikat, riwayat, dashboard | Belum |
+| B5 | Unduhan ZIP dan notifier progres | Selesai |
+| B6 | Hasil, sertifikat, riwayat, dashboard | Sedang dikerjakan |
 | B7 | Hardening dan go-live | Belum |
 
 ## Checklist tugas manual (hanya pemilik)
@@ -45,7 +45,7 @@ Aturan pemakaian:
 - [x] M10. Pemilik mengonfirmasi alur B4 berjalan di Vercel Preview.
 
 **B5**
-- [ ] M11. Setup Railway Free atau Trial dan R2 privat, lalu uji ZIP sekitar 30 peserta sintetis
+- [x] M11. Setup Railway Free atau Trial dan R2 privat, lalu uji ZIP sekitar 30 peserta sintetis
   (waktu, progres, tutup tab, dua unduhan bersamaan).
 
 **B6**
@@ -179,3 +179,6 @@ Aturan pemakaian:
 - Lint, tsc, build, dan pemeriksaan ukuran ekuivalen PowerShell lulus. Uji ZIP sintetis, retry,
   checksum, metadata R2 tiruan, dan klaim job di tabel sementara Supabase development lulus.
 - Uji image Docker serta alur Vercel, Railway, dan R2 menunggu konfigurasi staging M11.
+
+### 2026-12-02 — M11 lulus, B6 dimulai
+- Pemilik mengonfirmasi M11 lulus dan unduhan ZIP dimulai otomatis di Vercel Preview.
