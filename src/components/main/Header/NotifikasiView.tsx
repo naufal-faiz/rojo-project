@@ -4,15 +4,20 @@ import { useState } from "react";
 import PageHeader from "@/components/main/common/PageHeader";
 import { useUnduhan } from "@/lib/context/UnduhanContext";
 import { tugasAktif } from "@/lib/context/useToastUnduhan";
+import { useIzin } from "@/lib/context/AksesContext";
 import NotificationItem from "./NotificationItem";
 
 export default function NotifikasiView() {
+  const bolehUnduh = useIzin("kelola_unduhan");
   const { daftar, statusDaftar, mulai, unduh } = useUnduhan();
   const [status, setStatus] = useState("semua");
   const tampil = daftar.filter(
     (tugas) =>
       status === "semua" || (status === "aktif" ? tugasAktif(tugas) : tugas.status === status),
   );
+  if (!bolehUnduh) {
+    return <PageHeader title="Notifikasi" description="Belum ada notifikasi aktivitas." />;
+  }
 
   return (
     <>

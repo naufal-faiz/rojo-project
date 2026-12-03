@@ -1,4 +1,5 @@
 "use client";
+import { useIzin } from "@/lib/context/AksesContext";
 
 import DataTable from "@/components/main/common/DataTable";
 import PageHeader from "@/components/main/common/PageHeader";
@@ -17,6 +18,7 @@ export default function RiwayatView({
   daftar: DaftarPermohonan;
   peserta: PesertaRiwayat[];
 }) {
+  const kelola = useIzin("kelola_permohonan");
   const h = useRiwayat(daftar);
   const dari = (id: string) => peserta.filter((r) => r.pelaksanaanId === id);
   const lulus = (id: string) => dari(id).filter((r) => r.hasil === "LULUS");
@@ -50,7 +52,7 @@ export default function RiwayatView({
           key={p.id}
           p={p}
           peserta={dari(p.id)}
-          simpan={h.simpan}
+          simpan={kelola ? h.simpan : undefined}
           sibuk={h.sibuk}
           onClose={() => h.setAktif()}
         />

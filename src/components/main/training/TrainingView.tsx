@@ -1,4 +1,5 @@
 "use client";
+import { useIzin } from "@/lib/context/AksesContext";
 
 import SesiHabisDialog from "@/components/auth/SesiHabisDialog";
 import ConfirmDialog from "@/components/main/common/ConfirmDialog";
@@ -13,6 +14,7 @@ import { trainingColumns } from "./TrainingColumns";
 import { useTrainingView } from "./useTrainingView";
 
 export default function TrainingView({ daftar }: { daftar: DaftarPelatihan }) {
+  const kelola = useIzin("kelola_pelatihan");
   const view = useTrainingView();
   const router = useRouter();
   const [memuat, muat] = useTransition();
@@ -29,11 +31,15 @@ export default function TrainingView({ daftar }: { daftar: DaftarPelatihan }) {
       <PageHeader
         title="Pelatihan"
         description="Jenis pelatihan beserta kelasnya."
-        primaryAction={{
-          label: "Tambah pelatihan",
-          onClick: () => view.buka("baru"),
-          icon: <PlusIcon className="size-4" />,
-        }}
+        primaryAction={
+          kelola
+            ? {
+                label: "Tambah pelatihan",
+                onClick: () => view.buka("baru"),
+                icon: <PlusIcon className="size-4" />,
+              }
+            : undefined
+        }
       />
       <DataTable<BarisPelatihan>
         data={daftar.rows}
@@ -51,7 +57,7 @@ export default function TrainingView({ daftar }: { daftar: DaftarPelatihan }) {
           kelasDari: (row) => row.kelas,
           onEdit: view.buka,
           onHapus: view.setHapus,
-        })}
+        }).filter((kolom) => kelola || kolom.header !== "Aksi")}
       />
       {view.edit && !view.konfirmasiKelas && (
         <TrainingFormModal

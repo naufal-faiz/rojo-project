@@ -85,10 +85,13 @@ Perubahan dari PRD v0.1 yang kini resmi:
 
 ## 3. Pengguna
 
-- **Anggi** (operator pendaftaran): mendaftarkan peserta, mengunggah dokumen, menyatakan data lengkap.
-- **Aurel** (admin): mengelola antrean, membuat permohonan, mengunduh berkas, mencatat hasil.
-- Fase ini memakai satu role. Semua pengecekan izin lewat satu fungsi (mis. `bolehMelakukan(user, aksi)`) agar mudah dipisah per role nanti.
-- Marketing dan atasan: **[BELUM DIPUTUSKAN]** apakah mendapat akun.
+- **Anggi — Marketing:** membuat, mengurus, dan mengirim pendaftaran ke antrean. Di luar
+  Pendaftaran, akses Marketing sebatas melihat.
+- **Aurel — Administrator:** edit dan hapus data, mengembalikan pendaftaran dari antrean,
+  mengelola permohonan, mengunduh ZIP, serta mencatat hasil dan sertifikat.
+- Hak membuat dan mengirim pendaftaran ke antrean khusus Marketing. Kedua role dapat melihat
+  status dan mengelola akun masing-masing. Pengecekan izin di server memakai `bolehMelakukan`.
+- Akun yang berada dalam cakupan saat ini adalah Anggi dan Aurel.
 - Peserta dan perusahaan klien tidak mengakses sistem.
 
 ## 4. Alur domain (tetap, tidak boleh diubah tanpa persetujuan)
@@ -269,7 +272,7 @@ Urutan mengikuti ketergantungan. Satu fase selesai penuh sebelum fase berikutnya
 
 ## 11. Pertanyaan terbuka
 
-1. **Wajib dijawab sebelum B0 selesai:** apakah Marketing dan atasan mendapat akun, dan apakah perlu pembedaan role?
+1. **Diputuskan:** Anggi memakai role Marketing dan Aurel memakai role Administrator.
 2. **M8 diputuskan:** KTP dan ijazah disimpan selama 5 tahun sejak masing-masing dokumen diunggah.
    Persetujuan peserta diberikan melalui formulir pakta integritas fisik.
 3. **B7 diputuskan:** arsip penggantian dihapus permanen setelah 30 hari di arsip. Untuk peserta

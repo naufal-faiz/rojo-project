@@ -14,7 +14,10 @@ Next.js (App Router) + TypeScript + Tailwind v4 (template TailAdmin) + Prisma + 
 4. Status permohonan yang disimpan hanya AKTIF/DITUNDA/DIBATALKAN. Belum mulai/berjalan/selesai dihitung dari tanggal sesi.
 5. Pakta integritas selalu diupload baru per pendaftaran. Dokumen lain boleh dipakai ulang dengan pengingat crosscheck.
 6. Perusahaan tanpa UI master: dipilih atau dibuat inline di form peserta; depot/cabang tampil "PT A - Banjar", HQ tidak diberi label.
-7. Peran: sementara satu role. Anggi (operator pendaftaran), Aurel (antrean, permohonan, unduh). Buat pengecekan izin dalam satu fungsi agar mudah dipisah nanti.
+7. Peran: Anggi (Marketing) membuat, mengurus, dan mengirim pendaftaran. Di luar Pendaftaran,
+   Marketing hanya melihat. Aurel (Administrator) dapat edit dan hapus, mengelola antrean,
+   permohonan, hasil, dan unduhan. Hak kirim pendaftaran khusus Marketing. Periksa izin
+   lewat `bolehMelakukan` dan baca role dari `app_metadata.rojo_role`.
 
 ## Aturan UI
 - Pakai komponen template yang ada (Modal, ConfirmDialog, Alert, Button, Badge, DataTable). Jangan membuat gaya baru.

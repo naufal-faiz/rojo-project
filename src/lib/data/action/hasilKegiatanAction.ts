@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { StatusHasil } from "@/lib/generated/prisma/enums";
-import { sesiAksi } from "@/lib/data/sesiAksi";
+import { galatIzin } from "@/lib/data/sesiAksi";
 import { idValid } from "@/lib/data/dokumenInput";
 import { permohonanSelesai } from "@/lib/data/filterJadwal";
 import { kolomHasil, type KolomHasil, type PerubahanHasil } from "@/lib/data/hasilKegiatanTypes";
@@ -26,7 +26,8 @@ export async function hasilKegiatanAction(
   pelaksanaanId: string,
   perubahan: PerubahanHasil[],
 ): Promise<HasilData> {
-  if (!(await sesiAksi("kelola_permohonan"))) return { sukses: false, kode: "SESI_HABIS" };
+  const akses = await galatIzin("kelola_permohonan");
+  if (akses) return { sukses: false, kode: akses };
   if (!idValid(pelaksanaanId) || !Array.isArray(perubahan)) {
     return { sukses: false, kode: "HASIL_TIDAK_VALID" };
   }

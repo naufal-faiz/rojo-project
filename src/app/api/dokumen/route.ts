@@ -1,5 +1,5 @@
 import { revalidatePath } from "next/cache";
-import { sesiAksi } from "@/lib/data/sesiAksi";
+import { galatIzin } from "@/lib/data/sesiAksi";
 import { cekFileDokumen, cocokIsiDokumen, idValid, jenisDrive } from "@/lib/data/dokumenInput";
 import { bacaFormDokumen } from "@/lib/data/bacaFormDokumen";
 import { simpanUnggahan } from "@/lib/data/kelolaDokumen";
@@ -9,15 +9,17 @@ import type { JenisUnggahan } from "@/lib/data/dokumenInput";
 const tolak = (kode: string, status: number) => Response.json({ sukses: false, kode }, { status });
 
 export async function POST(request: Request) {
-  if (!(await sesiAksi("kelola_pendaftaran"))) return tolak("SESI_HABIS", 401);
+  const akses = await galatIzin("kelola_pendaftaran");
+  if (akses) return tolak(akses, akses === "SESI_HABIS" ? 401 : 403);
   try {
     const form = await bacaFormDokumen(request);
     if (!form) return tolak("FILE_TERLALU_BESAR", 413);
     const id = form.get("id");
     const pendaftaranId = form.get("pendaftaranId");
     const jenis = form.get("jenis");
-    if (jenis === "SERTIFIKAT" && !(await sesiAksi("kelola_permohonan"))) {
-      return tolak("SESI_HABIS", 401);
+    if (jenis === "SERTIFIKAT") {
+      const aksesSertifikat = await galatIzin("kelola_permohonan");
+      if (aksesSertifikat) return tolak(aksesSertifikat, 403);
     }
     const file = form.get("file");
     if (

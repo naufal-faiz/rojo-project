@@ -8,6 +8,7 @@ import SesiHabisDialog from "@/components/auth/SesiHabisDialog";
 import { useHasilPeserta } from "@/components/main/common/useHasilPeserta";
 import { cekDriveAction, pulihkanNamaDriveAction } from "@/lib/data/action/sinkronDriveAction";
 import type { StatusSinkronDrive } from "@/lib/data/sinkronDrive";
+import { useIzin } from "@/lib/context/AksesContext";
 
 const label = {
   HILANG: "File hilang atau tidak dapat diakses",
@@ -16,6 +17,7 @@ const label = {
 };
 
 export default function SinkronDrivePeserta({ id }: { id: string }) {
+  const kelola = useIzin("kelola_peserta");
   const [status, setStatus] = useState<StatusSinkronDrive>();
   const [sibuk, setSibuk] = useState(false);
   const [pilihan, setPilihan] = useState<string | null>(null);
@@ -67,14 +69,16 @@ export default function SinkronDrivePeserta({ id }: { id: string }) {
                 <p className="text-xs text-gray-600 dark:text-gray-400">{label[item.status]}</p>
               </div>
               {item.status === "NAMA_BERUBAH" ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={sibuk}
-                  onClick={() => setPilihan(item.id)}
-                >
-                  Pulihkan nama
-                </Button>
+                kelola && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={sibuk}
+                    onClick={() => setPilihan(item.id)}
+                  >
+                    Pulihkan nama
+                  </Button>
+                )
               ) : (
                 <p className="text-xs text-gray-600 dark:text-gray-400">
                   {item.jenis === "SERTIFIKAT"

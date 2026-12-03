@@ -11,7 +11,7 @@ export default async function Page({
 }: {
   searchParams: Promise<ParamsPeserta & { tab?: string }>;
 }) {
-  if (!(await sesiAksi("kelola_antrean"))) redirect("/auth/signin");
+  if (!(await sesiAksi("akses_dashboard"))) redirect("/auth/signin");
   const params = await searchParams;
   const tab = params.tab === "DIKEMBALIKAN" ? "DIKEMBALIKAN" : "SIAP";
   const [daftar, perusahaan, opsi, hitung] = await Promise.all([

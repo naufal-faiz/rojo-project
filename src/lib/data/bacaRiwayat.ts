@@ -3,7 +3,7 @@ import { hasilDok } from "./kelolaDokumen";
 import type { DaftarPermohonan } from "./bacaPermohonan";
 import { permohonanSelesai } from "./filterJadwal";
 
-export async function bacaRiwayatPeserta(daftar: DaftarPermohonan) {
+export async function bacaRiwayatPeserta(daftar: DaftarPermohonan, tampilkanPengganti: boolean) {
   const ids = [...daftar.rows.map((p) => p.id), ...(daftar.aktif ? [daftar.aktif.id] : [])];
   const rows = await prisma.pesertaPelaksanaan.findMany({
     where: {
@@ -24,7 +24,11 @@ export async function bacaRiwayatPeserta(daftar: DaftarPermohonan) {
       masaBerlaku: true,
       tanggalTerimaSertifikat: true,
       dokumen: {
-        where: { jenis: "SERTIFIKAT", deletedAt: null, status: { in: ["AKTIF", "PENDING"] } },
+        where: {
+          jenis: "SERTIFIKAT",
+          deletedAt: null,
+          status: { in: tampilkanPengganti ? ["AKTIF", "PENDING"] : ["AKTIF"] },
+        },
         select: { id: true, namaFile: true, mime: true, status: true },
         orderBy: { createdAt: "desc" },
       },

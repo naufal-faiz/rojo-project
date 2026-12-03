@@ -2,13 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { sesiAksi } from "@/lib/data/sesiAksi";
+import { galatIzin } from "@/lib/data/sesiAksi";
 import { idValid } from "@/lib/data/dokumenInput";
 import { kunciPeserta } from "@/lib/data/kunciPeserta";
 import type { HasilData } from "@/lib/data/pesertaInput";
 
 export async function kembalikanAntreanAction(id: string, catatan: string): Promise<HasilData> {
-  if (!(await sesiAksi("kelola_antrean"))) return { sukses: false, kode: "SESI_HABIS" };
+  const akses = await galatIzin("kelola_antrean");
+  if (akses) return { sukses: false, kode: akses };
   if (!idValid(id)) return { sukses: false, kode: "ANTREAN_BERUBAH" };
   if (typeof catatan !== "string" || !catatan.trim()) {
     return { sukses: false, kode: "CATATAN_KEMBALI_WAJIB" };

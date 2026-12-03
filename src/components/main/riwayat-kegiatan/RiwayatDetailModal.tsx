@@ -19,7 +19,7 @@ export default function RiwayatDetailModal({
 }: {
   p: Permohonan;
   peserta: PesertaRiwayat[];
-  simpan: (id: string, perubahan: PerubahanHasil[]) => Promise<boolean>;
+  simpan?: (id: string, perubahan: PerubahanHasil[]) => Promise<boolean>;
   sibuk: boolean;
   onClose: () => void;
 }) {
@@ -66,9 +66,9 @@ export default function RiwayatDetailModal({
             skp={p.sertifikasi === "KEMNAKER"}
             edits={edits}
             ubah={ubah}
-            sibuk={sibuk}
+            sibuk={sibuk || !simpan}
           />
-          {peserta.length > 0 && (
+          {simpan && peserta.length > 0 && (
             <div className="flex items-center justify-between gap-3 border-t border-gray-200 pt-3 dark:border-gray-800">
               <p role="status" className="text-xs text-gray-600 dark:text-gray-400">
                 {perubahan.length ? `${perubahan.length} peserta diubah` : "Belum ada perubahan"}

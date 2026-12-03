@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { bolehMelakukan } from "./izin";
+import { bolehMelakukan, type Aksi } from "./izin";
 import { cache } from "react";
 
 const pengguna = cache(async () => {
@@ -17,4 +17,10 @@ export async function sesiAksi(aksi: Parameters<typeof bolehMelakukan>[1]) {
 export async function penggunaAksi(aksi: Parameters<typeof bolehMelakukan>[1]) {
   const user = await pengguna();
   return bolehMelakukan(user, aksi) ? user : null;
+}
+
+export async function galatIzin(aksi: Aksi) {
+  const user = await pengguna();
+  if (!user) return "SESI_HABIS" as const;
+  return bolehMelakukan(user, aksi) ? null : ("AKSES_DITOLAK" as const);
 }

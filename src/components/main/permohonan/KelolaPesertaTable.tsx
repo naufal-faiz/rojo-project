@@ -17,7 +17,7 @@ export default function KelolaPesertaTable({
   sibuk,
 }: {
   peserta: Pendaftaran[];
-  keluarkan: (r: Pendaftaran) => void;
+  keluarkan?: (r: Pendaftaran) => void;
   sibuk: boolean;
 }) {
   return (
@@ -28,7 +28,7 @@ export default function KelolaPesertaTable({
       <ul className={daftarClass}>
         {peserta.length === 0 && (
           <li className="p-4 text-center text-sm text-gray-500">
-            Belum ada peserta. Pilih dari antrean.
+            {keluarkan ? "Belum ada peserta. Pilih dari antrean." : "Belum ada peserta."}
           </li>
         )}
         {peserta.map((r) => (
@@ -38,14 +38,16 @@ export default function KelolaPesertaTable({
               <p className="truncate text-xs text-gray-500">{label(r)}</p>
               <DokumenChips dok={r.dok} />
             </div>
-            <ActionButton
-              disabled={sibuk}
-              tone="error"
-              icon={<CloseLineIcon />}
-              onClick={() => keluarkan(r)}
-            >
-              Keluarkan
-            </ActionButton>
+            {keluarkan && (
+              <ActionButton
+                disabled={sibuk}
+                tone="error"
+                icon={<CloseLineIcon />}
+                onClick={() => keluarkan(r)}
+              >
+                Keluarkan
+              </ActionButton>
+            )}
           </li>
         ))}
       </ul>

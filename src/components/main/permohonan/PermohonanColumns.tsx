@@ -2,6 +2,7 @@
 import React from "react";
 import Badge from "@/components/ui/badge/Badge";
 import ActionButton from "@/components/main/common/ActionButton";
+import DetailButton from "@/components/main/common/DetailButton";
 import { CloseLineIcon, Manage, Zip } from "@/icons";
 import type { Permohonan } from "@/lib/mock/types";
 import { formatSesi, statusJadwal } from "@/lib/mock/sesi";
@@ -15,8 +16,8 @@ interface PermohonanColumnsProps {
   /** Membuka modal kelola */
   onKelola: (p: Permohonan) => void;
   /** Aksi batalkan permohonan */
-  onBatal: (p: Permohonan) => void;
-  onUnduh: (p: Permohonan) => void;
+  onBatal?: (p: Permohonan) => void;
+  onUnduh?: (p: Permohonan) => void;
 }
 
 /** Kolom tabel permohonan, termasuk kolom aksi. */
@@ -61,15 +62,19 @@ export const permohonanColumns = ({
     header: "Aksi",
     cell: (p) => (
       <div className="flex flex-wrap gap-2">
-        <ActionButton tone="success" icon={<Manage />} onClick={() => onKelola(p)}>
-          Kelola
-        </ActionButton>
-        {p.status !== "DIBATALKAN" && jumlahPeserta(p.id) > 0 && (
+        {onBatal ? (
+          <ActionButton tone="success" icon={<Manage />} onClick={() => onKelola(p)}>
+            Kelola
+          </ActionButton>
+        ) : (
+          <DetailButton onClick={() => onKelola(p)} />
+        )}
+        {onUnduh && p.status !== "DIBATALKAN" && jumlahPeserta(p.id) > 0 && (
           <ActionButton tone="info" icon={<Zip />} onClick={() => onUnduh(p)}>
             Unduh
           </ActionButton>
         )}
-        {p.status !== "DIBATALKAN" && (
+        {onBatal && p.status !== "DIBATALKAN" && (
           <ActionButton tone="error" icon={<CloseLineIcon />} onClick={() => onBatal(p)}>
             Batalkan
           </ActionButton>

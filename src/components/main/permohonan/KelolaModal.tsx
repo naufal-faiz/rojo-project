@@ -20,7 +20,7 @@ export default function Kelola({
   p: Permohonan;
   detail: PesertaPermohonan;
   onClose: () => void;
-  onEdit: () => void;
+  onEdit?: () => void;
 }) {
   const k = useKelolaPermohonan(p.id);
   const batal = p.status === "DIBATALKAN";
@@ -47,21 +47,29 @@ export default function Kelola({
           </p>
         ) : (
           <>
-            <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px]">
-              <KelolaPesertaTable peserta={detail.peserta} keluarkan={k.setOut} sibuk={k.sibuk} />
-              <KelolaPilihPeserta
-                antrean={detail.antrean}
-                pilih={k.pilih}
-                toggle={k.toggle}
-                tambahkan={k.tambahkan}
+            <div className={onEdit ? "mt-3 grid gap-4 lg:grid-cols-[1fr_280px]" : "mt-3"}>
+              <KelolaPesertaTable
+                peserta={detail.peserta}
+                keluarkan={onEdit ? k.setOut : undefined}
                 sibuk={k.sibuk}
               />
+              {onEdit && (
+                <KelolaPilihPeserta
+                  antrean={detail.antrean}
+                  pilih={k.pilih}
+                  toggle={k.toggle}
+                  tambahkan={k.tambahkan}
+                  sibuk={k.sibuk}
+                />
+              )}
             </div>
-            <div className="mt-3 flex justify-end">
-              <Button size="sm" variant="outline" disabled={k.sibuk} onClick={onEdit}>
-                Edit permohonan
-              </Button>
-            </div>
+            {onEdit && (
+              <div className="mt-3 flex justify-end">
+                <Button size="sm" variant="outline" disabled={k.sibuk} onClick={onEdit}>
+                  Edit permohonan
+                </Button>
+              </div>
+            )}
           </>
         )}
       </Modal>

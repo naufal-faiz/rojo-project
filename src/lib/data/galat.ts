@@ -21,6 +21,8 @@ export const pesanGalat = {
   MASUK_ULANG_AKUN: "Keluar dan masuk kembali sebelum mengganti kata sandi.",
   KATA_SANDI_GAGAL_DISIMPAN: "Kata sandi belum berubah. Coba lagi.",
   SESI_HABIS: "Sesi Anda telah berakhir. Silakan masuk kembali.",
+  AKSES_DITOLAK: "Akun ini tidak memiliki izin untuk melakukan tindakan tersebut.",
+  ROLE_BELUM_DIATUR: "Hubungi pengelola untuk mengatur role akun Anda.",
   TURUNAN_AKTIF: "Data masih memiliki turunan aktif dan tidak dapat dihapus.",
   INDUK_TIDAK_AKTIF: "Pulihkan data induk terlebih dahulu.",
   DATA_BERUBAH: "Data sudah berubah. Muat ulang halaman dan coba lagi.",

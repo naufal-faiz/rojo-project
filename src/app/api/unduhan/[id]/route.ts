@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { penggunaAksi } from "@/lib/data/sesiAksi";
+import { bolehMelakukan } from "@/lib/data/izin";
 import { idValid } from "@/lib/data/dokumenInput";
 import { manifestZip } from "@/lib/data/manifestZip";
 import { tautanZip } from "@/lib/data/r2Zip";
@@ -10,8 +11,9 @@ const tolak = (kode: KodeGalat, status: number) =>
   Response.json({ sukses: false, kode }, { status });
 
 export async function GET(_: Request, context: Context) {
-  const user = await penggunaAksi("kelola_unduhan");
+  const user = await penggunaAksi("akses_dashboard");
   if (!user) return tolak("SESI_HABIS", 401);
+  if (!bolehMelakukan(user, "kelola_unduhan")) return tolak("AKSES_DITOLAK", 403);
   const { id } = await context.params;
   if (!idValid(id)) return tolak("ZIP_TIDAK_SIAP", 404);
   try {
@@ -36,8 +38,9 @@ export async function GET(_: Request, context: Context) {
 }
 
 export async function DELETE(_: Request, context: Context) {
-  const user = await penggunaAksi("kelola_unduhan");
+  const user = await penggunaAksi("akses_dashboard");
   if (!user) return tolak("SESI_HABIS", 401);
+  if (!bolehMelakukan(user, "kelola_unduhan")) return tolak("AKSES_DITOLAK", 403);
   const { id } = await context.params;
   if (!idValid(id)) return tolak("ZIP_TIDAK_SIAP", 404);
   try {

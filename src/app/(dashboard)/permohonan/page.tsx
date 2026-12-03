@@ -10,7 +10,7 @@ export default async function Page({
 }: {
   searchParams: Promise<ParamsPeserta & { kelola?: string }>;
 }) {
-  if (!(await sesiAksi("kelola_permohonan"))) redirect("/auth/signin");
+  if (!(await sesiAksi("akses_dashboard"))) redirect("/auth/signin");
   const params = await searchParams;
   const [daftar, opsi] = await Promise.all([bacaPermohonan(params), opsiPelatihan()]);
   const detail = daftar.aktif

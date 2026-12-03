@@ -60,6 +60,22 @@ docker run -d --name rojo-worker --restart unless-stopped --env-file /path/worke
 
 ## Foto profil dan konfirmasi email
 
+### Role akun
+
+Sebelum deploy pembagian role, ambil UUID kedua akun dari **Supabase → Authentication → Users**
+di project staging. Verifikasi UUID lewat alamat email pada dashboard, lalu jalankan dari checkout
+dengan konfigurasi Supabase staging di `.env`:
+
+```powershell
+node --env-file=.env scripts/atur-role.mjs UUID_ANGGI marketing
+node --env-file=.env scripts/atur-role.mjs UUID_AUREL administrator
+```
+
+Minta kedua pengguna masuk kembali setelah deployment. Akun tanpa role aplikasi ditolak.
+Penetapan role memakai `app_metadata.rojo_role` yang dikelola server.
+
+### Profil dan konfirmasi
+
 1. Di **Supabase → Storage**, buat bucket **foto-profil** dengan akses publik nonaktif.
    Atur batas file 768 KB dan izinkan `image/jpeg` serta `image/png`.
    Isi `SUPABASE_SERVICE_ROLE_KEY` di environment server yang memakai project ini.

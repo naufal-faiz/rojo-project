@@ -8,6 +8,8 @@ import Backdrop from "@/layout/Backdrop";
 import React from "react";
 import { ToastProvider } from "@/lib/context/ToastContext";
 import { UnduhanProvider } from "@/lib/context/UnduhanContext";
+import { AksesContext } from "@/lib/context/AksesContext";
+import { izinRole, type Role } from "@/lib/data/izin";
 
 // Kelas konten utama
 const mainContentClass = [
@@ -18,9 +20,11 @@ const mainContentClass = [
 export default function DashboardLayout({
   children,
   akun,
+  role,
 }: {
   children: React.ReactNode;
   akun: IdentitasAkun;
+  role: Role | null;
 }) {
   const { isExpanded, isHovered, isMobileOpen } = useSidebar();
 
@@ -31,24 +35,23 @@ export default function DashboardLayout({
       ? "lg:ml-[256px]"
       : "lg:ml-[72px]";
 
+  const konten = (
+    <div className="min-h-screen bg-gray-50 text-gray-900 xl:flex dark:bg-gray-950 dark:text-gray-100">
+      <AppSidebar />
+      <Backdrop />
+      <div className={mainContentClass + " " + mainContentMargin}>
+        <AppHeader akun={akun} />
+        <main className="mx-auto w-full max-w-(--breakpoint-2xl) flex-1 p-4 md:p-5">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
   return (
-    <ToastProvider>
-      <UnduhanProvider>
-        <div className="min-h-screen xl:flex bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
-          {/* Sidebar and Backdrop */}
-          <AppSidebar />
-          <Backdrop />
-          {/* Main Content Area */}
-          <div className={mainContentClass + " " + mainContentMargin}>
-            {/* Header */}
-            <AppHeader akun={akun} />
-            {/* Page Content */}
-            <main className="flex-1 p-4 mx-auto w-full max-w-(--breakpoint-2xl) md:p-5">
-              {children}
-            </main>
-          </div>
-        </div>
-      </UnduhanProvider>
-    </ToastProvider>
+    <AksesContext.Provider value={role}>
+      <ToastProvider>
+        {izinRole(role, "kelola_unduhan") ? <UnduhanProvider>{konten}</UnduhanProvider> : konten}
+      </ToastProvider>
+    </AksesContext.Provider>
   );
 }

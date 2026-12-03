@@ -15,7 +15,7 @@ interface PesertaColumnsProps {
   /** Membuka detail peserta */
   onDetail: (m: Pendaftaran) => void;
   /** Meminta konfirmasi hapus peserta */
-  onHapus: (m: Pendaftaran) => void;
+  onHapus?: (m: Pendaftaran) => void;
 }
 
 /** Kolom tabel master peserta beserta kolom aksi. */
@@ -51,9 +51,11 @@ export const pesertaColumns = ({
     cell: (m) => (
       <div className="flex flex-wrap gap-2">
         <DetailButton onClick={() => onDetail(m)} />
-        <ActionButton tone="error" icon={<TrashBinIcon />} onClick={() => onHapus(m)}>
-          Hapus
-        </ActionButton>
+        {onHapus && (
+          <ActionButton tone="error" icon={<TrashBinIcon />} onClick={() => onHapus(m)}>
+            Hapus
+          </ActionButton>
+        )}
       </div>
     ),
   },

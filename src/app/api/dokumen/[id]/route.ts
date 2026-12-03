@@ -6,7 +6,7 @@ import { klienDrive } from "@/lib/data/googleDrive";
 import { permohonanSelesai } from "@/lib/data/filterJadwal";
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
-  if (!(await sesiAksi("kelola_pendaftaran"))) return new Response(null, { status: 401 });
+  if (!(await sesiAksi("akses_dashboard"))) return new Response(null, { status: 401 });
   const { id } = await context.params;
   if (!idValid(id)) return new Response(null, { status: 404 });
   try {
@@ -42,7 +42,11 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     ) {
       return new Response(null, { status: 404 });
     }
-    if (row.jenis === "SERTIFIKAT" && !(await sesiAksi("kelola_permohonan"))) {
+    if (
+      row.jenis === "SERTIFIKAT" &&
+      row.status === "PENDING" &&
+      !(await sesiAksi("kelola_permohonan"))
+    ) {
       return new Response(null, { status: 403 });
     }
     const drive = await klienDrive(request.signal);

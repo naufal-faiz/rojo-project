@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { penggunaAksi } from "@/lib/data/sesiAksi";
+import { bolehMelakukan } from "@/lib/data/izin";
 import { idValid } from "@/lib/data/dokumenInput";
 import { buatTugasZip, ringkasZip } from "@/lib/data/tugasZip";
 import type { KodeGalat } from "@/lib/data/galat";
@@ -8,8 +9,9 @@ const tolak = (kode: KodeGalat, status: number) =>
   Response.json({ sukses: false, kode }, { status });
 
 export async function GET() {
-  const user = await penggunaAksi("kelola_unduhan");
+  const user = await penggunaAksi("akses_dashboard");
   if (!user) return tolak("SESI_HABIS", 401);
+  if (!bolehMelakukan(user, "kelola_unduhan")) return tolak("AKSES_DITOLAK", 403);
   try {
     const where = { dibuatOleh: user.id };
     const orderBy = { createdAt: "desc" } as const;
@@ -31,8 +33,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const user = await penggunaAksi("kelola_unduhan");
+  const user = await penggunaAksi("akses_dashboard");
   if (!user) return tolak("SESI_HABIS", 401);
+  if (!bolehMelakukan(user, "kelola_unduhan")) return tolak("AKSES_DITOLAK", 403);
   try {
     const input = await request.json();
     const tipe = input?.tipe;

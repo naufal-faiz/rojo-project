@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { sesiAksi } from "@/lib/data/sesiAksi";
+import { galatIzin } from "@/lib/data/sesiAksi";
 import { idValid, jenisDrive } from "@/lib/data/dokumenInput";
 import { putuskanUnggahan } from "@/lib/data/putuskanDokumen";
 import type { DokTerunggah } from "@/lib/data/kelolaDokumen";
@@ -16,7 +16,8 @@ export async function putuskanDokumenAction(
   setuju: boolean,
 ): Promise<HasilData<DokTerunggah | null>> {
   const aksi = jenis === "SERTIFIKAT" ? "kelola_permohonan" : "kelola_pendaftaran";
-  if (!(await sesiAksi(aksi))) return { sukses: false, kode: "SESI_HABIS" };
+  const akses = await galatIzin(aksi);
+  if (akses) return { sukses: false, kode: akses };
   if (
     !idValid(pendaftaranId) ||
     !idValid(id) ||

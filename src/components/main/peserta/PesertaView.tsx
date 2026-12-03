@@ -1,4 +1,5 @@
 "use client";
+import { useIzin } from "@/lib/context/AksesContext";
 import React from "react";
 import ConfirmDialog from "@/components/main/common/ConfirmDialog";
 import DataTable from "@/components/main/common/DataTable";
@@ -19,6 +20,7 @@ export default function PesertaView({
   daftar: DaftarPeserta;
   perusahaan: Pendaftaran[];
 }) {
+  const kelola = useIzin("kelola_peserta");
   const {
     setPage,
     onSearch,
@@ -36,11 +38,15 @@ export default function PesertaView({
       <PageHeader
         title="Peserta"
         description="Master peserta. Dokumen diunggah saat pendaftaran"
-        primaryAction={{
-          label: "Tambah peserta",
-          onClick: () => setEdit("baru"),
-          icon: <PlusIcon className="size-4" />,
-        }}
+        primaryAction={
+          kelola
+            ? {
+                label: "Tambah peserta",
+                onClick: () => setEdit("baru"),
+                icon: <PlusIcon className="size-4" />,
+              }
+            : undefined
+        }
       />
       <DataTable<Pendaftaran>
         data={daftar.rows}
@@ -56,7 +62,7 @@ export default function PesertaView({
           jumlahPelatihan: (nik) =>
             daftar.rows.find((row) => row.nik === nik)?.jumlahPelatihan ?? 0,
           onDetail: (m) => setEdit(m),
-          onHapus: setHapus,
+          onHapus: kelola ? setHapus : undefined,
         })}
       />
       {edit && (

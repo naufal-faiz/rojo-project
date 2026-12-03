@@ -10,6 +10,7 @@ import type { DaftarPeserta } from "@/lib/data/daftarPeserta";
 import Form from "./PendaftaranFormModal";
 import { pendaftaranColumns } from "./PendaftaranColumns";
 import { usePendaftaranView } from "./usePendaftaranView";
+import { useIzin } from "@/lib/context/AksesContext";
 
 /** Pesan konfirmasi sebelum pendaftaran ditandai lengkap. */
 const PESAN_LENGKAP =
@@ -24,6 +25,7 @@ export default function PendaftaranView({
   daftar: DaftarPeserta;
   perusahaan: Pendaftaran[];
 }) {
+  const bolehKirim = useIzin("kirim_pendaftaran");
   const {
     setPage,
     onSearch,
@@ -44,11 +46,15 @@ export default function PendaftaranView({
       <PageHeader
         title="Pendaftaran"
         description="Data dan dokumen peserta sebelum masuk permohonan"
-        primaryAction={{
-          label: "Daftarkan peserta",
-          onClick: () => setEdit("baru"),
-          icon: <PlusIcon className="size-4" />,
-        }}
+        primaryAction={
+          bolehKirim
+            ? {
+                label: "Daftarkan peserta",
+                onClick: () => setEdit("baru"),
+                icon: <PlusIcon className="size-4" />,
+              }
+            : undefined
+        }
       />
       <DataTable<Pendaftaran>
         data={daftar.rows}
@@ -63,7 +69,7 @@ export default function PendaftaranView({
         columns={pendaftaranColumns({
           onEdit: (r) => setEdit(r),
           onHapus: (r) => setHapusId(r.id),
-          onLengkap: (r) => setLengkapId(r.id),
+          onLengkap: bolehKirim ? (r) => setLengkapId(r.id) : undefined,
         })}
       />
       {edit && (

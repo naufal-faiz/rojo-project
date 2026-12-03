@@ -1,4 +1,5 @@
 "use client";
+import { useIzin } from "@/lib/context/AksesContext";
 
 import SesiHabisDialog from "@/components/auth/SesiHabisDialog";
 import DataTable from "@/components/main/common/DataTable";
@@ -30,6 +31,7 @@ export default function AntreanView({
   perusahaan: Pendaftaran[];
   opsi: OpsiPelatihan;
 }) {
+  const kelola = useIzin("kelola_antrean");
   const a = useAntrean(tab, daftar.query);
   const { mulai } = useUnduhan();
   return (
@@ -37,11 +39,15 @@ export default function AntreanView({
       <PageHeader
         title="Antrean"
         description="Pendaftaran siap untuk dimasukkan ke permohonan."
-        primaryAction={{
-          label: "Buat permohonan",
-          onClick: () => a.setBuat(true),
-          icon: <PlusIcon className="size-4" />,
-        }}
+        primaryAction={
+          kelola
+            ? {
+                label: "Buat permohonan",
+                onClick: () => a.setBuat(true),
+                icon: <PlusIcon className="size-4" />,
+              }
+            : undefined
+        }
       />
       <div className="mb-3 flex gap-1 border-b border-gray-200 dark:border-white/10">
         {(["SIAP", "DIKEMBALIKAN"] as const).map((t) => (
@@ -71,7 +77,7 @@ export default function AntreanView({
           onEdit: a.setEdit,
           onKembalikan: a.setTarget,
           onUnduh: (r) => mulai({ tipe: "PESERTA", targetId: r.id }),
-        })}
+        }).filter((kolom) => kelola || kolom.header !== "Aksi")}
       />
       {a.buat && (
         <Buat

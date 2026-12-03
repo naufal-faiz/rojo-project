@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { sesiAksi } from "@/lib/data/sesiAksi";
+import { galatIzin } from "@/lib/data/sesiAksi";
 import { idValid } from "@/lib/data/dokumenInput";
 import type { HasilData } from "@/lib/data/pesertaInput";
 import type { InputPermohonan } from "@/lib/data/permohonanInput";
@@ -13,7 +13,8 @@ async function jalankan<T>(
   aksi: () => Promise<HasilData<T>>,
   duplikat: KodeGalat,
 ): Promise<HasilData<T>> {
-  if (!(await sesiAksi("kelola_permohonan"))) return { sukses: false, kode: "SESI_HABIS" };
+  const akses = await galatIzin("kelola_permohonan");
+  if (akses) return { sukses: false, kode: akses };
   try {
     const hasil = await aksi();
     if (hasil.sukses) {

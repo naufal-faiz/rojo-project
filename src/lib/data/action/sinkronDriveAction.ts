@@ -1,6 +1,6 @@
 "use server";
 
-import { sesiAksi } from "@/lib/data/sesiAksi";
+import { galatIzin } from "@/lib/data/sesiAksi";
 import { idValid } from "@/lib/data/dokumenInput";
 import { GalatDrive } from "@/lib/data/googleDrive";
 import {
@@ -11,7 +11,8 @@ import {
 import type { HasilData } from "@/lib/data/pesertaInput";
 
 export async function cekDriveAction(pesertaId: string): Promise<HasilData<StatusSinkronDrive>> {
-  if (!(await sesiAksi("kelola_peserta"))) return { sukses: false, kode: "SESI_HABIS" };
+  const akses = await galatIzin("akses_dashboard");
+  if (akses) return { sukses: false, kode: akses };
   if (!idValid(pesertaId)) return { sukses: false, kode: "DATA_BERUBAH" };
   try {
     return { sukses: true, data: await cekSinkronDrive(pesertaId) };
@@ -24,7 +25,8 @@ export async function cekDriveAction(pesertaId: string): Promise<HasilData<Statu
 }
 
 export async function pulihkanNamaDriveAction(pesertaId: string, id: string): Promise<HasilData> {
-  if (!(await sesiAksi("kelola_peserta"))) return { sukses: false, kode: "SESI_HABIS" };
+  const akses = await galatIzin("kelola_peserta");
+  if (akses) return { sukses: false, kode: akses };
   if (!idValid(pesertaId) || !idValid(id)) return { sukses: false, kode: "DATA_BERUBAH" };
   try {
     return (await pulihkanNamaDrive(pesertaId, id))

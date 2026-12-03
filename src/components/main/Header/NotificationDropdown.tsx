@@ -7,6 +7,7 @@ import NotificationItem from "./NotificationItem";
 import { BellNotificationIcon, CloseNotificationIcon } from "@/icons/notificationIcons";
 import { useUnduhan } from "@/lib/context/UnduhanContext";
 import { tugasAktif } from "@/lib/context/useToastUnduhan";
+import { useIzin } from "@/lib/context/AksesContext";
 
 const tombol = [
   "relative dropdown-toggle flex size-11 items-center justify-center rounded-full",
@@ -22,6 +23,7 @@ const panel = [
 ].join(" ");
 
 export default function NotificationDropdown() {
+  const bolehUnduh = useIzin("kelola_unduhan");
   const [isOpen, setIsOpen] = useState(false);
   const { daftar, statusDaftar, mulai, unduh } = useUnduhan();
   const tutup = () => setIsOpen(false);
@@ -30,7 +32,7 @@ export default function NotificationDropdown() {
       <button
         className={tombol}
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Riwayat unduhan"
+        aria-label={bolehUnduh ? "Riwayat unduhan" : "Notifikasi"}
         aria-expanded={isOpen}
       >
         {daftar.some(tugasAktif) && (
@@ -41,12 +43,12 @@ export default function NotificationDropdown() {
       <Dropdown isOpen={isOpen} onClose={tutup} className={panel}>
         <div className="flex items-center justify-between border-b border-gray-100 pb-2 dark:border-gray-800">
           <h5 className="text-base font-semibold text-gray-800 dark:text-gray-100">
-            Riwayat unduhan
+            {bolehUnduh ? "Riwayat unduhan" : "Notifikasi"}
           </h5>
           <button
             onClick={tutup}
             className="text-gray-500 dark:text-gray-400"
-            aria-label="Tutup riwayat unduhan"
+            aria-label="Tutup notifikasi"
           >
             <CloseNotificationIcon />
           </button>
@@ -54,11 +56,13 @@ export default function NotificationDropdown() {
         <ul className="custom-scrollbar grow overflow-y-auto">
           {daftar.length === 0 && (
             <li role="status" className="p-3 text-sm text-gray-500">
-              {statusDaftar === "memuat"
-                ? "Memuat unduhan…"
-                : statusDaftar === "gagal"
-                  ? "Riwayat unduhan belum bisa dimuat."
-                  : "Belum ada unduhan."}
+              {!bolehUnduh
+                ? "Belum ada notifikasi aktivitas."
+                : statusDaftar === "memuat"
+                  ? "Memuat unduhan…"
+                  : statusDaftar === "gagal"
+                    ? "Riwayat unduhan belum bisa dimuat."
+                    : "Belum ada unduhan."}
             </li>
           )}
           {daftar.slice(0, 5).map((t) => (

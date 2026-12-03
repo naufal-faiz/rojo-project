@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { sesiAksi } from "@/lib/data/sesiAksi";
+import { galatIzin } from "@/lib/data/sesiAksi";
 import type { HasilData } from "@/lib/data/pesertaInput";
 import type { Dok, Hasil } from "@/lib/mock/types";
 import { permohonanSelesai } from "@/lib/data/filterJadwal";
@@ -18,9 +18,9 @@ type Riwayat = {
 };
 
 export async function riwayatPesertaAction(id: string): Promise<HasilData<Riwayat[]>> {
-  if (!(await sesiAksi("kelola_peserta"))) return { sukses: false, kode: "SESI_HABIS" };
+  const akses = await galatIzin("akses_dashboard");
+  if (akses) return { sukses: false, kode: akses };
   if (!idValid(id)) return { sukses: false, kode: "DATA_BERUBAH" };
-  const bolehLihatSertifikat = await sesiAksi("kelola_permohonan");
   try {
     const rows = await prisma.pesertaPelaksanaan.findMany({
       where: {
@@ -61,8 +61,7 @@ export async function riwayatPesertaAction(id: string): Promise<HasilData<Riwaya
               {
                 id: r.id,
                 hasil: r.hasil,
-                sertifikat:
-                  bolehLihatSertifikat && r.dokumen[0] ? hasilDok(r.dokumen[0]).dok : null,
+                sertifikat: r.dokumen[0] ? hasilDok(r.dokumen[0]).dok : null,
                 training: r.pelaksanaan.kelas.training.nama,
                 kelas: r.pelaksanaan.kelas.nama,
                 sesi: r.pelaksanaan.sesi.map((s) => s.tanggal.toISOString().slice(0, 10)),

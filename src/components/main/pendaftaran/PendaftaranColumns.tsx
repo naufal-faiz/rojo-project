@@ -17,7 +17,7 @@ interface PendaftaranColumnsProps {
   /** Meminta konfirmasi hapus */
   onHapus: (r: Pendaftaran) => void;
   /** Menandai pendaftaran lengkap */
-  onLengkap: (r: Pendaftaran) => void;
+  onLengkap?: (r: Pendaftaran) => void;
 }
 
 /** Kolom tabel pendaftaran, termasuk badge status dan kolom aksi. */
@@ -62,7 +62,7 @@ export const pendaftaranColumns = ({
             Hapus
           </ActionButton>
         )}
-        {(r.status === "DRAFT" || r.status === "DIKEMBALIKAN") && (
+        {onLengkap && (r.status === "DRAFT" || r.status === "DIKEMBALIKAN") && (
           <ActionButton tone="success" icon={<CheckLineIcon />} onClick={() => onLengkap(r)}>
             Lengkap
           </ActionButton>

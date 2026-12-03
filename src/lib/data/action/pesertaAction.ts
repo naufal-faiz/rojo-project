@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { sesiAksi } from "@/lib/data/sesiAksi";
+import { galatIzin } from "@/lib/data/sesiAksi";
 import { bersihkanPeserta, type HasilData, type InputPeserta } from "@/lib/data/pesertaInput";
 import { simpanPeserta } from "@/lib/data/simpanPeserta";
 import { ubahStatusHapus } from "@/lib/data/statusHapus";
@@ -12,7 +12,8 @@ import { kunciPeserta } from "@/lib/data/kunciPeserta";
 import { idValid } from "@/lib/data/dokumenInput";
 
 export async function cariNikAction(nik: string): Promise<HasilData<Pendaftaran | null>> {
-  if (!(await sesiAksi("kelola_pendaftaran"))) return { sukses: false, kode: "SESI_HABIS" };
+  const akses = await galatIzin("kelola_pendaftaran");
+  if (akses) return { sukses: false, kode: akses };
   if (typeof nik !== "string" || !/^\d{16}$/.test(nik))
     return { sukses: false, kode: "NIK_TIDAK_VALID" };
   try {
@@ -30,7 +31,8 @@ export async function simpanPesertaAction(
   id: string | null,
   input: InputPeserta,
 ): Promise<HasilData> {
-  if (!(await sesiAksi("kelola_peserta"))) return { sukses: false, kode: "SESI_HABIS" };
+  const akses = await galatIzin("kelola_peserta");
+  if (akses) return { sukses: false, kode: akses };
   try {
     const valid = bersihkanPeserta(input);
     if (typeof valid === "string") return { sukses: false, kode: valid };
@@ -54,7 +56,8 @@ export async function ubahPesertaAction(
   id: string,
   waktu?: string,
 ): Promise<HasilData<string | null>> {
-  if (!(await sesiAksi("kelola_peserta"))) return { sukses: false, kode: "SESI_HABIS" };
+  const akses = await galatIzin("kelola_peserta");
+  if (akses) return { sukses: false, kode: akses };
   if (!idValid(id) || (waktu && !Number.isFinite(Date.parse(waktu)))) {
     return { sukses: false, kode: "DATA_BERUBAH" };
   }

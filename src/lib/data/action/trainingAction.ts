@@ -1,18 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
-import { bolehMelakukan } from "@/lib/data/izin";
+import { galatIzin } from "@/lib/data/sesiAksi";
 import { ubahStatusHapus } from "@/lib/data/statusHapus";
 import { simpanPelatihan } from "@/lib/data/simpanPelatihan";
 import type { DraftKelas, HasilPelatihan } from "@/lib/data/pelatihanTypes";
 
 async function jalankan(operasi: () => Promise<HasilPelatihan>): Promise<HasilPelatihan> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!bolehMelakukan(user, "kelola_pelatihan")) return { sukses: false, kode: "SESI_HABIS" };
+  const akses = await galatIzin("kelola_pelatihan");
+  if (akses) return { sukses: false, kode: akses };
   try {
     const hasil = await operasi();
     if (hasil.sukses) revalidatePath("/master/training");

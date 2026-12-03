@@ -1,4 +1,5 @@
 "use client";
+import { useIzin } from "@/lib/context/AksesContext";
 
 import SesiHabisDialog from "@/components/auth/SesiHabisDialog";
 import ConfirmDialog from "@/components/main/common/ConfirmDialog";
@@ -22,6 +23,7 @@ export default function PermohonanView({
   opsi: OpsiPelatihan;
   detail: PesertaPermohonan | null;
 }) {
+  const kelola = useIzin("kelola_permohonan");
   const p = usePermohonanView(daftar);
   const { mulai } = useUnduhan();
   const aktif = daftar.aktif;
@@ -30,11 +32,15 @@ export default function PermohonanView({
       <PageHeader
         title="Permohonan"
         description="Atur sesi pelatihan dan pilih peserta dari antrean."
-        primaryAction={{
-          label: "Buat permohonan",
-          onClick: () => p.setBuat(true),
-          icon: <PlusIcon className="size-4" />,
-        }}
+        primaryAction={
+          kelola
+            ? {
+                label: "Buat permohonan",
+                onClick: () => p.setBuat(true),
+                icon: <PlusIcon className="size-4" />,
+              }
+            : undefined
+        }
       />
       <DataTable<BarisPermohonan>
         data={daftar.rows}
@@ -49,8 +55,8 @@ export default function PermohonanView({
         columns={permohonanColumns({
           jumlahPeserta: (id) => daftar.rows.find((r) => r.id === id)?.jumlah ?? 0,
           onKelola: (row) => p.setKelola(row.id),
-          onBatal: p.setBatal,
-          onUnduh: (row) => mulai({ tipe: "PERMOHONAN", targetId: row.id }),
+          onBatal: kelola ? p.setBatal : undefined,
+          onUnduh: kelola ? (row) => mulai({ tipe: "PERMOHONAN", targetId: row.id }) : undefined,
         })}
       />
       {p.buat && <Buat opsi={opsi} onClose={() => p.setBuat(false)} onSaved={p.setKelola} />}
@@ -60,7 +66,7 @@ export default function PermohonanView({
           p={aktif}
           detail={detail}
           onClose={() => p.setKelola(null)}
-          onEdit={() => p.setEdit(true)}
+          onEdit={kelola ? () => p.setEdit(true) : undefined}
         />
       )}
       {aktif && p.edit && <Buat opsi={opsi} initial={aktif} onClose={() => p.setEdit(false)} />}

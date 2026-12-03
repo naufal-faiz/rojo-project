@@ -10,7 +10,8 @@ export default async function Page({
 }: {
   searchParams: Promise<ParamsPeserta & { kelola?: string }>;
 }) {
-  if (!(await sesiAksi("kelola_permohonan"))) redirect("/auth/signin");
+  if (!(await sesiAksi("akses_dashboard"))) redirect("/auth/signin");
   const daftar = await bacaPermohonan(await searchParams, "riwayat");
-  return <RiwayatView daftar={daftar} peserta={await bacaRiwayatPeserta(daftar)} />;
+  const kelola = await sesiAksi("kelola_permohonan");
+  return <RiwayatView daftar={daftar} peserta={await bacaRiwayatPeserta(daftar, kelola)} />;
 }
