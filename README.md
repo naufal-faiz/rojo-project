@@ -131,8 +131,12 @@ secara berkala dan aturan lifecycle R2 pada prefiks `zip/` menjadi cadangan.
 
 Setelah kebijakan backup M15 dan verifikasi folder arsip produksi selesai, pasang tugas harian
 di crontab akun yang menjalankan Compose. Ganti `/srv/rojo` dengan lokasi checkout sebenarnya.
-Perintah menghapus permanen file yang berstatus arsip setidaknya 30 hari, masih di folder arsip,
-dan tanpa referensi aktif. Catatan database ditandai terhapus.
+Arsip penggantian tetap menunggu 30 hari sejak diarsipkan. Untuk peserta yang dihapus lunak,
+pembersihan mencakup arsip dan dokumen di folder peserta setelah 30 hari sejak peserta dihapus,
+selama tidak ada pendaftaran aktif atau keterkaitan kegiatan yang tercatat. Arsip yang lebih baru
+tetap menunggu sampai umurnya mencapai 30 hari. Setiap file harus berada di folder Drive yang
+sesuai dan tidak boleh dipakai referensi aktif lain. Catatan database file ditandai terhapus.
+Jika master peserta dipulihkan setelah pembersihan, file yang sudah dihapus harus diunggah ulang.
 
 ```cron
 15 2 * * * cd /srv/rojo && docker compose -f compose.production.yaml --env-file /etc/rojo/deploy.env run --rm --no-deps -T worker node --import tsx scripts/bersihkan-arsip-drive.mts

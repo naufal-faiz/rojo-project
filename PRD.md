@@ -272,8 +272,10 @@ Urutan mengikuti ketergantungan. Satu fase selesai penuh sebelum fase berikutnya
 1. **Wajib dijawab sebelum B0 selesai:** apakah Marketing dan atasan mendapat akun, dan apakah perlu pembedaan role?
 2. **M8 diputuskan:** KTP dan ijazah disimpan selama 5 tahun sejak masing-masing dokumen diunggah.
    Persetujuan peserta diberikan melalui formulir pakta integritas fisik.
-3. **B7 diputuskan:** file dengan status arsip di aplikasi dihapus permanen dari Drive setelah 30
-   hari sejak tercatat di arsip, selama masih berada di folder arsip dan tidak dipakai data aktif.
+3. **B7 diputuskan:** arsip penggantian dihapus permanen setelah 30 hari di arsip. Untuk peserta
+   yang dihapus lunak, pembersihan baru berlaku setelah 30 hari sejak penghapusan peserta dan
+   hanya bila tidak ada pendaftaran aktif atau riwayat keterkaitan kegiatan yang tercatat.
+   Pembersihan mencakup arsip dan dokumen di folder peserta yang masih sesuai referensi Drive.
 4. Spesifikasi VPS (CPU, RAM, ukuran disk) dan kapan staging tersedia.
 5. Paket penyimpanan Google yang dipakai dan siapa pemilik akun Google bersama itu.
 6. Nasib fase pembersihan akhir S5 (M18).
