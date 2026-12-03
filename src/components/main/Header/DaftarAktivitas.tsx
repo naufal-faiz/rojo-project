@@ -17,6 +17,13 @@ const tanggal = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta",
 });
 
+const barisRingkas = [
+  "space-y-1 rounded-lg px-3 py-2.5 wrap-break-word text-sm",
+  "hover:bg-gray-100 focus-within:bg-gray-100",
+  "dark:hover:bg-gray-800 dark:focus-within:bg-gray-800",
+].join(" ");
+const pesan = "py-2 text-sm text-gray-600 dark:text-gray-400";
+
 export default function DaftarAktivitas({
   ringkas = false,
   tutup,
@@ -26,6 +33,7 @@ export default function DaftarAktivitas({
 }) {
   const { data, status, sibuk, tandai } = useNotifikasiAktivitas();
   const rows = ringkas ? data.daftar.slice(0, 4) : data.daftar;
+  const kelasPesan = ringkas ? `${pesan} px-3` : pesan;
   return (
     <>
       {!ringkas && data.belumDibaca > 0 && (
@@ -34,25 +42,35 @@ export default function DaftarAktivitas({
         </Button>
       )}
       {status === "gagal" && (
-        <p role="status" className="py-2 text-sm text-gray-600 dark:text-gray-400">
+        <p role="status" className={kelasPesan}>
           {pesanGalat.NOTIFIKASI_GAGAL_DIMUAT}
         </p>
       )}
       {!rows.length && status !== "gagal" && (
-        <p role="status" className="py-2 text-sm text-gray-600 dark:text-gray-400">
+        <p role="status" className={kelasPesan}>
           {status === "memuat" ? "Memuat notifikasi…" : "Belum ada notifikasi aktivitas."}
         </p>
       )}
-      <ul className="divide-y divide-gray-200 dark:divide-gray-800">
+      <ul className={ringkas ? "space-y-1" : "divide-y divide-gray-200 dark:divide-gray-800"}>
         {rows.map((row) => (
-          <li key={row.id} className="space-y-1 break-words py-2 text-sm">
+          <li
+            key={row.id}
+            className={ringkas ? barisRingkas : "space-y-1 break-words py-2 text-sm"}
+          >
             <div className="flex flex-wrap items-center gap-2">
               <p className={row.dibaca ? "font-medium" : "font-semibold"}>{judul[row.jenis]}</p>
-              {!row.dibaca && (
+              {ringkas && !row.dibaca && (
+                <span className="size-1.5 shrink-0 rounded-full bg-brand-500">
+                  <span className="sr-only">Belum dibaca</span>
+                </span>
+              )}
+              {!ringkas && !row.dibaca && (
                 <span className="text-xs text-blue-700 dark:text-blue-300">Belum dibaca</span>
               )}
             </div>
-            {row.nama && <p>{row.nama}</p>}
+            {row.nama && (
+              <p className={ringkas ? "text-gray-600 dark:text-gray-300" : undefined}>{row.nama}</p>
+            )}
             {row.alasan && (
               <p className="whitespace-pre-wrap text-gray-600 dark:text-gray-400">{row.alasan}</p>
             )}

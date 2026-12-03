@@ -18,10 +18,26 @@ const tombol = [
 ].join(" ");
 
 const panel = [
-  "fixed left-1/2 top-16 z-99999 flex max-h-[min(480px,calc(100vh-80px))] -translate-x-1/2",
-  "w-[calc(100vw-32px)] max-w-[361px] flex-col rounded-2xl border border-gray-200 bg-white p-3",
+  "fixed left-1/2 top-16 z-99999 flex max-h-[min(480px,calc(100dvh-80px))] -translate-x-1/2",
+  "w-[calc(100vw-32px)] max-w-[361px] flex-col rounded-2xl border border-gray-200 bg-white",
   "shadow-theme-lg dark:border-gray-800 dark:bg-gray-900",
   "sm:absolute sm:top-full sm:right-0 sm:left-auto sm:mt-[17px] sm:translate-x-0",
+].join(" ");
+
+const tombolTutup = [
+  "grid size-8 cursor-pointer place-items-center rounded-md text-gray-500",
+  "hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400",
+  "dark:hover:bg-gray-800 dark:hover:text-white",
+].join(" ");
+
+const kepalaPanel = [
+  "flex shrink-0 items-center justify-between border-b border-gray-100 px-4 py-2.5",
+  "dark:border-gray-800",
+].join(" ");
+
+const tautanSemua = [
+  "block rounded-lg border border-gray-200 px-3 py-2 text-center text-sm font-medium",
+  "text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800",
 ].join(" ");
 
 export default function NotificationDropdown() {
@@ -54,27 +70,26 @@ export default function NotificationDropdown() {
         <BellNotificationIcon />
       </button>
       <Dropdown isOpen={isOpen} onClose={tutup} className={panel}>
-        <div className="flex items-center justify-between border-b border-gray-100 pb-2 dark:border-gray-800">
+        <div className={kepalaPanel}>
           <h5 className="text-base font-semibold text-gray-800 dark:text-gray-100">Notifikasi</h5>
           <button
             onClick={tutup}
-            className="text-gray-500 dark:text-gray-400"
+            type="button"
+            className={tombolTutup}
             aria-label="Tutup notifikasi"
           >
             <CloseNotificationIcon />
           </button>
         </div>
-        <div className="custom-scrollbar grow overflow-y-auto">
+        <div className="custom-scrollbar min-h-0 grow overflow-y-auto overscroll-contain px-2 py-2">
           <DaftarAktivitas ringkas tutup={tutup} />
           {bolehUnduh && <RingkasUnduhan />}
         </div>
-        <Link
-          href="/notifikasi"
-          onClick={tutup}
-          className="mt-2 py-2 text-center text-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
-        >
-          Buka notifikasi
-        </Link>
+        <div className="shrink-0 border-t border-gray-100 p-3 dark:border-gray-800">
+          <Link href="/notifikasi" onClick={tutup} className={tautanSemua}>
+            Lihat semua notifikasi
+          </Link>
+        </div>
       </Dropdown>
     </div>
   );
