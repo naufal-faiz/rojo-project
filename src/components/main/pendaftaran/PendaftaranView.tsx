@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import TautanDaftarPendaftaran from "@/components/main/common/TautanDaftarPendaftaran";
 import ConfirmDialog from "@/components/main/common/ConfirmDialog";
 import DataTable from "@/components/main/common/DataTable";
 import PageHeader from "@/components/main/common/PageHeader";
@@ -56,6 +57,7 @@ export default function PendaftaranView({
             : undefined
         }
       />
+      {daftar.pendaftaran && <TautanDaftarPendaftaran halaman="pendaftaran" />}
       <DataTable<Pendaftaran>
         data={daftar.rows}
         totalItems={daftar.totalItems}

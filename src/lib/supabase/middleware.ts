@@ -5,6 +5,7 @@ import { bolehMelakukan } from "@/lib/data/izin";
 export async function updateSession(request: NextRequest) {
   if (
     request.nextUrl.pathname === "/api/unduhan" ||
+    request.nextUrl.pathname === "/api/notifikasi" ||
     request.nextUrl.pathname.startsWith("/api/unduhan/") ||
     request.nextUrl.pathname === "/api/dokumen" ||
     request.nextUrl.pathname.startsWith("/api/dokumen/") ||

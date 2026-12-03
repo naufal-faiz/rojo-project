@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { galatIzin } from "@/lib/data/sesiAksi";
+import { galatIzin, otorisasiAksi } from "@/lib/data/sesiAksi";
 import { bersihkanPeserta, type HasilData, type InputPeserta } from "@/lib/data/pesertaInput";
 import { simpanPeserta } from "@/lib/data/simpanPeserta";
 import { idValid } from "@/lib/data/dokumenInput";
@@ -74,16 +74,19 @@ export async function statusPendaftaranAction(
   aksi: "lengkap" | "hapus" | "pulihkan",
   waktu?: string,
 ): Promise<HasilData<string | null>> {
-  const akses = await galatIzin(aksi === "lengkap" ? "kirim_pendaftaran" : "kelola_pendaftaran");
-  if (akses) return { sukses: false, kode: akses };
+  const akses = await otorisasiAksi(
+    aksi === "lengkap" ? "kirim_pendaftaran" : "kelola_pendaftaran",
+  );
+  if (!akses.user) return { sukses: false, kode: akses.kode };
   if (!idValid(id) || !["lengkap", "hapus", "pulihkan"].includes(aksi)) {
     return { sukses: false, kode: "DATA_BERUBAH" };
   }
   try {
-    const hasil = await kelolaStatusPendaftaran(id, aksi, waktu);
+    const hasil = await kelolaStatusPendaftaran(id, aksi, akses.user.id, waktu);
     if (hasil.sukses) {
       revalidatePath("/pendaftaran");
       revalidatePath("/master/peserta");
+      if (aksi === "lengkap") revalidatePath("/antrean");
     }
     return hasil;
   } catch (error) {

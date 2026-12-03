@@ -3,11 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Dropdown } from "../Dropdown";
-import NotificationItem from "./NotificationItem";
+import DaftarAktivitas from "./DaftarAktivitas";
+import RingkasUnduhan from "./RingkasUnduhan";
 import { BellNotificationIcon, CloseNotificationIcon } from "@/icons/notificationIcons";
 import { useUnduhan } from "@/lib/context/UnduhanContext";
 import { tugasAktif } from "@/lib/context/useToastUnduhan";
 import { useIzin } from "@/lib/context/AksesContext";
+import { useNotifikasiAktivitas } from "@/lib/context/NotifikasiAktivitasContext";
 
 const tombol = [
   "relative dropdown-toggle flex size-11 items-center justify-center rounded-full",
@@ -25,26 +27,35 @@ const panel = [
 export default function NotificationDropdown() {
   const bolehUnduh = useIzin("kelola_unduhan");
   const [isOpen, setIsOpen] = useState(false);
-  const { daftar, statusDaftar, mulai, unduh } = useUnduhan();
+  const { daftar } = useUnduhan();
+  const {
+    data: { belumDibaca },
+  } = useNotifikasiAktivitas();
+  const zipAktif = daftar.some(tugasAktif);
   const tutup = () => setIsOpen(false);
   return (
     <div className="relative">
       <button
         className={tombol}
         onClick={() => setIsOpen(!isOpen)}
-        aria-label={bolehUnduh ? "Riwayat unduhan" : "Notifikasi"}
+        aria-label={belumDibaca ? `Notifikasi, ${belumDibaca} belum dibaca` : "Notifikasi"}
         aria-expanded={isOpen}
       >
-        {daftar.some(tugasAktif) && (
-          <span className="absolute top-0.5 right-0 size-2.5 rounded-full bg-brand-500" />
+        {belumDibaca > 0 && (
+          <span className="absolute -top-1 -right-1 rounded-full bg-brand-500 px-1.5 text-xs text-white">
+            {belumDibaca > 99 ? "99+" : belumDibaca}
+          </span>
+        )}
+        {zipAktif && (
+          <span className="absolute bottom-0.5 left-0 size-2.5 rounded-full bg-blue-500">
+            <span className="sr-only">ZIP sedang diproses</span>
+          </span>
         )}
         <BellNotificationIcon />
       </button>
       <Dropdown isOpen={isOpen} onClose={tutup} className={panel}>
         <div className="flex items-center justify-between border-b border-gray-100 pb-2 dark:border-gray-800">
-          <h5 className="text-base font-semibold text-gray-800 dark:text-gray-100">
-            {bolehUnduh ? "Riwayat unduhan" : "Notifikasi"}
-          </h5>
+          <h5 className="text-base font-semibold text-gray-800 dark:text-gray-100">Notifikasi</h5>
           <button
             onClick={tutup}
             className="text-gray-500 dark:text-gray-400"
@@ -53,22 +64,10 @@ export default function NotificationDropdown() {
             <CloseNotificationIcon />
           </button>
         </div>
-        <ul className="custom-scrollbar grow overflow-y-auto">
-          {daftar.length === 0 && (
-            <li role="status" className="p-3 text-sm text-gray-500">
-              {!bolehUnduh
-                ? "Belum ada notifikasi aktivitas."
-                : statusDaftar === "memuat"
-                  ? "Memuat unduhan…"
-                  : statusDaftar === "gagal"
-                    ? "Riwayat unduhan belum bisa dimuat."
-                    : "Belum ada unduhan."}
-            </li>
-          )}
-          {daftar.slice(0, 5).map((t) => (
-            <NotificationItem key={t.id} tugas={t} mulai={mulai} unduh={unduh} />
-          ))}
-        </ul>
+        <div className="custom-scrollbar grow overflow-y-auto">
+          <DaftarAktivitas ringkas tutup={tutup} />
+          {bolehUnduh && <RingkasUnduhan />}
+        </div>
         <Link
           href="/notifikasi"
           onClick={tutup}

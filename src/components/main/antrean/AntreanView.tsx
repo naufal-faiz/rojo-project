@@ -1,4 +1,5 @@
 "use client";
+import TautanDaftarPendaftaran from "@/components/main/common/TautanDaftarPendaftaran";
 import { useIzin } from "@/lib/context/AksesContext";
 
 import SesiHabisDialog from "@/components/auth/SesiHabisDialog";
@@ -61,6 +62,7 @@ export default function AntreanView({
           </button>
         ))}
       </div>
+      {daftar.pendaftaran && <TautanDaftarPendaftaran halaman="antrean" />}
       <DataTable<Pendaftaran>
         data={daftar.rows}
         totalItems={daftar.totalItems}

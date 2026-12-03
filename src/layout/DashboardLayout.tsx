@@ -9,6 +9,7 @@ import React from "react";
 import { ToastProvider } from "@/lib/context/ToastContext";
 import { UnduhanProvider } from "@/lib/context/UnduhanContext";
 import { AksesContext } from "@/lib/context/AksesContext";
+import { NotifikasiAktivitasProvider } from "@/lib/context/NotifikasiAktivitasContext";
 import { izinRole, type Role } from "@/lib/data/izin";
 
 // Kelas konten utama
@@ -50,7 +51,9 @@ export default function DashboardLayout({
   return (
     <AksesContext.Provider value={role}>
       <ToastProvider>
-        {izinRole(role, "kelola_unduhan") ? <UnduhanProvider>{konten}</UnduhanProvider> : konten}
+        <NotifikasiAktivitasProvider>
+          {izinRole(role, "kelola_unduhan") ? <UnduhanProvider>{konten}</UnduhanProvider> : konten}
+        </NotifikasiAktivitasProvider>
       </ToastProvider>
     </AksesContext.Provider>
   );

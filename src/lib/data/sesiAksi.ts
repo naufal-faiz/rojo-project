@@ -20,7 +20,13 @@ export async function penggunaAksi(aksi: Parameters<typeof bolehMelakukan>[1]) {
 }
 
 export async function galatIzin(aksi: Aksi) {
+  const hasil = await otorisasiAksi(aksi);
+  return hasil.kode;
+}
+
+export async function otorisasiAksi(aksi: Aksi) {
   const user = await pengguna();
-  if (!user) return "SESI_HABIS" as const;
-  return bolehMelakukan(user, aksi) ? null : ("AKSES_DITOLAK" as const);
+  if (!user) return { user: null, kode: "SESI_HABIS" } as const;
+  if (!bolehMelakukan(user, aksi)) return { user: null, kode: "AKSES_DITOLAK" } as const;
+  return { user, kode: null } as const;
 }

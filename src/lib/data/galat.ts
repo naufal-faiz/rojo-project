@@ -22,6 +22,8 @@ export const pesanGalat = {
   KATA_SANDI_GAGAL_DISIMPAN: "Kata sandi belum berubah. Coba lagi.",
   SESI_HABIS: "Sesi Anda telah berakhir. Silakan masuk kembali.",
   AKSES_DITOLAK: "Akun ini tidak memiliki izin untuk melakukan tindakan tersebut.",
+  NOTIFIKASI_GAGAL_DIMUAT: "Riwayat notifikasi belum bisa dimuat.",
+  NOTIFIKASI_GAGAL_DISIMPAN: "Status baca belum tersimpan. Coba lagi.",
   ROLE_BELUM_DIATUR: "Hubungi pengelola untuk mengatur role akun Anda.",
   TURUNAN_AKTIF: "Data masih memiliki turunan aktif dan tidak dapat dihapus.",
   INDUK_TIDAK_AKTIF: "Pulihkan data induk terlebih dahulu.",

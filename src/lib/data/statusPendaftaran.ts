@@ -2,10 +2,12 @@ import { prisma } from "@/lib/prisma";
 import { gunakanDokumen, pendaftaranInclude, petakanPeserta } from "./bacaPeserta";
 import type { HasilData } from "./pesertaInput";
 import { kunciPeserta } from "./kunciPeserta";
+import { catatNotifikasi } from "./catatNotifikasi";
 
 export async function kelolaStatusPendaftaran(
   id: string,
   aksi: "lengkap" | "hapus" | "pulihkan",
+  aktorId: string,
   waktu?: string,
 ) {
   return prisma.$transaction(async (tx): Promise<HasilData<string | null>> => {
@@ -77,6 +79,11 @@ export async function kelolaStatusPendaftaran(
     await tx.pesertaPelaksanaan.update({
       where: { id },
       data: { statusPendaftaran: "SIAP", catatanKembali: null },
+    });
+    await catatNotifikasi(tx, {
+      aktorId,
+      pendaftaranId: id,
+      jenis: r.statusPendaftaran === "DRAFT" ? "MASUK_ANTREAN" : "DIKIRIM_ULANG",
     });
     return { sukses: true, data: null };
   });
