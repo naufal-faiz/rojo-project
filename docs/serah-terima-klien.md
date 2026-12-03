@@ -46,21 +46,51 @@ perpanjangan. Pilih paket setelah kebutuhan dan kuotanya dikonfirmasi bersama kl
 
 ## 4. Siapkan dan uji lingkungan klien (M17)
 
-1. Minta admin Workspace membuat project Google Cloud di organisasi klien, mengaktifkan Drive
-   API, memilih Audience **Internal**, dan membuat OAuth client **Desktop app** dengan scope
-   `drive.file`. Gunakan akun penyimpanan klien untuk memperoleh token dan membuat folder
-   privat induk serta arsip. Jalankan pemeriksaan Drive dengan file sintetis.
-2. Siapkan project Supabase, bucket foto profil, bucket ZIP privat, dan hosting milik klien.
+### Setup Google Drive dengan OAuth Internal
+
+Gunakan **OAuth Internal** di organisasi Google Workspace klien. Langkah
+**External → Publish app** tidak berlaku untuk alur ini, sehingga homepage, URL kebijakan
+privasi, dan URL syarat penggunaan (ToS) tidak diperlukan untuk publikasi OAuth Internal.
+Isi nama aplikasi, email dukungan, dan kontak pengembang di Branding.
+
+1. Minta admin membuat project Google Cloud **di dalam organisasi Workspace klien** dan
+   mengaktifkan **Google Drive API**. Pastikan akun penyimpanan yang akan memberi izin berada
+   di organisasi yang sama.
+2. Di **Google Auth Platform → Audience**, pilih **Internal**. Tambahkan scope
+   `https://www.googleapis.com/auth/drive.file` di **Data Access**, lalu buat OAuth client
+   bertipe **Desktop app** di **Clients**. Jika otorisasi diblokir, minta admin Workspace
+   memeriksa pengaturan akses OAuth untuk client tersebut.
+3. Siapkan checkout terpisah dengan `.env` privat. Isi `GOOGLE_CLIENT_ID` dan
+   `GOOGLE_CLIENT_SECRET` milik klien. Kosongkan ID folder induk dan arsip saat menyiapkan
+   folder baru. Jalankan perintah berikut dari akar checkout secara berurutan:
+
+   ```sh
+   node scripts/setup-drive.mjs auth
+   node scripts/setup-drive.mjs folders
+   node scripts/setup-drive.mjs check
+   ```
+
+   Untuk `auth`, pilih akun penyimpanan Workspace klien di browser. Skrip menyimpan refresh
+   token ke `.env`. Perintah `folders` menyiapkan folder privat induk dan arsip, lalu menyimpan
+   ID keduanya. Perintah `check` memverifikasi token dan akses ke kedua folder.
+4. Masukkan nilai OAuth dan ID folder ke environment aplikasi klien. Pasang nilai OAuth dan
+   ID folder arsip pada worker sesuai [panduan deployment](../README.md). Setelah deployment
+   uji tersedia, unggah dokumen sintetis dan pastikan file masuk ke folder peserta di Drive
+   klien. Buka pratinjaunya dari aplikasi dan periksa bahwa folder tetap berstatus **Dibatasi**.
+
+### Deployment bertahap
+
+1. Siapkan project Supabase, bucket foto profil, bucket ZIP privat, dan hosting milik klien.
    Buat akun Anggi dan Aurel dengan role yang disepakati. Pasang environment pada aplikasi dan
    worker. Terapkan migrasi Prisma pada database klien yang sudah diverifikasi.
-3. Deploy aplikasi dan worker untuk uji terbatas. Gunakan data sintetis untuk menguji login
+2. Deploy aplikasi dan worker untuk uji terbatas. Gunakan data sintetis untuk menguji login
    kedua role, pendaftaran, pengembalian dan pengiriman ulang, notifikasi, unggah dan pratinjau
    dokumen, hasil pelatihan, serta unduh ZIP.
-4. Jika klien memilih membawa data lama, lakukan percobaan pemindahan di lingkungan uji.
+3. Jika klien memilih membawa data lama, lakukan percobaan pemindahan di lingkungan uji.
    Cocokkan jumlah data dan buka sampel dokumen, sertifikat, serta foto profil. Perbarui
    referensi file bila ID berubah. Jadwalkan pemindahan akhir dan pertahankan sumber lama sampai
    klien menyetujui hasilnya.
-5. Setelah uji dan pemulihan lulus, aktifkan akses untuk pengguna yang disepakati. Dampingi
+4. Setelah uji dan pemulihan lulus, aktifkan akses untuk pengguna yang disepakati. Dampingi
    Anggi dan Aurel menjalankan alur masing-masing. Serahkan panduan operasional, daftar pemilik
    layanan, prosedur pemulihan, dan jalur pelaporan masalah untuk masa awal penggunaan.
 
