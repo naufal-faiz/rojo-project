@@ -99,6 +99,12 @@ enum StatusTugasUnduh {
   DIBATALKAN
 }
 
+enum JenisNotifikasiAktivitas {
+  MASUK_ANTREAN
+  DIKEMBALIKAN
+  DIKIRIM_ULANG
+}
+
 model Training {
   id        String    @id @default(uuid()) @db.Uuid
   nama      String
@@ -266,6 +272,7 @@ model PesertaPelaksanaan {
   tanggalTerimaSertifikat DateTime?         @map("tanggal_terima_sertifikat") @db.Date
   catatan                 String?
   dokumen                 Dokumen[] // pakta integritas + scan sertifikat
+  notifikasi              NotifikasiAktivitas[]
   createdAt               DateTime          @default(now()) @map("created_at")
   updatedAt               DateTime          @updatedAt @map("updated_at")
   deletedAt               DateTime?         @map("deleted_at")
@@ -274,6 +281,31 @@ model PesertaPelaksanaan {
   @@index([pelaksanaanId])
   @@index([statusPendaftaran])
   @@map("peserta_pelaksanaan")
+}
+
+model NotifikasiAktivitas {
+  id            String                   @id @default(uuid()) @db.Uuid
+  pendaftaranId String                   @map("pendaftaran_id") @db.Uuid
+  pendaftaran   PesertaPelaksanaan       @relation(fields: [pendaftaranId], references: [id], onDelete: Restrict)
+  aktorId       String                   @map("aktor_id") @db.Uuid
+  jenis         JenisNotifikasiAktivitas
+  alasan        String?
+  createdAt     DateTime                 @default(now()) @map("created_at")
+  penerima      NotifikasiPenerima[]
+
+  @@index([pendaftaranId, createdAt])
+  @@map("notifikasi_aktivitas")
+}
+
+model NotifikasiPenerima {
+  notifikasiId String              @map("notifikasi_id") @db.Uuid
+  notifikasi   NotifikasiAktivitas @relation(fields: [notifikasiId], references: [id], onDelete: Cascade)
+  penggunaId   String              @map("pengguna_id") @db.Uuid
+  dibacaAt     DateTime?           @map("dibaca_at")
+
+  @@id([notifikasiId, penggunaId])
+  @@index([penggunaId, dibacaAt])
+  @@map("notifikasi_penerima")
 }
 
 model TugasUnduh {
