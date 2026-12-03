@@ -1,8 +1,7 @@
 "use client";
 import React from "react";
 import Badge from "@/components/ui/badge/Badge";
-import ActionButton from "@/components/main/common/ActionButton";
-import { EyeIcon } from "@/icons";
+import DetailButton from "@/components/main/common/DetailButton";
 import type { Permohonan } from "@/lib/mock/types";
 import { formatSesi, statusJadwal } from "@/lib/mock/sesi";
 
@@ -73,10 +72,6 @@ export const riwayatColumns = ({
   },
   {
     header: "Aksi",
-    cell: (x) => (
-      <ActionButton icon={<EyeIcon className="scale-125" />} onClick={() => onDetail(x)}>
-        Detail
-      </ActionButton>
-    ),
+    cell: (x) => <DetailButton onClick={() => onDetail(x)} />,
   },
 ];

@@ -1,7 +1,8 @@
 "use client";
 import React from "react";
 import ActionButton from "@/components/main/common/ActionButton";
-import { EyeIcon, TrashBinIcon } from "@/icons";
+import DetailButton from "@/components/main/common/DetailButton";
+import { TrashBinIcon } from "@/icons";
 import type { Pendaftaran } from "@/lib/mock/types";
 import { label } from "@/lib/mock/pendaftaranHelpers";
 
@@ -49,9 +50,7 @@ export const pesertaColumns = ({
     header: "Aksi",
     cell: (m) => (
       <div className="flex flex-wrap gap-2">
-        <ActionButton icon={<EyeIcon className="scale-125" />} onClick={() => onDetail(m)}>
-          Detail
-        </ActionButton>
+        <DetailButton onClick={() => onDetail(m)} />
         <ActionButton tone="error" icon={<TrashBinIcon />} onClick={() => onHapus(m)}>
           Hapus
         </ActionButton>

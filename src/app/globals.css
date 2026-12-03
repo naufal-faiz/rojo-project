@@ -15,7 +15,7 @@
     padding-inline: 8px;
     gap: 5px;
   }
-  .compact-data-table .table-action-button:not(.modal *) :is(span, svg) {
+  .compact-data-table .table-action-button:not(.table-detail-button, .modal *) .action-button-icon {
     width: 14px;
     height: 14px;
   }
@@ -26,6 +26,11 @@
     width: 32px;
     padding: 4px;
   }
+}
+
+.table-detail-button .action-button-icon {
+  width: 19px;
+  height: 19px;
 }
 
 @keyframes toast-enter {

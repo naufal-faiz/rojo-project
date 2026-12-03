@@ -47,14 +47,18 @@ export default function ActionButton({
   children,
   icon,
   tone = "info",
+  className = "",
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
   icon: React.ReactNode;
   tone?: ActionTone;
 }) {
   return (
-    <button type="button" className={actionButtonClass(tone)} {...props}>
-      <span className="flex size-4 shrink-0 items-center justify-center [&_svg]:size-4">
+    <button type="button" className={`${actionButtonClass(tone)} ${className}`} {...props}>
+      <span
+        aria-hidden="true"
+        className="action-button-icon flex size-4 shrink-0 items-center justify-center [&_svg]:size-full"
+      >
         {icon}
       </span>
       {children}
