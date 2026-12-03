@@ -82,6 +82,8 @@ hanya berlaku selama refactor dan sudah dicabut.
 - Pengecekan izin dalam satu fungsi (mis. `bolehMelakukan(user, aksi)`), dipanggil di setiap aksi server.
 - Soft delete: hapus = isi `deletedAt`, semua query baca memakai `deletedAt: null`, hapus diblokir bila
   ada turunan aktif, cek dan hapus dalam satu transaksi. Restore hanya bila parent aktif.
+  Khusus Master Peserta, soft delete tetap boleh saat ada turunan aktif. Daftar kerja menyaring
+  peserta yang terhapus. Pendaftaran, dokumen, dan riwayat tetap memakai ID peserta asal.
 - Unduh ZIP memakai job (tabel `TugasUnduh`): klik Unduh langsung membuat job dan merespons cepat, server
   mengambil file dari Drive dengan concurrency terbatas (4 sampai 6) dan retry, progres dihitung dari
   byte, frontend polling sekitar 1 detik. Hasil ZIP sementara dibersihkan berkala. Job yang menggantung

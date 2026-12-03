@@ -70,7 +70,7 @@ export default function PesertaView({
         isOpen={!!hapus}
         onClose={() => setHapus(null)}
         title="Hapus peserta?"
-        message={`${hapus?.nama} dapat dihapus jika sudah tidak memiliki pendaftaran atau dokumen aktif.`}
+        message={`${hapus?.nama} disembunyikan dari daftar kerja. Dokumen dan riwayat tetap tersimpan.`}
         confirmLabel="Ya, hapus"
         onConfirm={konfirmasiHapus}
         isLoading={sibuk}

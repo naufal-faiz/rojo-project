@@ -8,6 +8,8 @@ import { simpanPeserta } from "@/lib/data/simpanPeserta";
 import { ubahStatusHapus } from "@/lib/data/statusHapus";
 import { petakanPeserta, pesertaInclude } from "@/lib/data/bacaPeserta";
 import type { Pendaftaran } from "@/lib/mock/types";
+import { kunciPeserta } from "@/lib/data/kunciPeserta";
+import { idValid } from "@/lib/data/dokumenInput";
 
 export async function cariNikAction(nik: string): Promise<HasilData<Pendaftaran | null>> {
   if (!(await sesiAksi("kelola_pendaftaran"))) return { sukses: false, kode: "SESI_HABIS" };
@@ -53,32 +55,28 @@ export async function ubahPesertaAction(
   waktu?: string,
 ): Promise<HasilData<string | null>> {
   if (!(await sesiAksi("kelola_peserta"))) return { sukses: false, kode: "SESI_HABIS" };
+  if (!idValid(id) || (waktu && !Number.isFinite(Date.parse(waktu)))) {
+    return { sukses: false, kode: "DATA_BERUBAH" };
+  }
   try {
     let tanggal: Date | null = null;
     const hasil = await ubahStatusHapus({
       mode: waktu ? "pulihkan" : "hapus",
-      bolehUbah: async (tx) =>
-        waktu
-          ? Boolean(
-              await tx.peserta.findFirst({
-                where: {
-                  id,
-                  OR: [
-                    { cabangId: null },
-                    { cabang: { deletedAt: null, perusahaan: { deletedAt: null } } },
-                  ],
-                },
-              }),
-            )
-          : !(await tx.peserta.findFirst({
-              where: {
-                id,
-                OR: [
-                  { dokumen: { some: { deletedAt: null, status: { not: "ARSIP" } } } },
-                  { pendaftaran: { some: { deletedAt: null } } },
-                ],
-              },
-            })),
+      bolehUbah: async (tx) => {
+        await kunciPeserta(tx, id);
+        if (!waktu) return true;
+        return Boolean(
+          await tx.peserta.findFirst({
+            where: {
+              id,
+              OR: [
+                { cabangId: null },
+                { cabang: { deletedAt: null, perusahaan: { deletedAt: null } } },
+              ],
+            },
+          }),
+        );
+      },
       ubah: (tx, deletedAt) => {
         tanggal = deletedAt;
         return tx.peserta.updateMany({
@@ -89,6 +87,11 @@ export async function ubahPesertaAction(
     });
     if (!hasil.sukses) return hasil;
     revalidatePath("/master/peserta");
+    revalidatePath("/pendaftaran");
+    revalidatePath("/antrean");
+    revalidatePath("/permohonan");
+    revalidatePath("/master/riwayat-kegiatan");
+    revalidatePath("/");
     return { sukses: true, data: (tanggal as Date | null)?.toISOString() ?? null };
   } catch {
     return { sukses: false, kode: "PESERTA_GAGAL_DISIMPAN" };

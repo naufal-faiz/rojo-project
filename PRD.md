@@ -106,7 +106,8 @@ Perubahan dari PRD v0.1 yang kini resmi:
   untuk dokumen asli, dan worker Docker di Railway Free atau Trial dengan bucket R2 privat untuk
   ZIP sementara. Pada serah terima, worker yang sama dapat dijalankan di VPS klien.
 - ID memakai UUID. NIK adalah kunci identitas peserta.
-- Soft delete di seluruh sistem. Hapus diblokir selama masih ada turunan aktif. Restore hanya bila parent aktif.
+- Soft delete di seluruh sistem. Hapus diblokir selama masih ada turunan aktif, kecuali Master
+  Peserta. Restore hanya bila parent aktif.
 - Semua akses data lewat server. Tidak ada query data dari browser.
 - File yang dihapus atau diganti: file lama dipindah ke folder arsip di Drive dan tidak dihapus permanen sebelum pengguna mengonfirmasi.
 - Riwayat Kegiatan berisi permohonan selesai atau dibatalkan, dengan hasil peserta, nomor dan masa berlaku sertifikat, dan scan sertifikat.
@@ -194,6 +195,9 @@ Perubahan dari PRD v0.1 yang kini resmi:
 ### FR-SOFTDELETE
 - Hapus mengisi `deletedAt`. Semua query baca memakai `deletedAt: null`.
 - Hapus diblokir selama ada turunan aktif, dengan pesan jelas. Cek turunan dan penghapusan dalam satu transaksi.
+- Master Peserta boleh dihapus lunak saat masih punya turunan aktif. Peserta disembunyikan dari
+  antrean dan daftar kerja sampai dipulihkan. Riwayat dan dokumen tetap terikat pada ID lama.
+  Peserta baru dengan nama sama dan NIK berbeda memiliki identitas dan riwayat sendiri.
 - Menambah data di bawah parent yang terhapus ditolak di server.
 
 ## 8. Perubahan skema yang diusulkan [PERSETUJUAN]
