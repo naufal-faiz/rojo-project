@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Dropdown } from "../Dropdown";
 import DaftarAktivitas from "./DaftarAktivitas";
+import BacaSemua from "./BacaSemua";
 import RingkasUnduhan from "./RingkasUnduhan";
 import { BellNotificationIcon, CloseNotificationIcon } from "@/icons/notificationIcons";
 import { useUnduhan } from "@/lib/context/UnduhanContext";
@@ -72,14 +73,17 @@ export default function NotificationDropdown() {
       <Dropdown isOpen={isOpen} onClose={tutup} className={panel}>
         <div className={kepalaPanel}>
           <h5 className="text-base font-semibold text-gray-800 dark:text-gray-100">Notifikasi</h5>
-          <button
-            onClick={tutup}
-            type="button"
-            className={tombolTutup}
-            aria-label="Tutup notifikasi"
-          >
-            <CloseNotificationIcon />
-          </button>
+          <div className="flex items-center gap-2">
+            <BacaSemua />
+            <button
+              onClick={tutup}
+              type="button"
+              className={tombolTutup}
+              aria-label="Tutup notifikasi"
+            >
+              <CloseNotificationIcon />
+            </button>
+          </div>
         </div>
         <div className="custom-scrollbar min-h-0 grow overflow-y-auto overscroll-contain px-2 py-2">
           <DaftarAktivitas ringkas tutup={tutup} />
