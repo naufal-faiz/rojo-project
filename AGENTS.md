@@ -46,6 +46,8 @@ Next.js (App Router) + TypeScript + Tailwind v4 (template TailAdmin) + Prisma + 
 - Saat aplikasi siap diserahkan, sebelum go-live B7/M17, ingatkan pemilik dan berikan panduan
   langkah demi langkah. Minta klien menunjuk akun Google Workspace untuk penyimpanan dan admin
   untuk menyiapkan project Google Cloud produksi di organisasi klien.
+- Saat persiapan pertemuan klien, buka [panduan serah terima](docs/serah-terima-klien.md) untuk
+  menindaklanjuti M15 dan M17, termasuk kebutuhan layanan, langganan, backup, dan deployment bertahap.
 - Panduan serah terima mencakup mengaktifkan Drive API, memilih Audience **Internal**, membuat
   OAuth client **Desktop app** dengan scope `drive.file`, memperoleh token baru, dan menyiapkan
   folder induk dan arsip privat di akun klien. Status **Publish app** hanya berlaku untuk External.

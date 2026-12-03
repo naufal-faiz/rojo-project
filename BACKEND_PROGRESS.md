@@ -54,10 +54,14 @@ Aturan pemakaian:
 **B7**
 - [ ] M13. DNS, SSL, firewall, `.env` produksi di VPS
 - [ ] M14. Penyedia email produksi (SMTP) untuk Supabase Auth
-- [ ] M15. Kebijakan backup database dan pengelolaan folder Drive
-- [ ] M16. Uji klik langsung: paging lebih dari 12 baris, durasi toast, pembukaan PDF
+- [ ] M15. Kebijakan backup database dan pengelolaan folder Drive bersama klien.
+- [x] M16. Uji browser sudah dilakukan oleh pemilik. Temuan lanjutan dicatat selama penggunaan.
 - [ ] M17. Serah terima Drive ke Workspace klien (**Internal**), go-live, dan pelatihan Anggi dan Aurel.
-- [ ] M18. Putuskan nasib fase pembersihan akhir (S5)
+- [ ] M18. Bahas keputusan fase pembersihan akhir (S5) setelah serah terima.
+
+M15 dan M17 disiapkan saat pertemuan klien dan dilanjutkan dalam deployment bertahap.
+Gunakan [panduan pertemuan dan serah terima](docs/serah-terima-klien.md) untuk mencatat
+kebutuhan, kepemilikan layanan, langganan, backup, dan hasil verifikasi klien.
 
 ## Keputusan terbuka (salinan ringkas dari PRD bagian 11)
 
