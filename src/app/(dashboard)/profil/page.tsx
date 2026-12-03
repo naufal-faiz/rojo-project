@@ -16,7 +16,7 @@ export default async function Page() {
         title="Profil saya"
         description="Perbarui foto, identitas, dan kontak profil Anda."
       />
-      <div className="grid max-w-4xl items-start gap-4 lg:grid-cols-[minmax(220px,1fr)_2fr]">
+      <div className="grid max-w-4xl gap-4 lg:grid-cols-[minmax(220px,1fr)_2fr]">
         <FotoProfilForm akun={{ foto: akun.foto, inisial: akun.inisial, nama: akun.nama }} />
         <ProfilForm biodata={biodataAkun(user)} />
       </div>

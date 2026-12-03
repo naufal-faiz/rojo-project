@@ -8,6 +8,11 @@ import { simpanFotoProfil } from "@/lib/data/action/fotoProfilAction";
 import type { IdentitasAkun } from "@/lib/data/identitasAkun";
 import AvatarAkun from "./AvatarAkun";
 
+const panel = [
+  "flex flex-col items-center justify-center gap-4 rounded-xl border border-gray-200",
+  "bg-white p-5 text-center dark:border-gray-800 dark:bg-gray-900",
+].join(" ");
+
 export default function FotoProfilForm({
   akun,
 }: {
@@ -18,11 +23,10 @@ export default function FotoProfilForm({
   const h = useHasilPeserta("FOTO_PROFIL_GAGAL");
 
   return (
-    <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-      <AvatarAkun akun={akun} ukuran={76} />
-      <h2 className="break-words font-semibold">{akun.nama}</h2>
-      <div className="space-y-1">
-        <p className="font-medium">Foto profil</p>
+    <section className={panel} aria-label="Foto profil">
+      <AvatarAkun akun={akun} ukuran={144} />
+      <h2 className="max-w-full wrap-break-word font-semibold">{akun.nama}</h2>
+      <div className="space-y-2">
         <p className="text-xs text-gray-600 dark:text-gray-400">JPG atau PNG · maks. 768 KB</p>
         <Button size="sm" variant="outline" disabled={sibuk} onClick={() => input.current?.click()}>
           {sibuk ? "Menyimpan…" : akun.foto ? "Ganti foto" : "Pilih foto"}
