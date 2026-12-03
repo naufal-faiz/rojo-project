@@ -74,7 +74,7 @@ export const riwayatColumns = ({
   {
     header: "Aksi",
     cell: (x) => (
-      <ActionButton icon={<EyeIcon />} onClick={() => onDetail(x)}>
+      <ActionButton icon={<EyeIcon className="scale-125" />} onClick={() => onDetail(x)}>
         Detail
       </ActionButton>
     ),

@@ -49,7 +49,7 @@ export const pesertaColumns = ({
     header: "Aksi",
     cell: (m) => (
       <div className="flex flex-wrap gap-2">
-        <ActionButton icon={<EyeIcon />} onClick={() => onDetail(m)}>
+        <ActionButton icon={<EyeIcon className="scale-125" />} onClick={() => onDetail(m)}>
           Detail
         </ActionButton>
         <ActionButton tone="error" icon={<TrashBinIcon />} onClick={() => onHapus(m)}>

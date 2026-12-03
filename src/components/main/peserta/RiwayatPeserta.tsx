@@ -5,6 +5,8 @@ import SesiHabisDialog from "@/components/auth/SesiHabisDialog";
 import { riwayatPesertaAction } from "@/lib/data/action/riwayatPesertaAction";
 import { formatSesi } from "@/lib/mock/sesi";
 import { HASIL } from "@/lib/mock/constants";
+import { FolderIcon } from "@/icons";
+import DokumenChips from "@/components/main/pendaftaran/DokumenChips";
 
 type Riwayat = Awaited<ReturnType<typeof riwayatPesertaAction>>;
 
@@ -27,6 +29,9 @@ export default function RiwayatPeserta({ id }: { id?: string }) {
 
   if (hasil?.sukses === false && hasil.kode === "SESI_HABIS") return <SesiHabisDialog />;
   const rows = hasil?.sukses ? hasil.data : [];
+  const sertifikat = rows.flatMap((row) =>
+    row.sertifikat ? [{ ...row, scan: row.sertifikat }] : [],
+  );
   let pesan = "Belum pernah mengikuti pelatihan.";
   if (id && !hasil) pesan = "Memuat riwayat…";
   if (hasil?.sukses === false) pesan = "Riwayat belum dapat dimuat.";
@@ -49,7 +54,29 @@ export default function RiwayatPeserta({ id }: { id?: string }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-gray-500">Dokumen diubah lewat halaman Pendaftaran.</p>
+      {sertifikat.length > 0 && (
+        <details className="mt-3 rounded-xl border border-gray-200 p-2 dark:border-gray-800" open>
+          <summary className="cursor-pointer rounded-lg px-1 py-1 text-sm font-semibold">
+            <FolderIcon className="mr-1 inline size-4 align-text-bottom" />
+            Sertifikat ({sertifikat.length})
+          </summary>
+          <ul className="mt-1 max-h-44 divide-y divide-gray-200 overflow-auto dark:divide-gray-800">
+            {sertifikat.map(({ id, training, kelas, sesi, scan }) => (
+              <li key={id} className="space-y-1 px-1 py-2">
+                <p className="text-xs font-medium">
+                  {training} · {kelas}
+                </p>
+                <p className="text-xs text-gray-500">{formatSesi(sesi)}</p>
+                <DokumenChips
+                  dok={{ SURAT_KERJA: scan }}
+                  tampil={["SURAT_KERJA"]}
+                  nama={{ SURAT_KERJA: "Lihat scan sertifikat" }}
+                />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import type { HasilData } from "./pesertaInput";
 import { jenisDrive, type JenisUnggahan } from "./dokumenInput";
 import { permohonanSelesai } from "./filterJadwal";
 import { arsipkanDrive, unggahDrive } from "./driveDokumen";
-import { folderPeserta } from "./folderPesertaDrive";
+import { folderPeserta, folderSertifikat } from "./folderPesertaDrive";
 import { klienDrive } from "./googleDrive";
 import { kunciPeserta } from "./kunciPeserta";
 
@@ -67,7 +67,8 @@ async function siapkanFolder(input: Unggahan, drive: Awaited<ReturnType<typeof k
     if (!driveFolderId) {
       await tx.peserta.update({ where: { id }, data: { driveFolderId: folder } });
     }
-    return { folder, pemilik: t.pemilik.pendaftaranId ?? id };
+    const tujuan = input.jenis === "SERTIFIKAT" ? await folderSertifikat(drive, folder) : folder;
+    return { folder: tujuan, pemilik: t.pemilik.pendaftaranId ?? id };
   }, transaksi);
 }
 

@@ -22,6 +22,10 @@ async function folder(drive: Drive, induk: string, nama: string) {
   return (await hasil.json()).id as string;
 }
 
+export function folderSertifikat(drive: Drive, folderInduk: string) {
+  return folder(drive, folderInduk, "sertifikat");
+}
+
 export async function folderPeserta(
   tx: Prisma.TransactionClient,
   drive: Drive,
